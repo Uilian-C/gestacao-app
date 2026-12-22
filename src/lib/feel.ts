@@ -53,6 +53,12 @@ export function setSound(on: boolean) {
   }
 }
 
+/** Algo foi guardado: o coração do menu bate duas vezes (sem som nem vibração). */
+export const SAVED_EVENT = 'tumtum:guardou';
+export function saved() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SAVED_EVENT));
+}
+
 /** Uma batida: um tom grave que cai e some rápido. */
 function beat(ctx: AudioContext, at: number, from: number, volume: number) {
   const osc = ctx.createOscillator();

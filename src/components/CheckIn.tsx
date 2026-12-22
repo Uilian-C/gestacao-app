@@ -92,13 +92,26 @@ export default function CheckIn({ role, checkins, hugs, onCheckin, onHug, onShar
   const roles = [...new Set(members.map(m => m.role))].filter((r): r is 'mae' | 'pai' => r === 'mae' || r === 'pai');
   const run = partner ? togetherRun(checkins, roles, today) : 0;
   const back = welcomeBack(checkins, today);
+  // As duas metades do coração: cada um acende a sua ao contar o dia. Só quando há mãe e pai no espaço.
+  const told = (r: Author) => checkins.some(c => c.author_role === r && c.day === today);
+  const halves = !quiet && roles.length === 2 ? { mae: told('mae'), pai: told('pai') } : null;
+  const both = !!halves && halves.mae && halves.pai;
+  const missing = halves && !both ? members.find(m => m.role === (halves.mae ? 'pai' : 'mae')) : undefined;
+  const halvesLabel = !halves ? '' : both ? 'Os dois contaram hoje' : !halves.mae && !halves.pai ? 'Ninguém contou ainda hoje' : missing?.me ? 'Falta você para completar o coração' : `Falta ${missing ? firstName(missing.name) : 'a outra pessoa'} para completar o coração`;
 
   return (
     <section aria-labelledby="checkin-titulo" className="rounded-[28px] bg-gradient-to-br from-rosa-soft/80 via-lilas-soft/50 to-azul-soft/40 p-3.5 space-y-3">
       <div className="flex items-center justify-between gap-3 px-1">
-        <h2 id="checkin-titulo" className="text-[1.05rem] text-ink">
-          {partner ? 'Como vocês estão hoje?' : 'Como você está hoje?'}
-        </h2>
+        <div className="flex items-center gap-2 min-w-0">
+          {halves && (
+            <span title={halvesLabel} className={`shrink-0 ${justSaved && both ? 'tt-bate-duas' : ''}`}>
+              <BrandMark className="w-7 h-7" lit={halves} label={halvesLabel} />
+            </span>
+          )}
+          <h2 id="checkin-titulo" className="text-[1.05rem] text-ink">
+            {partner ? 'Como vocês estão hoje?' : 'Como você está hoje?'}
+          </h2>
+        </div>
         {/* Os últimos 7 dias, em bolinhas, levam ao histórico no Diário → Humor. */}
         {hasWeek && (
           <button type="button" onClick={onMonth} disabled={!onMonth} aria-label="Últimos 7 dias dos dois: ver o histórico" className="shrink-0 flex items-center gap-1.5 text-[12px] font-bold text-brand-strong">

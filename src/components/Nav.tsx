@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
+import { SAVED_EVENT } from '../lib/feel';
 import BrandMark from './BrandMark';
 import NavIcon from './NavIcons';
 import type { Tab } from '../types';
@@ -16,8 +18,15 @@ const TABS: Array<{ id: Tab }> = [{ id: 'inicio' }, { id: 'diario' }, { id: 'cui
  * Tumtum de vez em quando, com um pontinho rosa, no lugar de um número.
  * No computador, o "Registrar" fica no fim da fileira.
  */
-export default function Nav({ active, onChange, onRecord, badges, pulse = {} }: { active: Tab; onChange: (tab: Tab) => void; onRecord?: () => void; badges: Partial<Record<Tab, number>>; pulse?: Partial<Record<Tab, boolean>> }) {
+export default function Nav({ active, onChange, onRecord, badges, pulse = {}, quiet = false }: { active: Tab; onChange: (tab: Tab) => void; onRecord?: () => void; badges: Partial<Record<Tab, number>>; pulse?: Partial<Record<Tab, boolean>>; /** Modo cuidado: nada bate. */ quiet?: boolean }) {
   const tabs = TABS;
+  const [beats, setBeats] = useState(0);
+  useEffect(() => {
+    if (quiet) return;
+    const beat = () => setBeats(n => n + 1);
+    window.addEventListener(SAVED_EVENT, beat);
+    return () => window.removeEventListener(SAVED_EVENT, beat);
+  }, [quiet]);
   // A Agenda e o Parto moram em Cuidar: a aba dele continua acesa nelas.
   const here: Tab = active === 'agenda' || active === 'parto' ? 'cuidados' : active;
   return (
@@ -74,7 +83,10 @@ export default function Nav({ active, onChange, onRecord, badges, pulse = {} }: 
         {/* Guardar é uma ação, não um lugar: o coração do Tumtum fica ao lado, ao alcance do polegar. */}
         {onRecord && (
           <button type="button" onClick={onRecord} aria-label="Registrar" className="tt-registrar relative shrink-0 self-center w-[72px] h-[72px] rounded-full flex items-center justify-center transition active:scale-95">
-            <BrandMark className="w-11 h-11 [&_stop]:[stop-color:#fff]" />
+            {/* A chave troca a cada coisa guardada, e a batida recomeça. */}
+            <span key={beats} data-batidas={beats} className={beats ? 'tt-bate-duas' : undefined}>
+              <BrandMark className="w-11 h-11 [&_stop]:[stop-color:#fff]" />
+            </span>
             <span className="absolute right-3 bottom-3 w-[18px] h-[18px] rounded-full bg-white text-[#c22f63] flex items-center justify-center" aria-hidden>
               <Plus className="w-3.5 h-3.5" strokeWidth={3.5} />
             </span>

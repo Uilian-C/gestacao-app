@@ -1113,6 +1113,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           navigate(tab);
         }}
         pulse={{ diario: diaryNews }}
+        quiet={!!care}
         // Selo só para o que pede ação: tarefas atrasadas. (As dúvidas ficam no cartão da consulta, em Cuidar.)
         badges={{ cuidados: overdueTasks }}
       />
