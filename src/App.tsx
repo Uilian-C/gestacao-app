@@ -1075,7 +1075,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           comments={comments}
           reactions={socialAvailable ? reactions : []}
           onOpen={setDetail}
-          empty={view === 'sintomas' ? 'Nenhum sintoma neste período.' : 'Nenhuma medição ainda. Toque em Registrar.'}
+          empty={view === 'sintomas' ? 'Nenhum sintoma neste período.' : 'Nenhuma medição ainda. Toquem no coração para anotar.'}
         />
       )}
     />

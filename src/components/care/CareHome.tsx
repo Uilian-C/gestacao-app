@@ -97,7 +97,7 @@ export default function CareHome(props: Props) {
             icon={<Activity />}
             label="Sintomas"
             value={recent.length ? `${recent.length} ${recent.length === 1 ? 'registro' : 'registros'}` : 'Ainda não'}
-            hint={recent.length ? `4 semanas${top ? ` · mais: ${top}` : ''}` : 'Toque em Registrar'}
+            hint={recent.length ? `4 semanas${top ? ` · mais: ${top}` : ''}` : 'Toque no coração'}
             tone={props.alert ? 'alert' : undefined}
             onClick={() => props.onOpen('sintomas')}
           />
@@ -105,7 +105,7 @@ export default function CareHome(props: Props) {
             icon={<HeartPulse />}
             label="Peso e pressão"
             value={weight ? `${fmt(weight.weight_kg!)} kg` : bp ? `${bp.systolic_bp}/${bp.diastolic_bp}` : 'Ainda não'}
-            hint={bp && weight ? `${bp.systolic_bp}/${bp.diastolic_bp} mmHg${highBp ? ' · alta' : ''}` : weight ? formatBR(weight.recorded_at) : 'Toque em Registrar'}
+            hint={bp && weight ? `${bp.systolic_bp}/${bp.diastolic_bp} mmHg${highBp ? ' · alta' : ''}` : weight ? formatBR(weight.recorded_at) : 'Toque no coração'}
             tone={highBp ? 'alert' : undefined}
             onClick={() => props.onOpen('medidas')}
           />

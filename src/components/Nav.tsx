@@ -44,7 +44,7 @@ export default function Nav({ active, onChange, onRecord, badges, pulse = {} }: 
           })}
           {onRecord && (
             <button type="button" onClick={onRecord} className="tt-registrar relative ml-auto flex items-center gap-1.5 h-9 pl-3 pr-4 rounded-full text-white text-sm font-extrabold transition active:scale-95 hover:brightness-110">
-              <Plus className="w-4 h-4" strokeWidth={3} /> Registrar
+              <BrandMark className="w-5 h-5 [&_stop]:[stop-color:#fff]" /> Registrar
             </button>
           )}
         </div>
