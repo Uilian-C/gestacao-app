@@ -450,31 +450,44 @@
 /* ---- Botão "+ Registrar": o rosa da mãe e o azul do pai se misturando ---- */
 .tt-registrar {
   /* As duas cores do casal (rosa e azul de fábrica). */
-  background: linear-gradient(110deg, var(--tt-m3, #d6336a) 0%, color-mix(in srgb, var(--tt-m3, #d6336a), var(--tt-p3, #2f78c4)) 48%, var(--tt-p3, #2f78c4) 100%);
-  background-size: 220% 100%;
-  box-shadow: 0 10px 22px -10px rgb(214 51 106 / 0.6), 0 8px 20px -12px rgb(47 120 196 / 0.7);
-  animation: tt-fluxo 5s ease-in-out infinite alternate;
-  overflow: hidden;
+  --reg-a: var(--tt-m3, #d6336a);
+  --reg-b: var(--tt-p3, #2f78c4);
+  background: linear-gradient(135deg, var(--reg-a), var(--reg-b));
+  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--reg-a) 70%, transparent);
+  isolation: isolate;
 }
-.tt-registrar::after {
+/* A batida: tum, tum e descanso; a cada uma sai um eco em volta, na cor do casal. */
+.tt-pulsa {
+  animation: tt-pulsa 2.4s ease-in-out infinite;
+}
+.tt-pulsa::before,
+.tt-pulsa::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.32) 50%, transparent 65%);
-  transform: translateX(-130%);
-  animation: tt-brilho 4.5s ease-in-out infinite;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--reg-a), var(--reg-b));
+  opacity: 0;
+  animation: tt-halo 2.4s ease-out infinite;
   pointer-events: none;
 }
-@keyframes tt-fluxo {
-  from { background-position: 0% 50%; }
-  to { background-position: 100% 50%; }
+.tt-pulsa::after {
+  animation-delay: 0.36s;
 }
-@keyframes tt-brilho {
-  0%, 72% { transform: translateX(-130%); }
-  100% { transform: translateX(130%); }
+@keyframes tt-pulsa {
+  0%, 28%, 100% { transform: scale(1); }
+  7% { transform: scale(1.09); }
+  15% { transform: scale(1); }
+  21% { transform: scale(1.06); }
+}
+@keyframes tt-halo {
+  0% { transform: scale(1); opacity: 0.38; }
+  55%, 100% { transform: scale(1.45); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tt-registrar, .tt-registrar::after { animation: none; }
+  .tt-pulsa { animation: none; }
+  .tt-pulsa::before, .tt-pulsa::after { display: none; }
 }
 
 /* Trilho do que ainda vem (jornada do bebê): bolinhas espaçadas, na cor do texto. */
