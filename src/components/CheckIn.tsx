@@ -115,7 +115,7 @@ export default function CheckIn({ role, checkins, hugs, onCheckin, onHug, onShar
         {/* Os últimos 7 dias, em bolinhas, levam ao histórico no Diário → Humor. */}
         {hasWeek && (
           <button type="button" onClick={onMonth} disabled={!onMonth} aria-label="Últimos 7 dias dos dois: ver o histórico" className="shrink-0 flex items-center gap-1.5 text-[12px] font-bold text-brand-strong">
-            <span className="flex gap-[3px]" aria-hidden>
+            <span className={`gap-[3px] ${halves ? 'hidden sm:flex' : 'flex'}`} aria-hidden>
               {week.map(d => {
                 const mood = moodAt(d, true) ?? moodAt(d, false);
                 return <span key={d} className={`w-1.5 h-1.5 rounded-full ${mood ? MOOD_COLOR[mood].bg : 'bg-line'} ${justSaved && d === today ? 'tt-bolinha-hoje' : ''}`} />;
