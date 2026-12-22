@@ -69,7 +69,7 @@ export function planTimed(families: FamilyRow[], timed: Timed): Notice[] {
       userIds: e.visibility === 'private' ? (e.user_id ? [e.user_id] : []) : (membersOf.get(e.family_id) ?? []),
       kind: 'momentos',
       key: `momento:${e.id}:${e.at}`,
-      payload: { title: 'Lembrete', body: clip(e.body, 140) || 'Lembrete do diário', url: '/?aba=diario', tag: `momento-${e.id}` },
+      payload: { title: 'Lembrete', body: clip(e.body, 140) || 'Lembrete da história', url: '/?aba=diario', tag: `momento-${e.id}` },
     });
   }
   for (const t of timed.tasks) {

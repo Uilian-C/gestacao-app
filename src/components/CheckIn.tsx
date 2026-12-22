@@ -177,7 +177,7 @@ export default function CheckIn({ role, checkins, hugs, onCheckin, onHug, onShar
       {offer && onShare && !shared && (
         <form
           className="rounded-2xl bg-rosa-soft px-3.5 py-3 space-y-2"
-          aria-label="Contar no Mural"
+          aria-label="Guardar na história"
           onSubmit={async e => {
             e.preventDefault();
             setSharing(true);
@@ -191,12 +191,12 @@ export default function CheckIn({ role, checkins, hugs, onCheckin, onHug, onShar
           }}
         >
           <p className="flex items-center gap-2 text-sm font-bold text-ink">
-            <LayoutList className="w-4 h-4 text-rosa-strong" /> Quer contar no Mural{partnerName ? ` para ${partnerName}` : ''}?
+            <LayoutList className="w-4 h-4 text-rosa-strong" /> Quer guardar na história{partnerName ? ` e contar para ${partnerName}` : ''}?
           </p>
           <input aria-label="Quer dizer mais alguma coisa?" placeholder="Quer dizer mais alguma coisa? (opcional)" value={note} onChange={e => setNote(e.target.value)} maxLength={500} className="w-full rounded-full bg-surface px-3.5 py-2 text-[15px] text-ink placeholder:text-ink-mute outline-none focus:ring-2 focus:ring-brand/40" />
           <div className="flex items-center gap-2">
             <button type="submit" disabled={sharing} className="inline-flex items-center gap-1.5 rounded-full bg-rosa text-white px-4 py-1.5 text-sm font-extrabold shadow-soft disabled:opacity-60">
-              {sharing && <Loader2 className="w-4 h-4 animate-spin" />} Postar no Mural
+              {sharing && <Loader2 className="w-4 h-4 animate-spin" />} Guardar
             </button>
             <button type="button" onClick={() => setOffer(null)} className="px-3 py-1.5 text-sm font-bold text-ink-soft">
               Agora não
@@ -206,7 +206,7 @@ export default function CheckIn({ role, checkins, hugs, onCheckin, onHug, onShar
       )}
       {shared && (
         <p className="flex items-center gap-1.5 text-[13px] font-bold text-ok px-1" role="status">
-          <Check className="w-4 h-4" /> Postado no Mural.
+          <Check className="w-4 h-4" /> Guardado na história.
         </p>
       )}
 
@@ -245,10 +245,10 @@ export default function CheckIn({ role, checkins, hugs, onCheckin, onHug, onShar
       {posts.length > 0 && (
         <div className="space-y-1.5 pt-1 border-t border-line">
           <div className="flex items-baseline justify-between gap-3 px-1 pt-2">
-            <h3 className="text-[13px] font-extrabold uppercase tracking-wide text-ink-mute font-sans">No Mural</h3>
+            <h3 className="text-[13px] font-extrabold uppercase tracking-wide text-ink-mute font-sans">Na história</h3>
             {onMural && (
               <button type="button" onClick={onMural} className="text-[13px] font-bold text-brand-strong">
-                Ver o mural
+                Ver a história
               </button>
             )}
           </div>

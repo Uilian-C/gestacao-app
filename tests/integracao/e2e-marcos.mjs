@@ -58,8 +58,8 @@ for (let i = 0; i < 4; i++) {
   await mae.evaluate(async ([entryId, data]) => fetch('/api/fotos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'add', entryId, data }) }), [id, await foto(i)]);
 }
 await mae.reload();
-await mae.getByRole('button', { name: /^Livro/ }).first().click();
-await mae.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
+await mae.getByRole('button', { name: /^História/ }).first().click();
+await mae.getByRole('navigation', { name: 'Pastas da história' }).getByRole('button', { name: 'Ver como livro' }).click();
 await mae.getByRole('button', { name: 'Abrir a pasta Barriguinha' }).click();
 await mae.getByRole('button', { name: /Ver o crescendo/ }).click();
 const filme = mae.getByRole('dialog', { name: 'O crescendo' });
@@ -80,8 +80,8 @@ await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 await contagem.scrollIntoViewIfNeeded();
 await mae.waitForTimeout(300);
 await semana.screenshot({ path: `${OUT}marcos-contagem-escuro.png` });
-await mae.getByRole('button', { name: /^Livro/ }).first().click();
-await mae.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
+await mae.getByRole('button', { name: /^História/ }).first().click();
+await mae.getByRole('navigation', { name: 'Pastas da história' }).getByRole('button', { name: 'Ver como livro' }).click();
 await mae.getByRole('button', { name: 'Abrir a pasta Barriguinha' }).click();
 await mae.getByRole('button', { name: /Ver o crescendo/ }).click();
 await filme.waitFor();

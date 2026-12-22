@@ -119,7 +119,7 @@ await arrasta(200);
 check(!(await sheet.isVisible()), 'e puxar para baixo de novo fecha a janela');
 
 // ---- Salvar: o botão mostra que está salvando e um aviso confirma ----
-await mae.getByRole('button', { name: /^Livro/ }).first().click();
+await mae.getByRole('button', { name: /^História/ }).first().click();
 await mae.getByRole('button', { name: 'Registrar', exact: true }).click();
 await mae.getByLabel('O que aconteceu?').fill('Escolhemos o nome!');
 await mae.route('**/api/data', async route => {
@@ -128,8 +128,8 @@ await mae.route('**/api/data', async route => {
 });
 await mae.getByRole('button', { name: /Guardar momento/ }).click();
 check(await mae.getByRole('button', { name: /Postando\.\.\./ }).isVisible(), 'enquanto salva, o botão diz "Postando..." e fica travado');
-await mae.getByText('Postado no Mural').waitFor();
-check(true, 'depois, o aviso confirma: "Postado no Mural"');
+await mae.getByText('Na história de vocês').waitFor();
+check(true, 'depois, o aviso confirma: "Na história de vocês"');
 check(await mae.locator('article[data-fresh]').getByText('Escolhemos o nome!').isVisible(), 'o post novo aparece em destaque no Mural');
 await mae.screenshot({ path: `${OUT}salvo.png` });
 

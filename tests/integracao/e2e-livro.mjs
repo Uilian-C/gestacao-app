@@ -32,12 +32,12 @@ await mae.locator('section[aria-labelledby="hoje-titulo"]').waitFor({ timeout: 1
 check((await mae.locator('section[aria-labelledby="hoje-titulo"]').getByRole('button', { name: /Qual vai ser o nome\?/ }).count()) === 0, 'o "Qual vai ser o nome?" não entra no "Para hoje"');
 await mae.screenshot({ path: `${OUT}nomes-inicio.png` });
 
-await mae.getByRole('button', { name: /^Livro/ }).first().click();
-const tabs = mae.getByRole('navigation', { name: 'Pastas do diário' });
+await mae.getByRole('button', { name: /^História/ }).first().click();
+const tabs = mae.getByRole('navigation', { name: 'Pastas da história' });
 check((await tabs.getByRole('button').count()) === 2, 'o Diário tem dois lugares: Livro (com as pastas) e Mural');
-await tabs.getByRole('button', { name: 'Mural' }).click();
-check((await mae.getByRole('region', { name: 'Página da semana' }).count()) === 0 && (await mae.getByRole('list', { name: 'Mural' }).isVisible()), 'o Mural é só o mural: as postagens, sem o resumo do livro');
-await tabs.getByRole('button', { name: 'Livro' }).click();
+await tabs.getByRole('button', { name: 'Linha do tempo' }).click();
+check((await mae.getByRole('region', { name: 'Página da semana' }).count()) === 0 && (await mae.getByRole('list', { name: 'Linha do tempo' }).isVisible()), 'o Mural é só o mural: as postagens, sem o resumo do livro');
+await tabs.getByRole('button', { name: 'Ver como livro' }).click();
 const capa = mae.getByRole('button', { name: 'Ler a página nova' });
 await capa.waitFor();
 check(await capa.getByText('Página nova: “Ouvimos o coração pela primeira vez!”').isVisible(), 'a capa do livro chama para a página que acabou de fechar, com o título nas palavras deles');
@@ -106,7 +106,7 @@ await revelacao.waitFor();
 check(await revelacao.locator('.tt-revelacao-coracao').isVisible() && (await revelacao.getByText('Escolhido com amor').isVisible()), 'escolher o nome vira revelação, com a batida do Tumtum');
 await mae.waitForTimeout(2600);
 await mae.screenshot({ path: `${OUT}nomes-festa.png` });
-await revelacao.getByRole('button', { name: 'Contar no Mural' }).click();
+await revelacao.getByRole('button', { name: 'Guardar na história' }).click();
 await revelacao.waitFor({ state: 'hidden' });
 await nomes.getByText('O nome escolhido').waitFor();
 check(await nomes.getByText('A história do nome').isVisible(), 'depois, o caderno vira a história do nome');

@@ -16,7 +16,7 @@ check((await p.locator('nav').filter({ has: plus }).count()) === 1, 'o Registrar
 
 // Início: tudo o que dá para registrar
 await plus.click();
-check((await modes()) === 'Diário,Sintoma,Peso e pressão,Agendar,Tarefa,Resultado', `Início oferece todos os registros, o Diário primeiro (${await modes()})`);
+check((await modes()) === 'Momento,Sintoma,Peso e pressão,Agendar,Tarefa,Resultado', `Início oferece todos os registros, o Diário primeiro (${await modes()})`);
 check((await dlg.getByRole('heading', { name: 'O que vocês querem guardar?' }).count()) === 1, 'o Registrar começa por uma pergunta só: o que vocês querem guardar?');
 await p.screenshot({ path: `${OUT}rapido-inicio.png` });
 
@@ -35,7 +35,7 @@ await p.screenshot({ path: `${OUT}rapido-sintoma.png` });
 await dlg.getByRole('button', { name: 'Trocar o tipo' }).click();
 check((await dlg.getByRole('group', { name: 'Tipo de registro' }).count()) === 1, '"Trocar o tipo" volta para a pergunta');
 await dlg.getByLabel('Conte com suas palavras').fill('ouvimos o coração pela primeira vez');
-check((await dlg.getByRole('button', { name: 'Guardar como Diário' }).count()) === 1, 'uma lembrança vira sugestão de momento');
+check((await dlg.getByRole('button', { name: 'Guardar como Momento' }).count()) === 1, 'uma lembrança vira sugestão de momento');
 await dlg.getByLabel('Conte com suas palavras').fill('marquei o morfológico dia 12');
 check((await dlg.getByRole('button', { name: 'Guardar como Agendar' }).count()) === 1, 'uma consulta marcada vai para a agenda');
 await dlg.getByLabel('Conte com suas palavras').fill('');
@@ -63,9 +63,9 @@ check((await p.getByText(/64[,.]5/).count()) > 0, 'peso aparece em Peso e press�
 
 // Diário: só o fichário, já na pasta aberta (depois que a devolutiva do sintoma some)
 await p.getByRole('status').filter({ hasText: 'Enjoo · registrado' }).waitFor({ state: 'hidden', timeout: 15000 });
-await tab('Livro');
+await tab('História');
 check((await p.getByText('Enjoo').count()) === 0, 'sintoma não aparece no Diário');
-await p.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
+await p.getByRole('navigation', { name: 'Pastas da história' }).getByRole('button', { name: 'Ver como livro' }).click();
 await p.getByRole('button', { name: 'Abrir a pasta Momentos especiais' }).click();
 await plus.click();
 check((await dlg.getByRole('group', { name: 'Tipo de registro' }).count()) === 0, 'Diário abre direto o registro do fichário');
@@ -103,7 +103,7 @@ check(!(await dlg.isVisible()), 'Esc fecha');
 // Parto: sem tipos próprios (lá são os cronômetros), o Registrar oferece todos, como no Início.
 await tab('Parto');
 await plus.click();
-check((await modes()) === 'Diário,Sintoma,Peso e pressão,Agendar,Tarefa,Resultado', 'no Parto, o Registrar oferece todos os tipos');
+check((await modes()) === 'Momento,Sintoma,Peso e pressão,Agendar,Tarefa,Resultado', 'no Parto, o Registrar oferece todos os tipos');
 await p.keyboard.press('Escape');
 await b.close();
 finish();

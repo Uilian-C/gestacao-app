@@ -239,7 +239,7 @@ export const CALENDAR_FILTERS: Array<{ id: CalendarFilter; label: string; dot: s
   { id: 'tudo', label: 'Tudo', dot: '' },
   { id: 'consultas', label: 'Consultas e exames', dot: 'bg-brand' },
   { id: 'tarefas', label: 'Tarefas', dot: 'bg-ink-mute' },
-  { id: 'diario', label: 'Diário', dot: 'bg-casal' },
+  { id: 'diario', label: 'História', dot: 'bg-casal' },
   { id: 'celebracoes', label: 'Celebrações', dot: 'bg-rosa' },
   { id: 'marcos', label: 'Marcos', dot: 'bg-warm' },
   { id: 'saude', label: 'Saúde e humor', dot: 'bg-int-3' },

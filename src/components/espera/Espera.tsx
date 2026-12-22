@@ -434,7 +434,7 @@ export function SexReveal({ espera, partnerName, me, onOpen, onShare, onMural, o
                 }}
                 className={`inline-flex items-center justify-center gap-2 rounded-full bg-surface px-5 py-3 font-extrabold shadow-soft ${tone!.strong}`}
               >
-                <Heart className="w-4 h-4" /> Guardar no livro e no Mural
+                <Heart className="w-4 h-4" /> Guardar na nossa história
               </button>
             )}
             <button type="button" onClick={onDone} className="rounded-full px-5 py-2.5 text-[14px] font-bold text-ink-soft">

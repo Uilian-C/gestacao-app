@@ -46,7 +46,7 @@ check((await avo.getByRole('button', { name: /^(Cuidar|Livro|Hoje)/ }).count()) 
 
 // ---- A mãe posta para a família e um momento só do casal ----
 await mae.reload();
-await tab(mae, 'Livro');
+await tab(mae, 'História');
 const novo = async (texto, quem) => {
   await mae.getByRole('button', { name: 'Registrar', exact: true }).click();
   await mae.getByLabel('O que aconteceu?').fill(texto);
@@ -78,7 +78,7 @@ await avo.screenshot({ path: `${OUT}familia-mural.png`, fullPage: true });
 
 // ---- O casal vê quem comentou ----
 await pai.reload();
-await tab(pai, 'Livro');
+await tab(pai, 'História');
 const visto = pai.getByRole('article', { name: /^Momento de Ana/ }).filter({ hasText: 'Ouvimos o coração' });
 check(await visto.getByText('Rosa', { exact: true }).isVisible(), 'o pai vê o comentário com o nome da avó');
 check(await visto.getByText(/de avó/).isVisible(), 'e o abraço dela');

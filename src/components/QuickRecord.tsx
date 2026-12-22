@@ -17,7 +17,7 @@ export type QuickMode = 'sintoma' | 'medicao' | 'momento' | 'consulta' | 'tarefa
 const ICON: Record<QuickMode, typeof Activity> = { sintoma: Activity, momento: Heart, medicao: Scale, consulta: CalendarPlus, tarefa: ListTodo, exame: FileCheck2 };
 
 /** O nome curto de cada tipo (também o começo do nome acessível de cada opção). */
-const LABEL: Record<QuickMode, string> = { sintoma: 'Sintoma', medicao: 'Peso e pressão', momento: 'Diário', consulta: 'Agendar', tarefa: 'Tarefa', exame: 'Resultado' };
+const LABEL: Record<QuickMode, string> = { sintoma: 'Sintoma', medicao: 'Peso e pressão', momento: 'Momento', consulta: 'Agendar', tarefa: 'Tarefa', exame: 'Resultado' };
 
 /** Cada tipo na língua de quem registra: o que é e um exemplo, sem precisar saber onde fica no app. */
 const CHOICE: Record<QuickMode, { title: string; hint: string; tone: string }> = {
@@ -32,7 +32,7 @@ const CHOICE: Record<QuickMode, { title: string; hint: string; tone: string }> =
 const TITLE: Record<QuickMode, string> = {
   sintoma: 'Como você está se sentindo?',
   medicao: 'Peso ou pressão',
-  momento: 'Guardar no diário',
+  momento: 'Guardar na história',
   consulta: 'Agendar',
   tarefa: 'Nova tarefa',
   exame: 'Guardar resultado',

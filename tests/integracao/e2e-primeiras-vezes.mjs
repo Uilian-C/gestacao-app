@@ -18,8 +18,7 @@ const dlg = mae.getByRole('dialog').first();
 
 // ---- O álbum das primeiras vezes ----
 await mae.reload();
-await mae.getByRole('button', { name: /^Livro/ }).first().click();
-await mae.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
+await mae.getByRole('button', { name: /^História/ }).first().click();
 const pasta = mae.getByRole('button', { name: 'Abrir o álbum das primeiras vezes' });
 check(await pasta.getByText(/^1 de 12/).isVisible(), 'o álbum começa com a descoberta marcada (1 de 12)');
 await pasta.click();
@@ -44,7 +43,7 @@ await carimbo.waitFor({ state: 'hidden', timeout: 10000 });
 check(await dlg.getByText(/^2 de 12/).isVisible() && (await dlg.getByRole('button', { name: 'Ouvir o coração: abrir a lembrança' }).isVisible()), 'depois de guardar, o álbum continua aberto: 2 de 12 e o cartão cheio');
 await mae.keyboard.press('Escape');
 check(await pasta.getByText(/^2 de 12/).isVisible(), 'a pasta também passa para 2 de 12');
-await mae.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Mural/ }).click();
+await mae.getByRole('navigation', { name: 'Pastas da história' }).getByRole('button', { name: 'Linha do tempo' }).click();
 check(await mae.getByText('Primeira vez · Ouvir o coração').first().isVisible(), 'no Mural, o selo de primeira vez');
 
 // ---- Quem volta depois de dias: "Que bom ver você de novo" ----
@@ -66,8 +65,8 @@ check(true, 'o humor mostra os dias seguidos dos dois');
 await humor.evaluate(el => el.scrollIntoView({ block: 'center' }));
 await mae.waitForTimeout(300);
 await mae.screenshot({ path: `${OUT}primeiras-sequencia.png` });
-await mae.getByRole('button', { name: /^Livro/ }).first().click();
-await mae.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
+await mae.getByRole('button', { name: /^História/ }).first().click();
+await mae.getByRole('navigation', { name: 'Pastas da história' }).getByRole('button', { name: 'Ver como livro' }).click();
 await mae.getByRole('button', { name: /^Ler a página nova|^Continuar|^Abrir o livro/ }).first().click();
 const coracao = mae.getByText('Uma semana inteira contando um ao outro como estavam.');
 // O livro abre na página mais nova: procura para trás e, se não achar, para a frente.
@@ -83,7 +82,7 @@ await mae.screenshot({ path: `${OUT}primeiras-livro.png` });
 
 await mae.emulateMedia({ colorScheme: 'dark' });
 await mae.keyboard.press('Escape');
-await mae.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
+await mae.getByRole('navigation', { name: 'Pastas da história' }).getByRole('button', { name: 'Linha do tempo' }).click();
 await pasta.click();
 await mae.waitForTimeout(300);
 await mae.screenshot({ path: `${OUT}primeiras-album-escuro.png` });

@@ -743,7 +743,7 @@ function partnerMessage(o: Op, createdId?: string): Omit<PushPayload, 'title'> &
           tag: 'parceiro-momento',
         };
       }
-      return { action: ENTRY_TEXT[folder], body: 'Toque para ver no diário.', url: '/?aba=diario', tag: 'parceiro-momento' };
+      return { action: ENTRY_TEXT[folder], body: 'Toque para ver na história.', url: '/?aba=diario', tag: 'parceiro-momento' };
     }
     case 'setVoice':
       return o.body ? { action: 'completou a sua lembrança', body: 'Toque para ler as duas vozes.', url: '/?aba=diario', tag: `voz-${o.id}` } : null;
@@ -785,8 +785,8 @@ const REACTION_URL = { exam: '/?aba=exames', task: '/?aba=agenda', symptom: '/?a
 
 const ENTRY_TEXT = {
   momento: 'guardou um momento',
-  dia: 'escreveu no diário',
-  ideia: 'anotou uma ideia no diário',
+  dia: 'escreveu na história',
+  ideia: 'anotou uma ideia na história',
   carta: 'escreveu uma carta para o bebê',
   barriga: 'guardou uma foto da barriga',
 } as const;
@@ -824,9 +824,9 @@ const goes = (attendees: string | null | undefined, role: string) => attendees =
 function tagged(o: Op, partners: Partner[], prev: Before): { people: Partner[]; action: string; url: string } | null {
   switch (o.op) {
     case 'createEntry':
-      return o.visibility === 'shared' ? { people: mentioned(partners, o.body), action: 'marcou você no diário', url: '/?aba=diario' } : null;
+      return o.visibility === 'shared' ? { people: mentioned(partners, o.body), action: 'marcou você na história', url: '/?aba=diario' } : null;
     case 'updateEntry':
-      return o.visibility === 'shared' && prev ? { people: mentioned(partners, o.body, prev.body), action: 'marcou você no diário', url: '/?aba=diario' } : null;
+      return o.visibility === 'shared' && prev ? { people: mentioned(partners, o.body, prev.body), action: 'marcou você na história', url: '/?aba=diario' } : null;
     case 'comment':
       return { people: mentioned(partners, o.body), action: o.targetType === 'exam' ? 'marcou você num exame' : 'marcou você num comentário', url: o.targetType === 'exam' ? '/?aba=exames' : '/?aba=diario' };
     case 'createTask':
@@ -873,11 +873,11 @@ async function notifyPartners(m: Member, o: Op, prev: Before, createdId?: string
   const who = rows.find(r => r.me)?.first || (m.role === 'mae' ? 'A mãe' : 'O pai');
   const toFamily = async () => {
     if (o.op === 'createEntry' && o.visibility === 'family' && relatives.length) {
-      await notify(relatives.map(r => r.user_id), 'momentos', { title: `${who} ${ENTRY_TEXT[o.folder ?? 'momento']}`, body: 'Toque para ver no Mural da família.', url: '/', tag: 'familia-post' });
+      await notify(relatives.map(r => r.user_id), 'momentos', { title: `${who} ${ENTRY_TEXT[o.folder ?? 'momento']}`, body: 'Toque para ver na história da família.', url: '/', tag: 'familia-post' });
     }
     if (o.op === 'comment' && o.targetType === 'entry') {
       const ids = await inConversation(m.familyId, o.targetId, rows);
-      if (ids.length) await notify(ids, 'momentos', { title: `${who} respondeu no Mural`, body: 'Toque para ver a conversa.', url: '/', tag: `conversa-${o.targetId}` });
+      if (ids.length) await notify(ids, 'momentos', { title: `${who} respondeu na história`, body: 'Toque para ver a conversa.', url: '/', tag: `conversa-${o.targetId}` });
     }
   };
   // A revelação chega à família (quando não é mais segredo): o bolão fechou.
@@ -992,7 +992,7 @@ async function applyRelative(m: SpaceMember, body: unknown) {
     const who = rows.find(r => r.me)?.first || 'Alguém da família';
     const couple = rows.filter(r => r.role !== 'familia').map(r => r.user_id);
     const others = o.op === 'comment' ? await inConversation(fid, o.targetId, rows) : [];
-    const action = o.op === 'react' ? REACTION_FOR_FAMILY[o.kind] : 'comentou no Mural';
+    const action = o.op === 'react' ? REACTION_FOR_FAMILY[o.kind] : 'comentou na história';
     await notify([...couple, ...others], 'parceiro', { title: `${who} ${action}`, body: o.op === 'comment' ? o.body.slice(0, 120) : 'Toque para ver.', url: '/?aba=diario', tag: `conversa-${o.targetId}` });
   };
   await notifyAll().catch(err => console.error('Aviso da família não enviado', err));

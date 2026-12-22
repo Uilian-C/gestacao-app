@@ -204,7 +204,7 @@ export default function FamilyApp({ me, family, onFamilyChange, onAccessLost, on
             {BOOK_PREORDER && !view.careSince && view.book && <GiftBook couple={couple} babyName={view.babyName ?? null} book={view.book} busy={busy} onGift={on => mutate('giftBook', { on })} />}
             <PushPrompt relative />
             <section aria-labelledby="mural-familia" className="space-y-3">
-              <h2 id="mural-familia" className="text-[1.2rem] text-ink">Mural da família</h2>
+              <h2 id="mural-familia" className="text-[1.2rem] text-ink">História da família</h2>
               {error && <p role="alert" className="text-sm text-alert bg-alert-soft rounded-2xl px-4 py-2.5">{error}</p>}
               <Mural
                 entries={view.journal}

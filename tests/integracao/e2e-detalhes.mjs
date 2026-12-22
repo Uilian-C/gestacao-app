@@ -47,7 +47,7 @@ check(true, 'peso editado');
 await p.keyboard.press('Escape');
 
 // ---- Momento: editar (Diário) ----
-await tab('Livro');
+await tab('História');
 await p.getByRole('button', { name: /^Momento de .*: ver detalhes/ }).first().click();
 await dlg.getByRole('button', { name: 'Editar' }).click();
 await dlg.getByLabel('O que aconteceu?').fill('Sentimos o bebê mexer pela primeira vez!');

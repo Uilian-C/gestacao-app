@@ -32,7 +32,7 @@ await p.screenshot({ path: `${OUT}ajuda-7dias-lista.png` });
 
 // Abrir o livro cumpre o dia 7.
 await card.getByRole('button', { name: /Abrir o livro de vocês/ }).click();
-await p.getByRole('navigation', { name: 'Pastas do diário' }).waitFor();
+await p.getByRole('navigation', { name: 'Pastas da história' }).waitFor();
 await p.getByRole('button', { name: /^Hoje/ }).first().click();
 await row.getByText('Primeiros 7 dias · 3 de 7').waitFor();
 check(true, 'abrir o livro conta (3 de 7)');

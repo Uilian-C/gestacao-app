@@ -15,7 +15,7 @@ const tab = goTab;
 
 // ---- Mãe guarda um momento (marcando o pai); pai manda abraço e comenta ----
 await mae.reload();
-await tab(mae, 'Livro');
+await tab(mae, 'História');
 await mae.getByRole('button', { name: 'Registrar', exact: true }).click();
 await mae.getByLabel('O que aconteceu?').fill('Sentimos o bebê mexer pela primeira vez!');
 check(await mae.getByRole('button', { name: 'Câmera' }).isVisible() && (await mae.getByRole('button', { name: 'Galeria' }).isVisible()), 'formulário oferece câmera e galeria');
@@ -25,7 +25,7 @@ await mae.getByRole('button', { name: /Guardar momento/ }).click();
 await mae.waitForTimeout(1000);
 
 await pai.reload();
-await tab(pai, 'Livro');
+await tab(pai, 'História');
 // O Diário abre no Mural: o post da mãe, com abraço e comentário ali mesmo.
 const postMae = pai.getByRole('article', { name: /^Momento de Ana/ });
 check(await postMae.getByText(/Sentimos o bebê mexer pela primeira vez!/).isVisible(), 'pai vê o momento da mãe no Mural');
@@ -60,18 +60,18 @@ await mae.getByText('Sua foto de perfil').waitFor();
 check(true, 'mãe põe a foto de perfil em "Nosso espaço"');
 await mae.keyboard.press('Escape');
 await pai.reload();
-await tab(pai, 'Livro');
-await pai.getByRole('group', { name: 'Parte do diário' }).getByRole('button', { name: 'Mural' }).click();
+await tab(pai, 'História');
+await pai.getByRole('group', { name: 'Parte da história' }).getByRole('button', { name: 'Linha do tempo' }).click();
 const avatar = pai.getByRole('article', { name: /^Momento de Ana/ }).locator('img[src*="perfil="]').first();
 await avatar.waitFor();
 check(await avatar.evaluate(img => img.complete && img.naturalWidth > 0), 'pai vê a foto da mãe no post do Mural');
 
 await mae.reload();
-await tab(mae, 'Livro');
+await tab(mae, 'História');
 const postNoMural = mae.getByRole('article', { name: /^Momento de Ana/ });
 check(await postNoMural.getByText(/Abraço de pai/).isVisible(), 'no Mural da mãe: "Abraço de pai"');
 check(await postNoMural.getByText(/Que emoção! ❤️/).isVisible(), 'e o comentário do pai');
-await mae.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
+await mae.getByRole('navigation', { name: 'Pastas da história' }).getByRole('button', { name: 'Ver como livro' }).click();
 await mae.getByRole('button', { name: 'Abrir a pasta Momentos especiais' }).click();
 const row = mae.getByRole('button', { name: 'Momento: ver detalhes' });
 check((await row.textContent()).includes('1'), 'no Fichário, o momento mostra a reação e o comentário');

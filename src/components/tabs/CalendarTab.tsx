@@ -852,7 +852,7 @@ function DaySheet(props: {
             </Button>
             {isToday && (
               <Button tone="ghost" onClick={() => props.onNavigate('diario')} className="!px-3 !py-2">
-                <NotebookPen className="w-4 h-4" /> Registrar no diário
+                <NotebookPen className="w-4 h-4" /> Guardar na história
               </Button>
             )}
           </div>

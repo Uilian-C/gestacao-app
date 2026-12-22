@@ -41,7 +41,7 @@ async function makeVideo() {
 const video = await makeVideo();
 
 // ---- No diário ----
-await p.getByRole('button', { name: /^Livro/ }).first().click();
+await p.getByRole('button', { name: /^História/ }).first().click();
 await p.getByRole('button', { name: 'Registrar', exact: true }).click();
 const novo = p.getByRole('dialog');
 await novo.getByLabel('O que aconteceu?').fill('Nosso primeiro ultrassom, em vídeo');

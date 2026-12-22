@@ -30,7 +30,7 @@ await cardResumo.click();
 const summary = p.getByRole('dialog').getByRole('region', { name: 'Resumo da semana' });
 await summary.waitFor();
 check((await summary.textContent()).includes('marcou 3 de 7 dias') && (await summary.textContent()).includes('mais cansada'), 'resumo conta o humor da semana e o mais frequente');
-check((await summary.textContent()).includes('1post no Mural'), 'e os posts no Mural');
+check((await summary.textContent()).includes('1momento na história'), 'e os posts no Mural');
 await p.screenshot({ path: `${OUT}inicio-resumo-semana.png` });
 await summary.getByRole('button', { name: /Como vocês estiveram/ }).click();
 await p.getByRole('region', { name: 'Linha do humor' }).waitFor({ timeout: 10000 });

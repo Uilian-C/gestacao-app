@@ -547,7 +547,7 @@ export function NameReveal({ name, tone, week, onShare, onDone }: { name: string
             }}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-rosa text-white px-5 py-3 font-extrabold shadow-soft disabled:opacity-60"
           >
-            {sharing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />} Contar no Mural
+            {sharing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />} Guardar na história
           </button>
         )}
         <button type="button" onClick={onDone} className="rounded-full px-5 py-2.5 text-[14px] font-bold text-ink-soft">
