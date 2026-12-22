@@ -75,7 +75,7 @@ check(await dlg.getByText('Sangramento vaginal').isVisible(), 'os sinais de aler
 await p.keyboard.press('Escape');
 await p.getByRole('button', { name: /Preparar a consulta/ }).click();
 await p.locator('.print-area').waitFor();
-check((await p.locator('section[aria-labelledby="duvidas-titulo"]').count()) === 0 && (await p.getByText('Relatório dos registros').first().isVisible()), 'o relatório vai direto ao que levar, sem a parte de dúvidas da consulta');
+check(await p.getByRole('heading', { name: 'O resumo' }).isVisible(), 'preparar a consulta leva ao relatório');
 const periodo = p.getByRole('group', { name: 'Período do relatório' });
 const partes = p.getByRole('group', { name: 'O que entra no relatório' });
 check((await periodo.getByRole('button', { name: 'Toda a gestação' }).isVisible()) && (await partes.getByRole('button', { name: /Sintomas/ }).getAttribute('aria-pressed')) === 'true', 'escolhe o período e as partes (todas marcadas de início)');

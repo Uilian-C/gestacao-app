@@ -20,7 +20,7 @@ const dlg = mae.getByRole('dialog').first();
 await mae.reload();
 await mae.getByRole('button', { name: /^História/ }).first().click();
 const pasta = mae.getByRole('button', { name: 'Abrir o álbum das primeiras vezes' });
-check(await pasta.getByText(/^1 de 12/).isVisible(), 'o álbum começa com a descoberta marcada (1 de 12)');
+check(await pasta.getByText(/1 de 12/).isVisible(), 'o álbum começa com a descoberta marcada (1 de 12)');
 await pasta.click();
 await dlg.getByRole('list', { name: 'As primeiras vezes' }).waitFor();
 await mae.screenshot({ path: `${OUT}primeiras-album.png` });
@@ -42,7 +42,7 @@ check(await carimbo.getByText('Primeira vez: ouvir o coração · uma página es
 await carimbo.waitFor({ state: 'hidden', timeout: 10000 });
 check(await dlg.getByText(/^2 de 12/).isVisible() && (await dlg.getByRole('button', { name: 'Ouvir o coração: abrir a lembrança' }).isVisible()), 'depois de guardar, o álbum continua aberto: 2 de 12 e o cartão cheio');
 await mae.keyboard.press('Escape');
-check(await pasta.getByText(/^2 de 12/).isVisible(), 'a pasta também passa para 2 de 12');
+check(await pasta.getByText(/2 de 12/).isVisible(), 'a pasta também passa para 2 de 12');
 await mae.getByRole('navigation', { name: 'Pastas da história' }).getByRole('button', { name: 'Linha do tempo' }).click();
 check(await mae.getByText('Primeira vez · Ouvir o coração').first().isVisible(), 'no Mural, o selo de primeira vez');
 

@@ -65,7 +65,7 @@ await partes.waitFor();
 check((await partes.getByRole('button').count()) === 2 && (await partes.getByRole('button', { name: 'Fichário' }).count()) === 0, 'o Diário tem duas partes: Livro e Mural');
 check((await partes.getByRole('button', { name: 'Linha do tempo' }).getAttribute('aria-pressed')) === 'true', 'logo depois de postar, o Diário abre no Mural (o post novo em destaque)');
 await partes.getByRole('button', { name: 'Ver como livro' }).click();
-const pastas = mae.getByRole('region', { name: 'As pastas' });
+const pastas = mae.getByRole('region', { name: 'Guardados por tipo' });
 check(await pastas.getByRole('button', { name: 'Abrir a pasta Momentos' }).isVisible(), 'as pastas do fichário moram dentro do livro');
 check(await mae.getByText(/1 página escrita/).isVisible(), 'a capa conta as páginas escritas');
 await mae.screenshot({ path: `${OUT}respirar-livro-light.png`, fullPage: true });
