@@ -24,14 +24,12 @@ const yesterday = new Date(`${await iso(-1)}T10:00`).toISOString();
 await post({ op: 'createConsultation', scheduledAt: yesterday, specialty: 'outra', professional: null, location: null, kind: 'vacina', title: 'Vacina dTpa', planItem: 'dtpa', attendees: null });
 await p.reload();
 
-// ---- A jornada mora em Cuidados (a Agenda fica com o que tem data) ----
-await tab('Agenda');
-check((await p.getByRole('button', { name: /^Jornada/ }).count()) === 0, 'a Agenda não tem mais a Jornada');
+// ---- A jornada (o pré-natal) mora na Agenda, junto do que tem data ----
 await openCare(p);
-const card = p.getByRole('button', { name: /^Pré-natal/ });
-check((await card.textContent()).includes('feitos') && (await card.textContent()).includes('para conversar na consulta'), 'Cuidados mostra o pré-natal numa linha: o andamento e o que levar para a consulta (sem "atrasado")');
+const card = p.getByRole('button', { name: /^Pré-natal e exames/ });
+check((await card.textContent()).includes('feitos') && (await card.textContent()).includes('para conversar'), 'Cuidar mostra o caminho para o pré-natal, com o andamento (sem "atrasado")');
 await card.click();
-check(await p.getByRole('button', { name: /^Ultrassom morfológico do 1º trimestre|^1ª consulta|^Exames iniciais/ }).first().isVisible(), 'ao abrir, os primeiros do que fazer agora');
+check((await p.getByRole('group', { name: 'Parte da agenda' }).getByRole('button', { name: 'Pré-natal' }).getAttribute('aria-pressed')) === 'true', 'o caminho abre a Agenda no Pré-natal');
 await openCare(p, 'Jornada');
 const summary = p.getByRole('region', { name: 'Resumo da jornada' });
 await summary.waitFor();
@@ -144,6 +142,21 @@ await dlg.getByRole('button', { name: 'Fechar' }).click();
 // ---- A jornada mora em Cuidados, não no "Para hoje" ----
 await tab('Hoje');
 check((await p.getByRole('button', { name: /itens? da jornada para conferir/ }).count()) === 0, 'a jornada não pesa no "Para hoje" do Início: ela mora em Cuidados');
+
+// ---- O laudo e o "Como foi?" dentro da própria consulta ----
+const exame = (await post({ op: 'createConsultation', scheduledAt: yesterday, specialty: 'outra', professional: 'Clínica Luz', location: null, kind: 'ultrassom', title: 'Ultrassom de ontem', planItem: null, attendees: null }), (await api('/api/data')).consultations.find(c => c.title === 'Ultrassom de ontem'));
+await p.evaluate(async body => fetch('/api/exames', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), { op: 'create', kind: 'ultrassom', title: 'Ultrassom de ontem', date: await iso(-1), planItem: null, notes: 'Tudo dentro do esperado.', visibility: 'shared', appointmentId: exame.id });
+await p.reload();
+await p.getByRole('navigation', { name: 'Seções' }).filter({ visible: true }).getByRole('button', { name: /^Agenda/ }).click();
+await p.getByRole('group', { name: 'Parte da agenda' }).getByRole('button', { name: 'Próximos' }).click();
+await p.getByText(/^Já aconteceram/).click();
+await p.getByRole('button', { name: /Ultrassom de ontem/ }).last().click();
+check(await dlg.getByRole('region', { name: 'Laudo' }).getByText('Tudo dentro do esperado.').isVisible(), 'o laudo aparece dentro do próprio exame');
+await p.screenshot({ path: `${OUT}consulta-laudo.png` });
+await dlg.getByRole('region', { name: 'Como foi?' }).getByRole('button', { name: /^Teve novidade/ }).click();
+await p.getByRole('dialog').getByLabel('O que aconteceu?').waitFor();
+check((await p.getByRole('dialog').getByLabel('O que aconteceu?').inputValue()).startsWith('No ultrassom') || (await p.getByRole('dialog').getByLabel('O que aconteceu?').inputValue()).startsWith('Na consulta'), '"Teve novidade" abre a história já com o começo da frase');
+await p.keyboard.press('Escape');
 
 await b.close();
 finish();

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CloudRain, Sprout } from 'lucide-react';
+import { CloudRain, Sprout, ChevronRight, FlaskConical } from 'lucide-react';
 import type { QuickMode } from './components/QuickRecord';
 import Skeleton from './components/Skeleton';
 import PrintedBookCard from './components/book/PrintedBookCard';
@@ -118,7 +118,7 @@ const RECORD_MODES: Record<Tab, QuickMode[]> = {
 
 /** Em Cuidados, o botão "Registrar" muda com a página: na jornada, agenda-se pelos itens. */
 const HEALTH_MODES: QuickMode[] = ['sintoma', 'medicao'];
-const CARE_MODES: Record<CareView, QuickMode[]> = { inicio: RECORD_MODES.cuidados, sintomas: HEALTH_MODES, medidas: HEALTH_MODES, exames: ['exame'], jornada: [] };
+const CARE_MODES: Record<CareView, QuickMode[]> = { inicio: RECORD_MODES.cuidados, sintomas: HEALTH_MODES, medidas: HEALTH_MODES };
 
 /** O lembrete só vai quando o formulário pergunta (depois da migração 017); sem ele, o servidor mantém o que estava. */
 const reminderOf = (t: NewTask) => ({
@@ -186,11 +186,11 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
   const [calendarFocus, setCalendarFocus] = useState<string | null>(null);
   const [agendaView, setAgendaView] = useState<AgendaView>(() => {
     const v = takeViewFromUrl();
-    return v === 'proximos' || v === 'tarefas' ? v : 'calendario';
+    return v === 'proximos' || v === 'tarefas' || v === 'prenatal' || v === 'exames' ? v : 'calendario';
   });
   const [careView, setCareView] = useState<CareView>(() => {
     const v = takeViewFromUrl();
-    return v === 'exames' || v === 'jornada' || v === 'sintomas' || v === 'medidas' ? v : 'inicio';
+    return v === 'sintomas' || v === 'medidas' ? v : 'inicio';
   });
   const [examPreset, setExamPreset] = useState<string | null>(null);
   /** Resultados: abrir o formulário a partir de um agendamento, ou levar até um resultado. */
@@ -614,6 +614,11 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
       writeEntry('momento', ultra ? 'No ultrassom de hoje, ' : 'Na consulta de hoje, ', ultra && !journal.some(e => e.first_time === 'ultrassom') ? 'ultrassom' : undefined);
     }
   };
+  /** Uma consulta que aconteceu vira um momento, já com o começo da frase. */
+  const tellStory = (c: Consultation) => {
+    const ultra = c.kind === 'ultrassom';
+    writeEntry('momento', ultra ? 'No ultrassom, ' : 'Na consulta, ', ultra && !journal.some(e => e.first_time === 'ultrassom') ? 'ultrassom' : undefined);
+  };
   const setVoice = (id: string, body: string) => {
     patch(d => ({ ...d, journal: d.journal.map(e => (e.id !== id ? e : { ...e, voice_body: body || null, voice_role: body ? author : null, voice_mine: !!body, voice_at: body ? new Date().toISOString() : null })) }));
     return run(() => api.mutate('setVoice', { id, body }), 'Não foi possível guardar. Se for a primeira vez, rode a migração db/migrations/030_duas_vozes_e_horario.sql no Neon.', body ? 'A sua voz entrou no livro' : undefined);
@@ -761,9 +766,14 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
     setCareView(view);
     window.scrollTo({ top: 0 });
   };
-  /** Cuidados → Jornada; com um item, já abre o pop-up dele (vindo de um agendamento ou resultado). */
+  /** Uma parte da Agenda (sempre do topo). */
+  const openAgendaView = (view: AgendaView) => {
+    navigate('agenda');
+    setAgendaView(view);
+  };
+  /** Agenda → Pré-natal; com um item, já abre o pop-up dele (vindo de um agendamento ou resultado). */
   const openJourney = (itemId?: string) => {
-    openCare('jornada');
+    openAgendaView('prenatal');
     setJourneyFocus(itemId ?? null);
   };
   const openDashboardView = (v: DashboardView) => openCare(v === 'corpo' ? 'medidas' : 'sintomas');
@@ -775,12 +785,12 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
   /** Exame ou ultrassom agendado: abre o resultado guardado, ou o formulário já preenchido. */
   const openResult = (c: Consultation) => {
     const done = resultOf(c, data.exams ?? []);
-    openCare('exames');
+    openAgendaView('exames');
     if (done) setFocusExam(done.id);
     else setResultFrom(c);
   };
   const openExam = (id: string) => {
-    openCare('exames');
+    openAgendaView('exames');
     setFocusExam(id);
   };
   // Primeiro nome da outra pessoa do espaço, para o Início ("Caio hoje: bem").
@@ -1035,11 +1045,11 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
       navigate('agenda');
       return setAgendaView(target === 'tarefas' ? 'tarefas' : 'proximos');
     }
-    openCare('exames');
+    openAgendaView('exames');
     setExamPreset(planItem ?? null);
   };
   // Onde a aba não tem tipos próprios (Parto, a jornada, as celebrações), o Registrar oferece todos, como no Início.
-  const tabModes = report || (activeTab === 'diario' && diaryView === 'celebracoes') ? [] : activeTab === 'cuidados' ? CARE_MODES[careView] : RECORD_MODES[activeTab];
+  const tabModes: QuickMode[] = report || (activeTab === 'diario' && diaryView === 'celebracoes') ? [] : activeTab === 'cuidados' ? CARE_MODES[careView] : activeTab === 'agenda' && agendaView === 'exames' ? ['exame'] : activeTab === 'agenda' && agendaView === 'prenatal' ? [] : RECORD_MODES[activeTab];
   const recordModes = tabModes.length ? tabModes : RECORD_MODES.inicio;
   /** O Registrar, ao lado do menu: a pergunta do que guardar, com os tipos desta aba. */
   const startRecord = () => {
@@ -1239,7 +1249,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           <>
             <SubTabs
               label="Parte da agenda"
-              value={agendaView}
+              value={agendaView === 'exames' ? 'prenatal' : agendaView}
               onChange={v => {
                 setAgendaView(v);
                 setJourneyFocus(null);
@@ -1248,6 +1258,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
               options={[
                 { value: 'calendario', label: 'Calendário' },
                 { value: 'proximos', label: 'Próximos' },
+                // No modo cuidado o roteiro não se oferece (os resultados seguem em Cuidar).
+                ...(care ? [] : [{ value: 'prenatal' as const, label: 'Pré-natal' }]),
                 { value: 'tarefas', label: 'Tarefas', badge: overdueTasks },
               ]}
             />
@@ -1290,6 +1302,65 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
                 onNotify={text => showToast({ text, tone: 'info' })}
                 onOpen={t => (t.kind === 'exam' ? openExam(t.id) : setDetail(t))}
               />
+            )}
+            {agendaView === 'prenatal' && (
+              <div className="space-y-3">
+                <button type="button" onClick={() => openAgendaView('exames')} className="w-full flex items-center gap-3 rounded-[20px] bg-surface/80 px-4 py-3 text-left">
+                  <span className="w-9 h-9 rounded-2xl bg-verde-soft text-verde-strong flex items-center justify-center shrink-0" aria-hidden>
+                    <FlaskConical className="w-[18px] h-[18px]" />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold text-ink">Resultados</span>
+                    <span className="block text-[12.5px] text-ink-soft truncate">{exams.length ? `${exams.length} ${exams.length === 1 ? 'guardado' : 'guardados'} · laudos, fotos e PDFs` : 'Laudos, fotos e PDFs dos exames'}</span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-ink-mute shrink-0" aria-hidden />
+                </button>
+            <JourneyTab
+                key={journeyFocus ?? 'jornada'}
+                rows={journey}
+                dumDate={dumDate}
+                currentWeek={currentWeek}
+                consultations={consultations}
+                hidden={PLAN_ITEMS.filter(i => hiddenSteps.has(i.id)).map(i => ({ id: i.id, label: i.title }))}
+                busy={busy}
+                checksAvailable={data.checksAvailable}
+                listsAvailable={socialAvailable}
+                weeksAvailable={data.planWeeksAvailable ?? false}
+                notesAvailable={data.planNotesAvailable ?? false}
+                focus={journeyFocus}
+                onToggle={(id, done, doneOn) => setCheck('prenatal', id, done, doneOn)}
+                onSchedule={createConsultation}
+                onOpenAppointment={c => setDetail({ kind: 'consultation', id: c.id })}
+                onOpenExam={openExam}
+                onResult={openResult}
+                onSetPlan={setPlan}
+                onHide={(id, hidden) => hideItem('prenatal', id, hidden)}
+                onAddStep={(title, week) => addItem('prenatal', title, null, week)}
+                onRenameItem={renameItem}
+                onDeleteItem={deleteListItem}
+              />
+              </div>
+            )}
+            {agendaView === 'exames' && (
+              <CarePage title="Resultados" subtitle="Laudos, fotos e PDFs dos exames e ultrassons." back="Pré-natal" onBack={() => openAgendaView('prenatal')}>
+            <ExamsTab
+            key={resultFrom?.id ?? examPreset ?? focusExam ?? 'exames'}
+            exams={exams}
+            available={data.examsAvailable ?? false}
+            dumDate={dumDate}
+            currentWeek={currentWeek}
+            bloodType={data.profile.bloodType}
+            busy={busy}
+            onSave={saveExam}
+            onDelete={e => scheduleDelete('exam', e.id, `exame "${e.title}"`)}
+            onDeleteFile={(_, f) => scheduleDelete('examFile', f.id, f.content_type === 'application/pdf' ? 'PDF' : 'foto')}
+            initialPlanItem={examPreset}
+            fromAppointment={resultFrom}
+            focusExam={focusExam}
+            onOpenJourney={id => openJourney(id)}
+            social={{ available: socialAvailable, reactions, threads, onReact: react, onThread: sendThread, onDeleteThread: deleteThread }}
+          />
+              </CarePage>
             )}
             {agendaView === 'tarefas' && (
               <TasksTab
@@ -1359,9 +1430,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
             }}
             onOpenConsultation={c => setDetail({ kind: 'consultation', id: c.id })}
             onOpen={openCare}
-            onOpenJourney={openJourney}
-            onOpenExam={openExam}
-            onNewExam={() => setRecording(['exame'])}
+            onPrenatal={() => openAgendaView(care ? 'exames' : 'prenatal')}
+            care={!!care}
             onSaveFicha={saveFicha}
           />
         )}
@@ -1375,56 +1445,6 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
             {dashboard('corpo')}
           </CarePage>
         )}
-        {activeTab === 'cuidados' && !report && careView === 'jornada' && (
-          <CarePage title="Jornada do pré-natal" subtitle="O que fazer em cada fase, quando fazer e o que vocês já fizeram." onBack={() => openCare('inicio')}>
-            <JourneyTab
-                key={journeyFocus ?? 'jornada'}
-                rows={journey}
-                dumDate={dumDate}
-                currentWeek={currentWeek}
-                consultations={consultations}
-                hidden={PLAN_ITEMS.filter(i => hiddenSteps.has(i.id)).map(i => ({ id: i.id, label: i.title }))}
-                busy={busy}
-                checksAvailable={data.checksAvailable}
-                listsAvailable={socialAvailable}
-                weeksAvailable={data.planWeeksAvailable ?? false}
-                notesAvailable={data.planNotesAvailable ?? false}
-                focus={journeyFocus}
-                onToggle={(id, done, doneOn) => setCheck('prenatal', id, done, doneOn)}
-                onSchedule={createConsultation}
-                onOpenAppointment={c => setDetail({ kind: 'consultation', id: c.id })}
-                onOpenExam={openExam}
-                onResult={openResult}
-                onSetPlan={setPlan}
-                onHide={(id, hidden) => hideItem('prenatal', id, hidden)}
-                onAddStep={(title, week) => addItem('prenatal', title, null, week)}
-                onRenameItem={renameItem}
-                onDeleteItem={deleteListItem}
-              />
-          </CarePage>
-        )}
-        {activeTab === 'cuidados' && !report && careView === 'exames' && (
-          <CarePage title="Resultados" subtitle="Laudos, fotos e PDFs dos exames e ultrassons." onBack={() => openCare('inicio')}>
-            <ExamsTab
-            key={resultFrom?.id ?? examPreset ?? focusExam ?? 'exames'}
-            exams={exams}
-            available={data.examsAvailable ?? false}
-            dumDate={dumDate}
-            currentWeek={currentWeek}
-            bloodType={data.profile.bloodType}
-            busy={busy}
-            onSave={saveExam}
-            onDelete={e => scheduleDelete('exam', e.id, `exame "${e.title}"`)}
-            onDeleteFile={(_, f) => scheduleDelete('examFile', f.id, f.content_type === 'application/pdf' ? 'PDF' : 'foto')}
-            initialPlanItem={examPreset}
-            fromAppointment={resultFrom}
-            focusExam={focusExam}
-            onOpenJourney={id => openJourney(id)}
-            social={{ available: socialAvailable, reactions, threads, onReact: react, onThread: sendThread, onDeleteThread: deleteThread }}
-          />
-          </CarePage>
-        )}
-
         {activeTab === 'parto' && !care && (
           <LaborTab
             onBack={() => openCare('inicio')}
@@ -1533,6 +1553,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           onToggleTask={toggleTask}
           onPrepare={prepareReport}
           onResult={openResult}
+          onVisitFeedback={visitFeedback}
+          onTellStory={tellStory}
           exams={exams}
           onOpenJourney={id => openJourney(id)}
           journeyTitle={id => journeyItems.find(i => i.id === id)?.title ?? null}

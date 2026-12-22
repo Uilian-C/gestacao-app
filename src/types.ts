@@ -137,9 +137,10 @@ export type Tab = 'inicio' | 'diario' | 'agenda' | 'cuidados' | 'parto';
 /** Partes de cada aba (os chips logo abaixo do título). */
 /** Diário: a capa do fichário ou uma das pastas. */
 export type DiaryView = 'mural' | 'livro' | 'celebracoes' | 'tudo' | 'humor' | 'momento' | 'dia' | 'ideia' | 'carta' | 'barriga';
-export type AgendaView = 'proximos' | 'calendario' | 'tarefas';
+/** 'exames' são os resultados guardados: abrem de dentro do Pré-natal. */
+export type AgendaView = 'proximos' | 'calendario' | 'tarefas' | 'prenatal' | 'exames';
 /** Cuidados: a página única (inicio) e as que abrem a partir dela. */
-export type CareView = 'inicio' | 'sintomas' | 'medidas' | 'jornada' | 'exames';
+export type CareView = 'inicio' | 'sintomas' | 'medidas';
 
 /** Os gráficos de Cuidados: sintomas, ou peso e pressão. */
 export type DashboardView = 'sintomas' | 'corpo';

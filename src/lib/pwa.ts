@@ -12,11 +12,11 @@ const SUBTABS: Record<string, { tab: Tab; view: string }> = {
   tarefas: { tab: 'agenda', view: 'tarefas' },
   // Cuidados: a página única e as partes que abrem dela. A jornada do pré-natal
   // mora aqui (os avisos de semana nova apontam para "jornada").
-  jornada: { tab: 'cuidados', view: 'jornada' },
-  painel: { tab: 'cuidados', view: 'jornada' },
+  jornada: { tab: 'agenda', view: 'prenatal' },
+  painel: { tab: 'agenda', view: 'prenatal' },
   duvidas: { tab: 'cuidados', view: 'inicio' },
-  exames: { tab: 'cuidados', view: 'exames' },
-  resultados: { tab: 'cuidados', view: 'exames' },
+  exames: { tab: 'agenda', view: 'exames' },
+  resultados: { tab: 'agenda', view: 'exames' },
   saude: { tab: 'cuidados', view: 'inicio' },
   sintomas: { tab: 'cuidados', view: 'sintomas' },
   medidas: { tab: 'cuidados', view: 'medidas' },
