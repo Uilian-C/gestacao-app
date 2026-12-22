@@ -232,32 +232,23 @@ export function toIcs(events: CalendarEvent[], consultations: Consultation[], no
 
 /* ---------- O calendário fluido: filtros, meses e o dia na gestação ---------- */
 
-export type CalendarFilter = 'tudo' | 'consultas' | 'tarefas' | 'diario' | 'celebracoes' | 'marcos' | 'saude';
+export type CalendarFilter = 'tudo' | 'consultas' | 'tarefas';
 
 /** Os filtros: um de cada vez, para o calendário nunca virar uma salada. */
 export const CALENDAR_FILTERS: Array<{ id: CalendarFilter; label: string; dot: string }> = [
   { id: 'tudo', label: 'Tudo', dot: '' },
   { id: 'consultas', label: 'Consultas e exames', dot: 'bg-brand' },
   { id: 'tarefas', label: 'Tarefas', dot: 'bg-ink-mute' },
-  { id: 'diario', label: 'História', dot: 'bg-casal' },
-  { id: 'celebracoes', label: 'Celebrações', dot: 'bg-rosa' },
-  { id: 'marcos', label: 'Marcos', dot: 'bg-warm' },
-  { id: 'saude', label: 'Saúde e humor', dot: 'bg-int-3' },
 ];
 
-const FILTER_KINDS: Record<Exclude<CalendarFilter, 'tudo' | 'saude'>, EventKind[]> = {
+const FILTER_KINDS: Record<Exclude<CalendarFilter, 'tudo'>, EventKind[]> = {
   consultas: ['consulta', 'exame'],
   tarefas: ['tarefa'],
-  diario: ['momento'],
-  celebracoes: ['celebracao'],
-  marcos: ['marco'],
 };
 
-/** O evento entra no filtro? (Saúde e humor não são eventos: ficam com os registros do dia.) */
+/** O evento entra no filtro? */
 export function matchesFilter(e: CalendarEvent, filter: CalendarFilter): boolean {
-  if (filter === 'tudo') return true;
-  if (filter === 'saude') return false;
-  return FILTER_KINDS[filter].includes(e.kind);
+  return filter === 'tudo' || FILTER_KINDS[filter].includes(e.kind);
 }
 
 /** O ponto de cada tipo de evento, na cor dele (atrasado em vermelho, feito apagado). */

@@ -42,7 +42,7 @@ import type { FichaInput } from './components/FichaBar';
 import Nav from './components/Nav';
 import Toast, { type ToastMessage } from './components/Toast';
 import { DumForm } from './components/DumForm';
-import { Card, SubTabs } from './components/ui';
+import { Card, SubTabs, Segmented } from './components/ui';
 import { SavingContext } from './lib/saving';
 import type { BabyTone } from './content/babyTones';
 import { FreshEntryContext } from './lib/people';
@@ -1253,7 +1253,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           <>
             <SubTabs
               label="Parte da agenda"
-              value={agendaView === 'exames' ? 'prenatal' : agendaView}
+              value={agendaView === 'exames' ? 'prenatal' : agendaView === 'tarefas' ? 'proximos' : agendaView}
               onChange={v => {
                 setAgendaView(v);
                 setJourneyFocus(null);
@@ -1261,12 +1261,14 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
               }}
               options={[
                 { value: 'calendario', label: 'Calendário' },
-                { value: 'proximos', label: 'Próximos' },
+                { value: 'proximos', label: 'Próximos', badge: overdueTasks },
                 // No modo cuidado o roteiro não se oferece (os resultados seguem em Cuidar).
                 ...(care ? [] : [{ value: 'prenatal' as const, label: 'Pré-natal' }]),
-                { value: 'tarefas', label: 'Tarefas', badge: overdueTasks },
               ]}
             />
+            {(agendaView === 'proximos' || agendaView === 'tarefas') && (
+              <Segmented label="O que mostrar" size="sm" value={agendaView} onChange={setAgendaView} options={[{ value: 'proximos', label: 'Compromissos' }, { value: 'tarefas', label: 'Tarefas' }]} />
+            )}
             {agendaView === 'proximos' && (
               <UpcomingTab
                 celebrations={data.celebrations}

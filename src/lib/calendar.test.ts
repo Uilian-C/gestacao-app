@@ -126,7 +126,6 @@ describe('calendário fluido', () => {
   it('filtros: um tipo de cada vez', () => {
     expect(matchesFilter(ev({ kind: 'exame' }), 'consultas')).toBe(true);
     expect(matchesFilter(ev({ kind: 'tarefa' }), 'consultas')).toBe(false);
-    expect(matchesFilter(ev({ kind: 'momento' }), 'saude')).toBe(false);
     expect(matchesFilter(ev({ kind: 'celebracao' }), 'tudo')).toBe(true);
   });
   it('um ponto por tipo, no máximo três', () => {

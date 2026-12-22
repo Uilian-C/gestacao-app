@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react';
-import { Baby, BellRing, BookOpen, Camera, ChevronRight, ClipboardCheck, Flag, Footprints, HandHeart, Heart, Hourglass, ListChecks, Luggage, Moon, NotebookPen, PartyPopper, Pencil, Route, Share2, Siren, Sparkles, Stethoscope, X } from 'lucide-react';
+import { Baby, BellRing, BookOpen, Camera, ChevronRight, ClipboardCheck, Flag, Footprints, HandHeart, Heart, Hourglass, ListChecks, Moon, NotebookPen, PartyPopper, Pencil, Share2, Siren, Sparkles, Stethoscope, X } from 'lucide-react';
 import { weekInfo } from '../../content/weeks';
 import { WEEK_CARDS_SOURCE, weekCards } from '../../content/weekCards';
 import { daysBetween, parseLocalDate, parseTimestamp, toISODate, type GestationalAge } from '../../lib/dates';
@@ -20,7 +20,6 @@ import Sheet from '../Sheet';
 import CheckIn from '../CheckIn';
 import FeelingSheet from '../FeelingSheet';
 import WeekStrip from '../home/WeekStrip';
-import Shortcuts, { type ShortcutItem } from '../home/Shortcuts';
 import { buildCalendar, type CalendarEvent } from '../../lib/calendar';
 import { DumForm } from '../DumForm';
 import { PushSteps } from '../PushPrompt';
@@ -263,16 +262,6 @@ export default function HomeTab(props: Props) {
       .flatMap(d => calendar.events.get(d)!)
       .find(e => e.kind === 'consulta' || (e.kind === 'celebracao' && e.major)) ?? null;
   const openNext = (e: CalendarEvent) => (e.kind === 'celebracao' ? props.onOpenCelebration?.(e.sourceId!) : props.onOpenDetail({ kind: 'consultation', id: e.sourceId! }));
-  const shortcuts: ShortcutItem[] = [
-    { label: 'Exames', icon: <ClipboardCheck />, tone: 'bg-verde-soft text-verde-strong', onClick: () => onOpen('exames') },
-    { label: 'Pré-natal', icon: <Route />, tone: 'bg-azul-soft text-azul-strong', onClick: () => onOpen('jornada') },
-    { label: 'Celebrar', icon: <PartyPopper />, tone: 'bg-rosa-soft text-rosa-strong', onClick: () => onOpen('celebracoes') },
-    { label: 'Barriga', icon: <Camera />, tone: 'bg-lilas-soft text-lilas-strong', onClick: () => onOpen('barriga') },
-    ...(props.onOpenEspera ? [{ label: 'Menino ou menina', icon: <Baby />, tone: 'bg-lilas-soft text-lilas-strong', onClick: props.onOpenEspera }] : []),
-    ...(props.onOpenNames ? [{ label: 'Nomes', icon: <NotebookPen />, tone: 'bg-warm-soft text-warm', onClick: props.onOpenNames }] : []),
-    { label: 'Parto e mala', icon: <Luggage />, tone: 'bg-warm-soft text-warm', onClick: () => onOpen('parto') },
-    { label: 'Senti algo', icon: <Siren />, tone: 'bg-alert-soft text-alert', onClick: () => setFeeling(true) },
-  ];
   const rows: TodayRow[] = [
     ...visits.slice(0, 1).map(c => ({ id: `comofoi-${c.id}`, tone: 'verde' as const, icon: <Stethoscope />, kicker: 'Depois da consulta', title: c.kind === 'ultrassom' ? 'Como foi o ultrassom?' : 'Como foi a consulta?', sub: `${appointmentTitle(c)} · um toque para contar`, onClick: () => setVisitId(c.id) })),
     ...(alerts.length ? [{ id: 'alerta', tone: 'alert' as const, icon: <Siren />, kicker: 'Atenção à saúde', title: alerts[0].title, sub: alerts.length > 1 ? `e mais ${alerts.length - 1} ${alerts.length === 2 ? 'ponto' : 'pontos'} para conversar com a equipe` : alerts[0].detail, onClick: () => setSheet('alerta') }] : []),
@@ -444,8 +433,10 @@ export default function HomeTab(props: Props) {
       {/* 3. Como você está: um toque para contar (e o abraço). */}
       {props.checkinAvailable && <CheckIn role={props.role} checkins={props.checkins} hugs={props.hugs} onCheckin={props.onCheckin} onHug={props.onHug} onShare={props.onShareMood} onMonth={() => onOpen('humor')} />}
 
-      {/* 4. Tudo o que dá para fazer, a um toque. */}
-      <Shortcuts items={shortcuts} />
+      {/* 4. O atalho que não pode ficar escondido. */}
+      <button type="button" onClick={() => setFeeling(true)} className="w-full flex items-center justify-center gap-2 rounded-full bg-alert-soft text-alert px-4 py-3 text-[15px] font-extrabold transition active:scale-[0.99]">
+        <Siren className="w-5 h-5" aria-hidden /> Senti algo
+      </button>
 
       {/* 5. O que vem aí: um cartão só, o próximo marco (a contagem, ou o marco do bebê). */}
       <section aria-labelledby="nesta-semana" className="space-y-2.5">

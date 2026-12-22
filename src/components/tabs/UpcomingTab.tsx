@@ -115,19 +115,30 @@ function Rows({ items, today = false, onOpen }: { items: UpcomingItem[]; today?:
   const out: React.ReactNode[] = [];
   const seen = new Set<string>();
   for (const i of items) {
+    // O roteiro de uma celebração (o chá tem onze tarefas) não pode afogar as consultas.
+    if (i.celebrationTask && i.celebration) {
+      const id = i.celebration.id;
+      const same = items.filter(x => x.celebrationTask && x.celebration?.id === id);
+      if (same.length > 1) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        out.push(<TaskBundle key={`festa-${id}`} name={i.celebration.title} items={same} today={today} onOpen={onOpen} />);
+        continue;
+      }
+    }
     if (!isTask(i)) {
       out.push(<Row key={i.id} item={i} today={today} onOpen={() => onOpen(i)} />);
       continue;
     }
     if (seen.has(i.day)) continue;
     seen.add(i.day);
-    const same = items.filter(x => isTask(x) && x.day === i.day);
+    const same = items.filter(x => isTask(x) && x.day === i.day && !(x.celebrationTask && items.filter(y => y.celebrationTask && y.celebration?.id === x.celebration?.id).length > 1));
     out.push(same.length > 1 ? <TaskBundle key={`tarefas-${i.day}`} items={same} today={today} onOpen={onOpen} /> : <Row key={i.id} item={i} today={today} onOpen={() => onOpen(i)} />);
   }
   return <>{out}</>;
 }
 
-function TaskBundle({ items, today, onOpen }: { items: UpcomingItem[]; today: boolean; onOpen: (i: UpcomingItem) => void }) {
+function TaskBundle({ name, items, today, onOpen }: { name?: string; items: UpcomingItem[]; today: boolean; onOpen: (i: UpcomingItem) => void }) {
   const [open, setOpen] = useState(false);
   const chip = dayChip(items[0].day);
   const late = items.filter(i => i.overdue).length;
@@ -147,7 +158,7 @@ function TaskBundle({ items, today, onOpen }: { items: UpcomingItem[]; today: bo
         </span>
         <span className="flex-1 min-w-0">
           <span className={`block text-[11px] font-extrabold uppercase tracking-wide ${late ? 'text-alert' : 'text-azul-strong'}`}>{late ? `Tarefas · ${late} ${late === 1 ? 'atrasada' : 'atrasadas'}` : 'Tarefas'}</span>
-          <span className="block font-bold text-ink">{items.length} tarefas</span>
+          <span className="block font-bold text-ink">{name ? `${name} · ` : ''}{items.length} tarefas</span>
           <span className="block text-xs text-ink-mute truncate">{items.map(i => i.title).join(' · ')}</span>
         </span>
         <ChevronDown className={`w-4 h-4 text-ink-mute shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
