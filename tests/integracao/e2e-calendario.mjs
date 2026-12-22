@@ -1,4 +1,4 @@
-// O calendário fluido: o Mês rolando, o Ano com a gestação, a folha do dia, os filtros e o atalho do Início.
+// O calendário fluido: o mês rolando, a folha do dia e os filtros.
 import { check, finish, launch, OUT, phone, quickAccount, openAgenda } from './lib.mjs';
 
 const b = await launch();
@@ -24,14 +24,14 @@ await p.getByRole('button', { name: /^Calendário/ }).first().click();
 await p.getByRole('group', { name: 'Filtrar o calendário' }).waitFor();
 check((await p.getByRole('dialog').count()) === 0, 'Agenda → Calendário abre o calendário, sem abrir um dia');
 await p.screenshot({ path: `${OUT}calendario-inicio.png` });
-check(await p.getByRole('button', { name: /^Próximos/ }).isVisible() && (await p.getByRole('button', { name: /^Tarefas/ }).first().isVisible()), 'as abas da Agenda continuam à vista');
+check(await p.getByRole('button', { name: /^Próximos/ }).isVisible(), 'as abas da Agenda continuam à vista');
+check((await p.getByRole('button', { name: /^(Semana|Ano)$/ }).count()) === 0, 'o calendário é só o mês, sem trocar de visão');
 // O menu Agenda volta para "Próximos".
 await p.getByRole('button', { name: /^Hoje/ }).first().click();
 await openAgenda(p);
 check((await p.getByRole('button', { name: /^Próximos/ }).getAttribute('aria-pressed')) === 'true' || (await p.getByRole('button', { name: /^Próximos/ }).getAttribute('aria-selected')) === 'true' || (await p.getByRole('group', { name: 'Filtrar o calendário' }).count()) === 0, 'o menu Agenda abre em Próximos');
 // Tocar num dia do calendário abre a folha daquele dia.
 await p.getByRole('button', { name: /^Calendário/ }).first().click();
-await p.getByRole('button', { name: 'Mês', exact: true }).click();
 await p.getByRole('gridcell', { name: new RegExp(`^${label2},`) }).click();
 const folha = p.getByRole('dialog');
 await folha.waitFor();
@@ -43,7 +43,6 @@ await folha.getByRole('button', { name: 'Fechar' }).click();
 await folha.waitFor({ state: 'detached' });
 
 // ---- Mês: rolando, já no mês de hoje, com a faixa da gestação ----
-await p.getByRole('button', { name: 'Mês', exact: true }).click();
 const hojeLabel = await p.evaluate(() => new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }));
 const hoje = p.getByRole('gridcell', { name: new RegExp(`^${hojeLabel}, hoje, 24 semanas e 1 dia`) });
 await hoje.waitFor();
@@ -71,61 +70,21 @@ check(!/eventos?/.test((await hoje.getAttribute('aria-label')) ?? '') && !/humor
 await p.screenshot({ path: `${OUT}calendario-filtro.png` });
 await p.getByRole('group', { name: 'Filtrar o calendário' }).getByRole('button', { name: 'Tudo' }).click();
 
-// ---- Ano: em tela cheia, a gestação inteira de relance ----
-await p.getByRole('button', { name: 'Ano', exact: true }).click();
-const telaAno = p.getByRole('dialog', { name: 'O ano da gestação' });
-await telaAno.waitFor();
-const caixaAno = await telaAno.boundingBox();
-check(caixaAno && caixaAno.y === 0 && caixaAno.height >= 840, 'o Ano abre em tela cheia');
-check((await telaAno.locator('[data-dpp]').count()) === 1, 'o Ano marca a data provável do parto');
-check(await telaAno.getByLabel('Legenda').getByText('2º trimestre').isVisible(), 'com a legenda dos trimestres');
-await p.screenshot({ path: `${OUT}calendario-ano.png` });
-// A seta volta para o calendário.
-await telaAno.getByRole('button', { name: 'Voltar' }).click();
-await telaAno.waitFor({ state: 'detached' });
-check(await p.getByRole('button', { name: /^Próximos/ }).isVisible() && (await p.getByRole('button', { name: 'Mês', exact: true }).getAttribute('aria-pressed')) === 'true', 'a seta de voltar sai do Ano e volta para o Mês');
-// Tocar em qualquer parte do mês (até num dia) abre o Mês nele, sem abrir um dia.
-await p.getByRole('button', { name: 'Ano', exact: true }).click();
-await telaAno.waitFor();
-const nomeMes = await p.evaluate(() => new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(' de ', ' de '));
-const mesAtual = telaAno.getByRole('button', { name: new RegExp(`^Abrir ${nomeMes}$`, 'i') });
-const caixaMes = await mesAtual.boundingBox();
-await p.mouse.click(caixaMes.x + caixaMes.width * 0.7, caixaMes.y + caixaMes.height * 0.75);
-await telaAno.waitFor({ state: 'detached' });
-await hoje.waitFor();
-check((await p.getByRole('dialog').count()) === 0 && (await p.getByRole('button', { name: 'Mês', exact: true }).getAttribute('aria-pressed')) === 'true', 'tocar nos dias de um mês do Ano abre o Mês nele (sem abrir um dia)');
-
-// ---- Semana da gestação continua ----
-await p.getByRole('button', { name: 'Semana', exact: true }).click();
-await p.getByRole('heading', { name: 'Semana 24 da gestação' }).waitFor();
-check(true, 'a visão por semana da gestação continua lá');
-
 // ---- Modo escuro ----
 const escuro = await phone(b, { colorScheme: 'dark' });
 await escuro.context().addCookies(await p.context().cookies());
 await escuro.goto(p.url());
 await openAgenda(escuro);
 await escuro.getByRole('button', { name: 'Calendário', exact: true }).click();
-await escuro.getByRole('button', { name: 'Mês', exact: true }).click();
 await escuro.getByRole('gridcell', { name: new RegExp(`^${hojeLabel}, hoje`) }).waitFor();
 await escuro.waitForTimeout(400);
 await escuro.screenshot({ path: `${OUT}calendario-mes-escuro.png` });
-await escuro.getByRole('button', { name: 'Ano', exact: true }).click();
-await escuro.waitForTimeout(400);
-await escuro.screenshot({ path: `${OUT}calendario-ano-escuro.png` });
-
 // ---- Celular pequeno (360px): nada passa da largura ----
 await p.setViewportSize({ width: 360, height: 740 });
-for (const v of ['Mês', 'Ano']) {
-  await p.getByRole('button', { name: v, exact: true }).click();
-  await p.waitForTimeout(400);
-  const [sw, cw] = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
-  check(sw <= cw, `360px, ${v}: nada passa da largura (${sw} ≤ ${cw})`);
-  await p.screenshot({ path: `${OUT}calendario-360-${v === 'Mês' ? 'mes' : 'ano'}.png` });
-}
-await p.keyboard.press('Escape');
-await p.getByRole('dialog', { name: 'O ano da gestação' }).waitFor({ state: 'detached' });
-check(true, 'Esc também sai do Ano');
+await p.waitForTimeout(400);
+const [sw, cw] = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+check(sw <= cw, `360px: nada passa da largura (${sw} ≤ ${cw})`);
+await p.screenshot({ path: `${OUT}calendario-360.png` });
 
 await b.close();
 finish();

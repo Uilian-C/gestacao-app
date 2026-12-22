@@ -1,6 +1,6 @@
 import { memo, startTransition, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowLeft, Bell, FileCheck2, CalendarDays, CalendarPlus, CheckCircle2, ChevronLeft, ChevronRight, Download, ExternalLink, Flag, Heart, ListPlus, NotebookPen, PartyPopper, Stethoscope } from 'lucide-react';
-import { CALENDAR_FILTERS, buildCalendar, dayDots, gestationDay, gestationMonths, gestationalWeekDays, gestationalWeekOf, googleCalendarUrl, matchesFilter, toIcs, type CalendarEvent, type CalendarFilter, type CalendarMoment, type CalendarResult, type DayRecords, type GestationDay } from '../../lib/calendar';
+import { AlertTriangle, Bell, FileCheck2, CalendarDays, CalendarPlus, CheckCircle2, Download, ExternalLink, Flag, Heart, ListPlus, NotebookPen, PartyPopper, Stethoscope } from 'lucide-react';
+import { CALENDAR_FILTERS, buildCalendar, dayDots, gestationDay, gestationMonths, gestationalWeekOf, googleCalendarUrl, matchesFilter, toIcs, type CalendarEvent, type CalendarFilter, type CalendarMoment, type CalendarResult, type DayRecords, type GestationDay } from '../../lib/calendar';
 import { FIRST_WEEK, LAST_WEEK, daysBetween, parseLocalDate, toISODate } from '../../lib/dates';
 import type { Consultation, HealthMetric, PartnerTask, SymptomItem, Tab } from '../../types';
 import AuthorBadge from '../AuthorBadge';
@@ -9,14 +9,13 @@ import type { Checkin } from '../../hooks/useGestationData';
 import { MOOD_COLOR, moodLabel, moodOf } from '../../lib/moods';
 import { PeopleContext, firstName, memberWithRole } from '../../lib/people';
 import IntensityDots from '../IntensityDots';
-import { Button, Card, Segmented } from '../ui';
+import { Button } from '../ui';
 import type { DetailTarget } from '../../lib/details';
 import { ScheduleForm, type NewConsultation } from './ConsultationsTab';
 import AppointmentIcon from '../AppointmentIcon';
 import { TaskForm, type NewTask } from './TasksTab';
 import type { Celebration } from '../../lib/celebrations';
 import Sheet from '../Sheet';
-import { useScrollLock } from '../../hooks/useScrollLock';
 import BabyArt from '../BabyArt';
 import { weekInfo } from '../../content/weeks';
 import { gestationMonth } from '../../lib/ficha';
@@ -64,8 +63,6 @@ interface Props {
 /** O que um evento abre: os detalhes (agendamento, tarefa, momento) ou o resultado guardado. */
 export type OpenTarget = (target: DetailTarget | { kind: 'exam'; id: string }) => void;
 
-type View = 'mes' | 'semana' | 'ano';
-const VIEW_KEY = 'tumtum-calendario-vista';
 const FILTER_KEY = 'tumtum-calendario-filtro';
 const remembered = <T extends string>(key: string, allowed: readonly T[], fallback: T): T => {
   try {
@@ -83,14 +80,10 @@ const remember = (key: string, value: string) => {
   }
 };
 
-const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const WEEK_LETTERS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 /** As cores de cada trimestre: rosa, lilás e azul, como a barra da gestação no Início. */
 const TRI_BAND = { 1: 'bg-rosa-soft', 2: 'bg-lilas-soft', 3: 'bg-azul-soft' } as const;
 const TRI_TEXT = { 1: 'text-rosa-strong', 2: 'text-lilas-strong', 3: 'text-azul-strong' } as const;
-/** Os números dos dias da gestação no Ano: a cor do trimestre, clarinha. (No Mês, o número fica em tinta e só os dias com algo se destacam.) */
-const TRI_DAY = { 1: 'text-rosa/80', 2: 'text-lilas/80', 3: 'text-azul/80' } as const;
-const TRI_DOT = { 1: 'bg-rosa', 2: 'bg-lilas', 3: 'bg-azul' } as const;
 const monthKey = (iso: string) => iso.slice(0, 7);
 const keyOf = (year: number, month: number) => `${year}-${String(month + 1).padStart(2, '0')}`;
 const monthName = (year: number, month: number) => new Date(year, month, 1).toLocaleDateString('pt-BR', { month: 'long' });
@@ -100,9 +93,7 @@ const inBand = (g: GestationDay | null): g is GestationDay => !!g && g.daysToDpp
 export default function CalendarTab(props: Props) {
   const today = parseLocalDate(toISODate(new Date()));
   const todayIso = toISODate(today);
-  const [view, setViewState] = useState<View>(() => (props.focusDay ? 'mes' : remembered(VIEW_KEY, ['mes', 'semana'] as const, 'mes')));
   const [filter, setFilterState] = useState<CalendarFilter>(() => remembered(FILTER_KEY, CALENDAR_FILTERS.map(f => f.id), 'tudo'));
-  const [week, setWeek] = useState(props.currentWeek);
   const [openDay, setOpenDay] = useState<string | null>(props.focusDay ?? null);
   // Para onde o Mês rola: o mês de hoje (ou do dia pedido) ao abrir; "Hoje" e o Ano mudam o alvo.
   const [target, setTarget] = useState(() => ({ key: monthKey(props.focusDay ?? todayIso), smooth: false, n: 0 }));
@@ -111,23 +102,10 @@ export default function CalendarTab(props: Props) {
     focusUsed.current?.();
   }, []);
 
-  // O Ano abre em tela cheia, por cima (sai pela seta ou puxando para baixo) e volta para onde estava.
-  const [yearOpen, setYearOpen] = useState(false);
-  const setView = (v: View) => {
-    if (v === 'ano') return setYearOpen(true);
-    setYearOpen(false);
-    setViewState(v);
-    remember(VIEW_KEY, v);
-  };
   const setFilter = (f: CalendarFilter) => {
     setFilterState(f);
     remember(FILTER_KEY, f);
   };
-  const goMonth = (key: string, smooth: boolean) => {
-    setView('mes');
-    setTarget(t => ({ key, smooth, n: t.n + 1 }));
-  };
-
   // Montar o calendário pesa: só refaz quando os dados mudam (tocar num dia não recalcula tudo).
   const cal = useMemo(
     () => buildCalendar({ dumDate: props.dumDate, consultations: props.consultations, results: props.results, tasks: props.tasks, symptoms: props.symptoms, metrics: props.metrics, journal: props.journal, celebrations: props.celebrations, today: parseLocalDate(todayIso) }),
@@ -140,11 +118,7 @@ export default function CalendarTab(props: Props) {
     return m;
   }, [props.checkins]);
 
-  const goToday = () => {
-    setWeek(props.currentWeek);
-    if (view === 'semana' && !yearOpen) return;
-    goMonth(monthKey(todayIso), true);
-  };
+  const goToday = () => setTarget(t => ({ key: monthKey(todayIso), smooth: true, n: t.n + 1 }));
 
   const exportIcs = () => {
     const ics = toIcs([...cal.events.values()].flat(), props.consultations);
@@ -157,58 +131,23 @@ export default function CalendarTab(props: Props) {
     props.onNotify('Arquivo de agenda baixado. Abra no celular para importar no Google Agenda ou no calendário do iPhone.');
   };
 
-  const weekDays = gestationalWeekDays(props.dumDate, week);
-  const weekLabel = `${weekDays[0].toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} a ${weekDays[6].toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}`;
   // Abrir algo a partir da folha do dia fecha a folha (os detalhes abrem por cima, sem duas janelas).
   const fromSheet = <A extends unknown[]>(fn: ((...a: A) => void) | undefined) => (fn ? (...a: A) => (setOpenDay(null), fn(...a)) : undefined);
-  const onToggleTaskId = (id: string) => {
-    const t = props.tasks.find(x => x.id === id);
-    if (t) props.onToggleTask(t);
-  };
 
   return (
     <div className="space-y-4">
       {/* A barra do calendário fica parada no alto; só os meses rolam, dentro do próprio espaço (as abas da Agenda continuam à vista). */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <Segmented label="Visualização" size="sm" value={yearOpen ? 'ano' : view} onChange={setView} options={[{ value: 'mes', label: 'Mês' }, { value: 'semana', label: 'Semana' }, { value: 'ano', label: 'Ano' }]} />
+          <FilterChips value={filter} onChange={setFilter} />
           <button type="button" onClick={goToday} className="inline-flex items-center gap-1.5 rounded-full bg-surface/80 px-3.5 py-1.5 text-[13px] font-bold text-brand-strong">
             <CalendarDays className="w-4 h-4" strokeWidth={1.75} /> Hoje
           </button>
         </div>
-        <FilterChips value={filter} onChange={setFilter} />
       </div>
 
-      {view === 'mes' && <MonthsView months={months} target={target} dumDate={props.dumDate} todayIso={todayIso} openDay={openDay} onSelect={setOpenDay} events={cal.events} records={cal.records} moodsByDay={moodsByDay} filter={filter} footer={<ExportButton onClick={exportIcs} />} />}
+      <MonthsView months={months} target={target} dumDate={props.dumDate} todayIso={todayIso} openDay={openDay} onSelect={setOpenDay} events={cal.events} records={cal.records} moodsByDay={moodsByDay} filter={filter} footer={<ExportButton onClick={exportIcs} />} />
 
-
-      {view === 'semana' && (
-        <section className="space-y-3" aria-label="Semana da gestação">
-          <div className="flex items-center justify-between gap-2">
-            <button onClick={() => setWeek(w => Math.max(FIRST_WEEK, w - 1))} aria-label="Semana anterior" className="w-9 h-9 rounded-full hover:bg-surface-2 text-ink-soft flex items-center justify-center">
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <div className="text-center">
-              <h2 className="text-[1.2rem] text-ink">Semana {week} da gestação</h2>
-              <p className="text-sm text-ink-mute">{weekLabel}</p>
-            </div>
-            <button onClick={() => setWeek(w => Math.min(LAST_WEEK, w + 1))} aria-label="Próxima semana" className="w-9 h-9 rounded-full hover:bg-surface-2 text-ink-soft flex items-center justify-center">
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-          <Card className="!p-2 md:!p-3">
-            <WeekView days={weekDays} todayIso={todayIso} selected={openDay ?? ''} onSelect={setOpenDay} events={filterEvents(cal.events, filter)} records={filter === 'tudo' || filter === 'saude' ? cal.records : new Map()} checkins={filter === 'tudo' || filter === 'saude' ? props.checkins : []} onToggleTask={onToggleTaskId} onOpen={props.onOpen} onOpenCelebration={props.onOpenCelebration} />
-          </Card>
-        </section>
-      )}
-
-      {view === 'semana' && <ExportButton onClick={exportIcs} />}
-
-      {yearOpen && (
-        <YearScreen onClose={() => setYearOpen(false)} onToday={goToday} filters={<FilterChips value={filter} onChange={setFilter} />}>
-          <YearView full target={target} months={months} dumDate={props.dumDate} todayIso={todayIso} events={cal.events} records={cal.records} filter={filter} onMonth={key => goMonth(key, false)} footer={<ExportButton onClick={exportIcs} />} />
-        </YearScreen>
-      )}
 
       {openDay && (
         <DaySheet
@@ -235,8 +174,6 @@ export default function CalendarTab(props: Props) {
     </div>
   );
 }
-
-const filterEvents = (events: Map<string, CalendarEvent[]>, filter: CalendarFilter) => (filter === 'tudo' ? events : new Map([...events].map(([k, list]) => [k, list.filter(e => matchesFilter(e, filter))])));
 
 /** Os filtros, numa fileira que corre para o lado: um de cada vez. */
 // Filtro discreto: texto leve com o pontinho da cor; o escolhido ganha só um fundo suave, sem sombras.
@@ -388,7 +325,7 @@ const MonthBlock = memo(function MonthBlock({ year, month, dumDate, todayIso, op
   // O subtítulo: que semanas da gestação o mês cobre (ou o mês do nascimento).
   const gs = cells.filter((d): d is Date => !!d).map(d => gestationDay(dumDate, toISODate(d))).filter(inBand);
   const sub = gs.some(g => g.isDpp) ? 'mês do nascimento' : gs.length ? `semanas ${gs[0].weeks} a ${gs[gs.length - 1].weeks} · ${gs[gs.length - 1].trimester}º trimestre` : '';
-  const showHealth = filter === 'tudo' || filter === 'saude';
+  const showHealth = filter === 'tudo';
 
   return (
     // O navegador só desenha os meses perto da tela; a altura de cada um já fica reservada (a rolagem não pula).
@@ -453,183 +390,6 @@ const MonthBlock = memo(function MonthBlock({ year, month, dumDate, todayIso, op
   );
 });
 
-/**
- * O Ano em tela cheia, por cima de tudo: a gestação inteira de relance. Sai
- * pela seta, pelo Esc ou puxando para baixo (quando já está no alto).
- */
-function YearScreen({ onClose, onToday, filters, children }: { onClose: () => void; onToday: () => void; filters: React.ReactNode; children: React.ReactNode }) {
-  useScrollLock();
-  const [dy, setDy] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const start = useRef<number | null>(null);
-  const closeRef = useRef(onClose);
-  useEffect(() => {
-    closeRef.current = onClose;
-  }, [onClose]);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, []);
-  const atTop = (el: HTMLElement) => (el.querySelector<HTMLElement>('[aria-label="Anos da gestação"]')?.scrollTop ?? 0) <= 0;
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="O ano da gestação"
-      className="fixed inset-0 z-50 bg-canvas flex flex-col"
-      style={{ transform: dy ? `translateY(${dy}px)` : undefined, transition: dragging ? 'none' : 'transform .22s ease-out' }}
-      onTouchStart={e => {
-        start.current = atTop(e.currentTarget) ? e.touches[0].clientY : null;
-        setDragging(start.current !== null);
-      }}
-      onTouchMove={e => {
-        if (start.current === null) return;
-        const d = e.touches[0].clientY - start.current;
-        setDy(d > 0 ? d * 0.6 : 0);
-      }}
-      onTouchEnd={() => {
-        const close = dy > 90;
-        start.current = null;
-        setDragging(false);
-        setDy(0);
-        if (close) onClose();
-      }}
-    >
-      <header className="px-4 pt-[calc(env(safe-area-inset-top,0px)+6px)] pb-3 space-y-2 bg-canvas border-b border-line/60">
-        <div className="sm:hidden w-11 h-1.5 rounded-full bg-line mx-auto" aria-hidden />
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={onClose} aria-label="Voltar" className="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-ink-soft hover:bg-surface-2">
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h2 className="flex-1 font-display text-[1.25rem] text-ink">A gestação de relance</h2>
-          <button type="button" onClick={onToday} className="inline-flex items-center gap-1.5 rounded-full bg-surface/80 px-3.5 py-1.5 text-[13px] font-bold text-brand-strong">
-            <CalendarDays className="w-4 h-4" strokeWidth={1.75} /> Hoje
-          </button>
-        </div>
-        {filters}
-      </header>
-      <div className="flex-1 min-h-0 px-4">{children}</div>
-    </div>
-  );
-}
-
-/**
- * O Ano: os doze meses de cada ano da gestação de uma vez, com os dias da
- * gestação na cor do trimestre, o coração na data provável e um pontinho onde
- * há algo marcado. Tocar em qualquer parte do mês abre o Mês nele; o dia se abre ali.
- */
-function YearView({ full = false, target, months, dumDate, todayIso, events, records, filter, onMonth, footer }: { full?: boolean; target: { key: string; n: number }; months: Array<{ year: number; month: number }>; dumDate: string; todayIso: string; events: Map<string, CalendarEvent[]>; records: Map<string, DayRecords>; filter: CalendarFilter; onMonth: (key: string) => void; footer: React.ReactNode }) {
-  const years = [...new Set(months.map(m => m.year))];
-  const showHealth = filter === 'tudo' || filter === 'saude';
-  const box = useFillHeight(!full);
-  useLayoutEffect(() => {
-    const el = box.current?.querySelector<HTMLElement>(`[data-mes="${monthKey(todayIso)}"]`);
-    if (el && box.current) box.current.scrollTo({ top: el.offsetTop - box.current.clientHeight / 2 + el.offsetHeight / 2 });
-  }, [target, box, todayIso]);
-  return (
-    <div ref={box} className={`relative -mx-4 px-4 overflow-y-auto overscroll-contain space-y-8 pb-4 ${full ? 'h-full pb-[calc(env(safe-area-inset-bottom)+24px)]' : ''} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} aria-label="Anos da gestação">
-      {years.map(year => (
-        <section key={year} aria-label={`Ano de ${year}`} className="space-y-4">
-          <h3 className="font-display text-[1.8rem] text-center text-ink">{year}</h3>
-          <div className="grid grid-cols-3 gap-x-2 gap-y-5 md:grid-cols-4 md:gap-x-4">
-            {Array.from({ length: 12 }, (_, month) => {
-              const total = new Date(year, month + 1, 0).getDate();
-              const lead = new Date(year, month, 1).getDay();
-              const isThisMonth = monthKey(todayIso) === keyOf(year, month);
-              return (
-                <button
-                  key={month}
-                  type="button"
-                  data-mes={keyOf(year, month)}
-                  onClick={() => onMonth(keyOf(year, month))}
-                  aria-label={`Abrir ${monthName(year, month)} de ${year}`}
-                  className="block w-full rounded-2xl p-1 -m-1 text-center transition hover:bg-surface/70 active:scale-[0.97] active:bg-surface"
-                >
-                  <span className={`block text-[13px] mb-1 first-letter:uppercase ${isThisMonth ? 'font-extrabold text-ink' : 'font-bold text-ink-soft'}`}>{monthName(year, month)}</span>
-                  {/* Os dias são só para ver: o mês inteiro é um toque só (o dia se abre no Mês). */}
-                  <span className="grid grid-cols-7 gap-y-px" aria-hidden>
-                    {Array.from({ length: lead }, (_, i) => (
-                      <span key={`v${i}`} />
-                    ))}
-                    {Array.from({ length: total }, (_, i) => {
-                      const iso = toISODate(new Date(year, month, i + 1));
-                      const g = gestationDay(dumDate, iso);
-                      const band = inBand(g);
-                      const isToday = iso === todayIso;
-                      const marked = dayDots(events.get(iso) ?? [], filter).dots.length > 0 || (showHealth && records.has(iso));
-                      return (
-                        <span
-                          key={iso}
-                          data-dpp={g?.isDpp ? '' : undefined}
-                          className={`relative mx-auto w-[18px] h-[18px] rounded-full text-[10px] min-[380px]:text-[10.5px] leading-[18px] tabular ${
-                            isToday ? 'bg-brand text-on-accent font-extrabold' : g?.isDpp ? 'bg-rosa text-white font-extrabold' : band ? `${TRI_DAY[g.trimester]} font-medium` : 'text-ink-mute/50'
-                          }`}
-                        >
-                          {i + 1}
-                          {marked && !isToday && <span className="absolute -bottom-[2px] left-1/2 -translate-x-1/2 w-[3px] h-[3px] rounded-full bg-current" />}
-                        </span>
-                      );
-                    })}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ))}
-      <p className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[12px] text-ink-soft" aria-label="Legenda">
-        {([1, 2, 3] as const).map(t => (
-          <span key={t} className="inline-flex items-center gap-1.5">
-            <span className={`w-2.5 h-2.5 rounded-full ${TRI_DOT[t]}`} /> {t}º trimestre
-          </span>
-        ))}
-        <span className="inline-flex items-center gap-1.5">
-          <Heart className="w-3 h-3 fill-rosa text-rosa" /> Data provável do parto
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-1 h-1 rounded-full bg-ink-soft" /> Algo marcado
-        </span>
-      </p>
-      {footer}
-    </div>
-  );
-}
-
-function WeekView({ days, todayIso, selected, onSelect, events, records, checkins, onToggleTask, onOpen, onOpenCelebration }: { days: Date[]; todayIso: string; selected: string; onSelect: (d: string) => void; events: Map<string, CalendarEvent[]>; records: Map<string, DayRecords>; checkins: Checkin[]; onToggleTask: (id: string) => void; onOpen: OpenTarget; onOpenCelebration?: (id: string) => void }) {
-  return (
-    <ol className="divide-y divide-line">
-      {days.map(d => {
-        const iso = toISODate(d);
-        const list = events.get(iso) ?? [];
-        const rec = records.get(iso);
-        const isToday = iso === todayIso;
-        return (
-          <li key={iso}>
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => onSelect(iso)}
-              onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onSelect(iso)}
-              className={`w-full flex gap-3 p-3 rounded-2xl text-left transition cursor-pointer ${iso === selected ? 'bg-brand-soft/60' : 'hover:bg-surface-2'}`}
-            >
-              <div className="w-12 shrink-0 text-center">
-                <p className="text-xs font-semibold text-ink-mute ">{WEEKDAYS[d.getDay()]}</p>
-                <p className={`mx-auto mt-0.5 w-9 h-9 rounded-full flex items-center justify-center text-lg font-semibold tabular ${isToday ? 'bg-brand text-on-accent' : 'text-ink'}`}>{d.getDate()}</p>
-              </div>
-              <div className="flex-1 min-w-0 space-y-1.5 py-1">
-                {list.length === 0 && !rec && <p className="text-sm text-ink-mute">Nada marcado</p>}
-                {list.map(e => <EventLine key={e.id} event={e} onToggleTask={onToggleTask} onOpen={onOpen} onOpenCelebration={onOpenCelebration} />)}
-                {rec && <RecordLine records={rec} />}
-                <DayMoods list={checkins.filter(c => c.day === iso)} compact />
-              </div>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 const OPENS: Partial<Record<CalendarEvent['kind'], DetailTarget['kind'] | 'exam'>> = { consulta: 'consultation', exame: 'exam', tarefa: 'task', momento: 'entry' };
 

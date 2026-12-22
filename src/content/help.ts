@@ -45,12 +45,11 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: 'agenda',
     title: 'Agenda e calendário',
     items: [
-      { q: 'Como agendo uma consulta, exame ou ultrassom?', a: 'Em Agenda → Próximos, toque em "Agendar". Também dá para tocar num dia do calendário e escolher "Agendar". Vocês recebem um lembrete na véspera.', go: { target: 'agenda', label: 'Abrir a Agenda' } },
+      { q: 'Como agendo uma consulta, exame ou ultrassom?', a: 'Toque em "Registrar", no meio do menu, e em "Marcar consulta ou exame". Também dá para tocar num dia do calendário e escolher "Agendar". Vocês recebem um lembrete na véspera.', go: { target: 'agenda', label: 'Abrir a Agenda' } },
       { q: 'Como funciona o calendário?', a: 'Na Agenda, que já abre no calendário, os meses rolam um embaixo do outro. Os dias da gestação têm a cor do trimestre, e o coração marca a data provável do parto. Tocar num dia abre a folha dele: a semana da gestação, o bebê e tudo o que estava marcado.', go: { target: 'calendario', label: 'Abrir o calendário' } },
-      { q: 'Para que servem os filtros do calendário?', a: 'Para ver uma coisa de cada vez: só consultas e exames, só tarefas, só a história, as celebrações, os marcos ou a saúde e o humor. "Tudo" volta a mostrar tudo.' },
-      { q: 'E a visão Ano?', a: 'Mostra a gestação inteira de relance, em tela cheia. Tocar em qualquer mês abre ele no Mês. Para sair, use a seta ou puxe para baixo.' },
+      { q: 'Para que servem os filtros do calendário?', a: 'Para ver só consultas e exames ou só tarefas. "Tudo" volta a mostrar tudo.' },
       { q: 'Consigo levar as consultas para a agenda do celular?', a: 'Sim. No fim do calendário, toque em "Levar para a agenda do celular". O arquivo abre no Google Agenda ou no calendário do iPhone. Em cada consulta também há "Adicionar ao Google Agenda".', go: { target: 'calendario', label: 'Abrir o calendário' } },
-      { q: 'Como divido tarefas com o parceiro?', a: 'Em Agenda → Tarefas, crie a tarefa e escolha quem cuida: você, o parceiro ou os dois. Quem recebe é avisado.', go: { target: 'tarefas', label: 'Abrir as Tarefas' } },
+      { q: 'Como divido tarefas com o parceiro?', a: 'Em Agenda → Próximos, toque em "Tarefas", crie a tarefa e escolha quem cuida: você, o parceiro ou os dois. Quem recebe é avisado.', go: { target: 'tarefas', label: 'Abrir as Tarefas' } },
     ],
   },
   {
