@@ -80,7 +80,23 @@ export const GET = endpoint(async request => {
       query(`SELECT r.target_type, r.kind, r.author_role, r.created_at FROM reactions r WHERE r.family_id = $1 AND ${visibleTargetSql('r')} ORDER BY r.created_at`, [fid, user.id]).catch(() => []),
       query(`SELECT c.target_type, c.body, c.author_role, c.created_at FROM comments c WHERE c.family_id = $1 AND ${visibleTargetSql('c')} ORDER BY c.created_at`, [fid, user.id]).catch(() => []),
     ]);
+    // Os arquivos (fotos, vídeos e exames) que o app junta no .zip, com o mesmo recorte de quem vê o quê.
+    const arquivos = await Promise.all([
+      query(
+        `SELECT 'diario' AS origem, f.id::text AS id, f.content_type AS tipo, e.entry_date::text AS data, NULL AS titulo
+         FROM journal_files f JOIN journal_entries e ON e.id = f.entry_id
+         WHERE f.family_id = $1 AND (e.visibility <> 'private' OR e.user_id = $2) ORDER BY e.entry_date, f.created_at`,
+        [fid, user.id],
+      ).catch(() => []),
+      query(
+        `SELECT 'exame' AS origem, f.id::text AS id, f.content_type AS tipo, e.exam_date::text AS data, e.title AS titulo
+         FROM exam_files f JOIN exams e ON e.id = f.exam_id
+         WHERE f.family_id = $1 AND (e.visibility = 'shared' OR e.user_id = $2) ORDER BY e.exam_date, f.created_at`,
+        [fid, user.id],
+      ).catch(() => []),
+    ]).then(lists => lists.flat());
     space = {
+      arquivos,
       profile: profile[0] ?? null,
       members,
       ...Object.fromEntries(DATA_TABLES.map((t, i) => [t, tables[i]])),
