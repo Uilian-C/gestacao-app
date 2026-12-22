@@ -706,8 +706,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
         <main className="max-w-xl mx-auto px-4 py-6">
           <Card tone="warm" className="space-y-4">
             <Sprout className="w-8 h-8 text-warm" />
-            <h2 className="text-xl font-semibold text-ink">{isSolidaria() ? 'Quando o bebê deve chegar?' : dumDate ? 'A DUM cadastrada está no futuro' : 'Vamos começar pela DUM'}</h2>
-            <p className="text-ink-soft">{isSolidaria() ? 'Com a data prevista do parto, o app calcula a semana e o trimestre.' : 'Com a data da última menstruação, o app calcula a semana, o trimestre e a data provável do parto.'}</p>
+            <h2 className="text-xl font-semibold text-ink">{isSolidaria() ? 'Quando o bebê deve chegar?' : dumDate ? 'A DUM cadastrada está no futuro' : 'Há quanto tempo estão esperando?'}</h2>
+            <p className="text-ink-soft">{isSolidaria() ? 'Com a data prevista do parto, o app calcula a semana e o trimestre.' : 'Informem o que tiverem: a última menstruação, a data do parto ou o ultrassom.'}</p>
             <DumForm initial={dumDate ?? undefined} onSave={saveDum} />
           </Card>
         </main>

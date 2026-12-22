@@ -32,7 +32,7 @@ const PILLARS = [
   },
 ];
 
-const STEPS = ['Criem o espaço e informem a data da última menstruação.', 'Convidem o parceiro ou a parceira com um link.', 'Usem juntos, cada um no seu celular.'];
+const STEPS = ['Criem o espaço e informem a última menstruação, a data do parto ou o ultrassom.', 'Convidem o parceiro ou a parceira com um link.', 'Usem juntos, cada um no seu celular.'];
 
 export default function Landing({ onStart, onLogin }: { onStart: () => void; onLogin: () => void }) {
   return (

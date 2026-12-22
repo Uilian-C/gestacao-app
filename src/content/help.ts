@@ -20,8 +20,8 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: 'comecando',
     title: 'Começando',
     items: [
-      { q: 'Como o app sabe a semana da gestação?', a: 'Pela data da última menstruação (DUM). A partir dela o Tumtum conta as semanas, os trimestres e a data provável do parto (40 semanas depois).' },
-      { q: 'Errei a DUM. Como corrijo?', a: 'No Hoje, no cartão do bebê, toque no lápis ao lado de "faltam X dias" e escolha a data certa. Tudo se ajusta sozinho: semanas, jornada, calendário e livro.' },
+      { q: 'Como o app sabe a semana da gestação?', a: 'Vocês informam a última menstruação (DUM), a data provável do parto ou um ultrassom. A partir disso o Tumtum conta as semanas, os trimestres e a data provável do parto (40 semanas depois).' },
+      { q: 'Errei a data. Como corrijo?', a: 'No Hoje, no cartão do bebê, toque no lápis ao lado de "faltam X dias" e informe a data certa ou o ultrassom. Tudo se ajusta sozinho: semanas, jornada, calendário e livro.' },
       { q: 'Como convido meu parceiro ou minha parceira?', a: 'Toque nas fotinhas no alto da tela (Nosso espaço) e em "Convidar". O convite vale 7 dias e pode ser usado uma vez. Vocês dois veem e editam tudo.', go: { target: 'espaco', label: 'Abrir Nosso espaço' } },
       { q: 'Dá para instalar no celular, como um app?', a: 'Sim. No iPhone, abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". No Android, o Chrome oferece "Instalar app" (ou use o menu ⋮ → "Adicionar à tela inicial").' },
       { q: 'O que é "O Tumtum de hoje"?', a: 'É o fechamento do dia, em um minuto: como foi o seu dia (o humor) e uma frase sobre ele. A frase vira a página do dia no livro de vocês, e a outra pessoa recebe um aviso ("fechou o dia. E o seu?"). A partir das 18h, o Hoje convida e, às 21h, chega um lembrete, só para quem ainda não contou como está nem fechou o dia (dá para desligar em Nosso espaço, em "Lembretes do diário e das tarefas").' },

@@ -106,7 +106,7 @@ await outra.locator('form').getByRole('button', { name: 'Criar conta' }).click()
 await consent(outra);
 await outra.getByRole('button', { name: 'Mamãe' }).click();
 await outra.getByRole('button', { name: 'Criar o espaço da nossa gestação' }).click();
-await outra.getByText('Vamos começar pela DUM').waitFor();
+await outra.getByText('Há quanto tempo estão esperando?').waitFor();
 check(true, 'nova família começa vazia (pede a DUM)');
 await shot(outra, '10-outra-familia');
 // logout e login de volta
@@ -121,7 +121,7 @@ await outra.locator('form').getByRole('button', { name: 'Entrar' }).click();
 await outra.getByText('E-mail ou senha incorretos.').waitFor();
 await outra.getByLabel('Senha').fill('senha-forte-3');
 await outra.locator('form').getByRole('button', { name: 'Entrar' }).click();
-await outra.getByText('Vamos começar pela DUM').waitFor();
+await outra.getByText('Há quanto tempo estão esperando?').waitFor();
 check(true, 'sair e entrar de novo funciona (senha errada avisa)');
 
 // LGPD: exportar e excluir conta (Carla)
