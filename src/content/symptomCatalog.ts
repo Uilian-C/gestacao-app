@@ -40,40 +40,6 @@ export const COMMON_SYMPTOMS: Record<1 | 2 | 3, CommonSymptom[]> = {
 
 export const SYMPTOM_CATEGORIES = ['Físico', 'Digestivo', 'Emocional', 'Sono'] as const;
 
-// Sinais de alerta da Caderneta da Gestante. Comparados com o nome já
-// normalizado (minúsculo e sem acento).
-const ALERT_TERMS = [
-  'sangramento',
-  'perda de liquido',
-  'vazamento de liquido',
-  'bolsa rompeu',
-  'visao turva',
-  'visao embacada',
-  'pontos brilhantes',
-  'febre',
-  'convuls',
-  'desmaio',
-  'mexendo menos',
-  'mexe menos',
-  'movimentos diminu',
-  'nao sinto o bebe',
-  'contracoes regulares',
-  'dor abdominal forte',
-  'dor forte na barriga',
-];
-
-// Sintomas comuns que viram alerta quando fortes (intensidade 4 ou 5).
-const ALERT_WHEN_STRONG = ['dor de cabeca', 'inchaco', 'dor abdominal', 'dor na barriga', 'falta de ar'];
-
-// Sangramentos comuns e benignos na gestação (nariz, gengiva) não entram no alerta.
-const BENIGN_BLEEDING = ['nariz', 'nasal', 'gengiva'];
-
-export function isAlertSymptom(normalizedName: string, intensity: number): boolean {
-  const benign = BENIGN_BLEEDING.some(t => normalizedName.includes(t));
-  if (!benign && ALERT_TERMS.some(t => normalizedName.includes(t))) return true;
-  return intensity >= 4 && ALERT_WHEN_STRONG.some(t => normalizedName.includes(t));
-}
-
 export const ALERT_SIGNS = [
   'Sangramento vaginal',
   'Perda de líquido pela vagina',
@@ -83,4 +49,8 @@ export const ALERT_SIGNS = [
   'Bebê mexendo menos que o normal',
   'Contrações regulares antes de 37 semanas',
   'Dor forte na barriga',
+  'Pressão em 14 por 9 ou mais',
+  'Dor no peito ou falta de ar forte',
+  'Desmaio ou convulsão',
+  'Tristeza intensa ou pensamento de se machucar (CVV, ligue 188)',
 ];

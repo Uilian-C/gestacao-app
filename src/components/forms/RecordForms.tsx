@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, ChevronDown, Plus, Scale } from 'lucide-react';
-import { COMMON_SYMPTOMS, SYMPTOM_CATEGORIES, isAlertSymptom } from '../../content/symptomCatalog';
-import { parseMetricInput, type ParsedMetric } from '../../lib/health';
+import { ChevronDown, Plus, Scale } from 'lucide-react';
+import { COMMON_SYMPTOMS, SYMPTOM_CATEGORIES } from '../../content/symptomCatalog';
+import { alertKind } from '../../lib/alerts';
+import AlertNow from '../AlertNow';
+import { HIGH_DIASTOLIC, HIGH_SYSTOLIC, isHighBloodPressure, isSeverePressure, parseMetricInput, type ParsedMetric } from '../../lib/health';
 import { INTENSITY } from '../../lib/intensity';
 import { TIME_OF_DAY, normalizeSymptomName, timeOfDayFromHour, timeOfDayLabel } from '../../lib/symptoms';
 import { canonSymptom, symptomToSave, timeOfDayIn } from '../../lib/symptomCanon';
@@ -69,7 +71,7 @@ export function SymptomForm({ author, dumDate, trimester, history, busy, onCreat
     if (when && !timeTouched) setTimeOfDay(when);
   };
 
-  const alert = name.trim() !== '' && intensity > 0 && isAlertSymptom(normalizeSymptomName(name), intensity);
+  const alert = name.trim() !== '' ? alertKind(name, intensity, notes) : null;
   const ready = name.trim() !== '' && intensity > 0;
 
   const submit = async (e: React.FormEvent) => {
@@ -192,14 +194,7 @@ export function SymptomForm({ author, dumDate, trimester, history, busy, onCreat
         <input autoFocus aria-label="Observação" className={inputClass} placeholder="O que piorou, o que ajudou..." value={notes} onChange={e => setNotes(e.target.value)} />
       )}
 
-      {alert && (
-        <div className="flex gap-3 rounded-2xl bg-alert-soft text-alert p-4" role="alert">
-          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-          <p className="text-sm">
-            <strong>Esse sintoma pode ser um sinal de alerta.</strong> Registrem, mas não esperem a próxima consulta: liguem para o obstetra ou procurem a maternidade.
-          </p>
-        </div>
-      )}
+      {alert && <AlertNow kind={alert} />}
 
       <Button type="submit" disabled={busy || !ready} className="w-full">
         {name.trim() && !intensity ? 'Escolha a intensidade' : initial ? 'Salvar alterações' : 'Salvar sintoma'}
@@ -220,6 +215,10 @@ export function MetricForm({ busy, dumDate, onCreate, initial, last }: { busy: b
   const [diastolic, setDiastolic] = useState(asText(initial?.diastolic_bp));
   const [error, setError] = useState<string | null>(null);
   const empty = !weight.trim() && !systolic.trim() && !diastolic.trim();
+  // O aviso aparece enquanto se digita, com dois ou três dígitos em cada campo.
+  const typed = (v: string) => (v.length >= 2 && Number(v) >= 40 ? Number(v) : null);
+  const highNow = isHighBloodPressure(typed(systolic), typed(diastolic));
+  const severeNow = isSeverePressure(typed(systolic), typed(diastolic));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -260,6 +259,13 @@ export function MetricForm({ busy, dumDate, onCreate, initial, last }: { busy: b
         </div>
         {last?.pressure && !initial && <p className="text-xs text-ink-mute">Última: {last.pressure.systolic_bp}/{last.pressure.diastolic_bp} em {formatBR(last.pressure.recorded_at.slice(0, 10))}</p>}
       </div>
+
+      {highNow && (
+        <AlertNow kind="urgente">
+          <strong>{severeNow ? 'Pressão muito alta.' : `Pressão em ${HIGH_SYSTOLIC}/${HIGH_DIASTOLIC} ou mais.`}</strong>{' '}
+          {severeNow ? 'É urgência: liguem 192 ou vão à maternidade agora.' : 'Descansem 15 minutos, meçam de novo e, se continuar, falem com o obstetra ainda hoje. Com dor de cabeça forte, visão turva ou dor na barriga, vão à maternidade.'}
+        </AlertNow>
+      )}
 
       <DayPicker value={date} onChange={setDate} dumDate={dumDate} />
 

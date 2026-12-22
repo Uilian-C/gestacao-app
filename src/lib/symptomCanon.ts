@@ -1,4 +1,5 @@
 import type { CommonSymptom } from '../content/symptomCatalog';
+import { isAlertSymptom } from './alerts';
 import type { TimeOfDay } from '../types';
 
 // O mesmo sintoma escrito de jeitos diferentes ("Enjoo", "enjoada", "hoje senti
@@ -30,7 +31,8 @@ const KNOWN: Known[] = [
   { name: 'Cansaço', category: 'Físico', terms: ['cansa', 'cansaco', 'exaust', 'fadiga', 'esgotad', 'sem energia', 'sem disposicao', 'moida'] },
   { name: 'Sonolência', category: 'Sono', terms: ['sonolen', 'muito sono', 'com sono', 'sono o dia todo', 'sono durante o dia', 'morrendo de sono'] },
   { name: 'Insônia', category: 'Sono', terms: ['insonia', 'nao consigo dormir', 'nao consegui dormir', 'sem conseguir dormir', 'dormi mal', 'sem dormir', 'acordei varias vezes', 'sono ruim', 'perdi o sono'] },
-  { name: 'Seios doloridos', category: 'Físico', terms: ['seio', 'mamas', 'mamilo', 'peito dolorido', 'peitos doloridos', 'dor no peito'] },
+  { name: 'Seios doloridos', category: 'Físico', terms: ['seio', 'mamas', 'mamilo', 'peito dolorido', 'peitos doloridos'] },
+  { name: 'Dor no peito', category: 'Físico', terms: ['dor no peito', 'aperto no peito'] },
   { name: 'Tontura', category: 'Físico', terms: ['tontur', 'tonta', 'tonto', 'vertigem', 'zonz', 'cabeca rodando'] },
   { name: 'Oscilação de humor', category: 'Emocional', terms: ['oscilacao de humor', 'humor', 'chorona', 'choro', 'chorei', 'chorando', 'irritad', 'sensivel', 'emotiva', 'emocional'] },
   { name: 'Ansiedade', category: 'Emocional', terms: ['ansied', 'ansios', 'preocupad', 'nervos', 'angust', 'aflit'] },
@@ -128,7 +130,8 @@ export function timeOfDayIn(text: string): TimeOfDay | null {
 export function symptomToSave(typed: string, notes: string) {
   const text = typed.trim().replace(/\s+/g, ' ');
   const { name } = canonSymptom(text);
-  const phrase = text.split(' ').length >= 3 && normalizeSymptomName(text) !== normalizeSymptomName(name);
+  // Frase com sinal de alerta nunca se perde ao trocar o nome, mesmo curta.
+  const phrase = normalizeSymptomName(text) !== normalizeSymptomName(name) && (text.split(' ').length >= 3 || isAlertSymptom(text, 0));
   const already = normalizeSymptomName(notes).includes(normalizeSymptomName(text));
   return { name, notes: phrase && !already ? [`"${text}"`, notes.trim()].filter(Boolean).join(' · ') : notes.trim() };
 }

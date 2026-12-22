@@ -88,7 +88,7 @@ describe('resumo da reta final', () => {
       },
       { from: new Date('2026-10-01T00:00:00'), to: new Date('2026-10-16T00:00:00') },
     );
-    expect(lines[0]).toBe('Movimentos do bebê: 3 contagens, meta alcançada em média em 30 min; 1 sem alcançar a meta');
+    expect(lines[0]).toBe('Movimentos do bebê: 3 contagens, em média 9 movimentos em 60 min; 1 com pouco ou nenhum movimento');
     expect(lines[1]).toBe('Contrações cronometradas: 2, duração média de 0:45');
     expect(lines[2]).toBe('Plano de parto: 50% preenchido, ainda não conversado com o obstetra');
   });
