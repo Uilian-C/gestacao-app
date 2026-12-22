@@ -4,7 +4,7 @@ import { check, finish, launch, OUT, phone, quickAccount, openAgenda } from './l
 const b = await launch();
 const p = await phone(b);
 await quickAccount(p);
-await p.getByRole('button', { name: /^Livro/ }).first().click();
+await p.getByRole('button', { name: /^História/ }).first().click();
 await p.getByRole('button', { name: 'Registrar', exact: true }).click();
 await p.getByLabel('O que aconteceu?').fill('Contamos hoje para a empresa. Vamos contar para a família em 15 dias.');
 check(await p.getByText('Seus direitos no trabalho').isVisible(), 'guia de direitos aparece ao falar da empresa');

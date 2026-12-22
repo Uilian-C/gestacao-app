@@ -83,8 +83,8 @@ await shareP.getByRole('img', { name: 'Prévia do cartão para compartilhar' }).
 await shareP.getByRole('button', { name: 'Salvar' }).click();
 await (await d).saveAs(`${OUT}cartao-revelacao.png`);
 await pai.keyboard.press('Escape');
-await revelacao.getByRole('button', { name: 'Guardar no livro e no Mural' }).click();
-await pai.getByText('Guardado no livro e no Mural').waitFor();
+await revelacao.getByRole('button', { name: 'Guardar na nossa história' }).click();
+await pai.getByText('Guardado na história').waitFor();
 const dados = await pai.evaluate(async () => (await fetch('/api/data')).json());
 check(dados.journal.some(e => e.first_time === 'sexo' && e.body.startsWith('É menina')), 'a revelação vira a primeira vez "Saber se é menino ou menina" no livro');
 await revelacao.getByRole('button', { name: 'Continuar' }).click();

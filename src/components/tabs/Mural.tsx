@@ -67,7 +67,7 @@ export default function Mural(props: Props) {
         <div className="rounded-[26px] bg-surface/80 p-6 text-center space-y-1">
           {onWrite ? (
             <>
-              <p className="font-display text-[1.25rem] text-ink">O mural de vocês começa aqui</p>
+              <p className="font-display text-[1.25rem] text-ink">A história de vocês começa aqui</p>
               <p className="text-sm text-ink-soft">Uma foto da barriga, uma notícia, uma carta para o bebê: tudo aparece aqui, com abraço e conversa.</p>
               <p className="text-sm text-ink-soft">Toquem em <strong>Registrar</strong>, no meio do menu, para guardar o primeiro.</p>
             </>
@@ -79,7 +79,7 @@ export default function Mural(props: Props) {
           )}
         </div>
       ) : (
-        <ol className="space-y-4" aria-label="Mural">
+        <ol className="space-y-4" aria-label="Linha do tempo">
           {list.map((e, i) => {
             const week = weekOn(props.dumDate, e.entry_date);
             const first = i === 0 || weekOn(props.dumDate, list[i - 1].entry_date) !== week;

@@ -11,7 +11,7 @@ type Replies = Record<Mood, [string, string, string]>;
 const MAE: Replies = {
   otima: [
     '{Bebe} sente o seu coração tranquilo: é a música preferida de quem mora aí dentro.',
-    'Dia bom de verdade. Que tal guardar uma foto de hoje no diário?',
+    'Dia bom de verdade. Que tal guardar uma foto de hoje na história de vocês?',
     'Quando você está bem, {bebe} sente o lugar mais aconchegante do mundo.',
   ],
   bem: [
@@ -39,7 +39,7 @@ const MAE: Replies = {
 const PAI: Replies = {
   otima: [
     '{Bebe} já reconhece vozes. Que tal falar bem pertinho da barriga hoje?',
-    'Dia bom! Guarde este momento no diário para {bebe} ler um dia.',
+    'Dia bom! Guarde este momento na história para {bebe} ler um dia.',
     'Pai feliz, casa leve. É nesse clima que {bebe} vai chegar.',
   ],
   bem: [

@@ -19,7 +19,7 @@ const dlg = mae.getByRole('dialog');
 // ---- O Registrar do Início abre no momento (afeto primeiro) ----
 await mae.getByRole('button', { name: 'Registrar', exact: true }).click();
 const first = dlg.getByRole('group', { name: 'Tipo de registro' }).getByRole('button').first();
-check((await first.getAttribute('aria-label')).startsWith('Diário'), 'no Início, o Registrar oferece primeiro o momento (afeto primeiro)');
+check((await first.getAttribute('aria-label')).startsWith('Momento'), 'no Início, o Registrar oferece primeiro o momento (afeto primeiro)');
 await first.click();
 
 // ---- Guardar: "Entrou no livro" no lugar de um "Salvo" ----
@@ -68,7 +68,7 @@ const menu = mae.locator('nav[aria-label="Seções"]').last();
 await menu.locator('.tt-menu-batida').waitFor({ timeout: 10000 });
 check((await menu.locator('.tt-menu-batida').count()) === 1 && (await menu.getByLabel('novidades').count()) === 1, 'o pai postou: o coração do menu Diário bate, com um pontinho');
 await menu.screenshot({ path: `${OUT}carinho-menu.png` });
-await menu.getByRole('button', { name: /^Livro/ }).click();
+await menu.getByRole('button', { name: /^História/ }).click();
 await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 check((await menu.locator('.tt-menu-batida').count()) === 0, 'depois de ver o Diário, o menu sossega');
 

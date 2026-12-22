@@ -66,7 +66,7 @@ function Invite({ onClick }: { onClick: () => void }) {
         <Heart className="w-3.5 h-3.5" /> Esperando um bebê também?
       </span>
       <span className="block font-display text-[1.15rem] leading-snug text-ink mt-0.5">O Tumtum é o app do casal na gestação</span>
-      <span className="block text-[13.5px] text-ink-soft">O diário, as consultas, o bolão e um livro do bebê que se escreve sozinho. Criem o espaço de vocês ›</span>
+      <span className="block text-[13.5px] text-ink-soft">A história de vocês, as consultas, o bolão e um livro do bebê que se escreve sozinho. Criem o espaço de vocês ›</span>
     </a>
   );
 }

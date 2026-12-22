@@ -5,7 +5,7 @@ import BrandMark from './BrandMark';
 import NavIcon from './NavIcons';
 import type { Tab } from '../types';
 
-const TAB_LABEL: Record<Tab, string> = { inicio: 'Hoje', diario: 'Livro', agenda: 'Agenda', cuidados: 'Cuidar', parto: 'Parto' };
+const TAB_LABEL: Record<Tab, string> = { inicio: 'Hoje', diario: 'História', agenda: 'Agenda', cuidados: 'Cuidar', parto: 'Parto' };
 
 // Quatro lugares, com o Registrar no meio. O Parto é uma página que abre de Cuidar.
 const TABS: Array<{ id: Tab }> = [{ id: 'inicio' }, { id: 'agenda' }, { id: 'diario' }, { id: 'cuidados' }];

@@ -1,5 +1,5 @@
-import { useContext, useState } from 'react';
-import { ArrowLeft, Bell, ChevronDown, ChevronUp, PartyPopper, ChevronRight, Images, Lock, Play, Plus, Smile, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Bell, ChevronDown, ChevronUp, ChevronRight, Images, Lock, Play, Plus, Smile, } from 'lucide-react';
 import { photoUrl, type FamilyMember } from '../../api';
 import type { Checkin, EntryPhoto, Folder, JournalEntry, Reaction, ThreadComment } from '../../hooks/useGestationData';
 import { formatBR, toISODate } from '../../lib/dates';
@@ -12,23 +12,20 @@ import { SocialCount, type OnReact } from '../Social';
 import Mural from './Mural';
 import { BookView } from '../Book';
 import { CelebrationList, type CelebrationActions } from '../Celebrations';
-import { daysTo, pendingTasks, type Celebration } from '../../lib/celebrations';
+import { type Celebration } from '../../lib/celebrations';
 import type { BabyTone } from '../../content/babyTones';
 import { coupleNames } from '../../lib/relatives';
 import { freshChapter, type Chapter } from '../../lib/chapters';
 import MoodTab from './MoodTab';
 import { Segmented, SubTabs } from '../ui';
 import Sheet from '../Sheet';
-import FirstTimes from '../FirstTimes';
+import Milestones from '../Milestones';
 import BellyGrowthPlayer from '../BellyGrowthPlayer';
-import { firstTimesAlbum, nextFirstTime } from '../../lib/firstTimes';
 import type { FirstTimeId } from '../../content/firstTimes';
-import { BabyNameContext } from '../../lib/baby';
 
-// O Diário em dois lugares: o Livro (a história de vocês, com as pastas do
-// fichário dentro: primeiras vezes, momentos, cartas, barriguinha, celebrações
-// e humor) e o Mural (a conversa, do mais novo ao mais antigo, com a família).
-// Cada pasta abre como uma página com "voltar".
+// Nossa história: a linha do tempo (o que vocês contam, do mais novo ao mais
+// antigo, com os marcos e as celebrações no alto) e o livro que ela vira, com
+// as pastas do fichário dentro. Cada pasta abre como uma página com "voltar".
 
 interface Props {
   view: DiaryView;
@@ -80,20 +77,21 @@ export default function DiaryTab(props: Props) {
     comments: props.threads.filter(c => c.target_type === 'entry' && c.target_id === e.id).length,
   });
 
-  // Duas partes: o Livro (a memória, com as pastas dentro) e o Mural (a conversa).
+  // Duas formas de ler a mesma história: a linha do tempo e o livro.
   const back = () => props.onView('livro');
-  const top = props.view === 'mural' ? 'mural' : 'livro';
+  const timeline = () => props.onView('mural');
+  const top = props.view === 'mural' || props.view === 'celebracoes' ? 'mural' : 'livro';
 
   return (
     <div>
-      <nav aria-label="Pastas do diário">
+      <nav aria-label="Pastas da história">
         <SubTabs
-          label="Parte do diário"
+          label="Parte da história"
           value={top as 'mural' | 'livro'}
           onChange={props.onView}
           options={[
-            { value: 'livro', label: 'Livro' },
-            { value: 'mural', label: 'Mural' },
+            { value: 'mural', label: 'Linha do tempo' },
+            { value: 'livro', label: 'Ver como livro' },
           ]}
         />
       </nav>
@@ -102,6 +100,24 @@ export default function DiaryTab(props: Props) {
           <MoodTab checkins={props.checkins} journal={entries} dumDate={props.dumDate} onOpenEntry={id => props.onOpen({ kind: 'entry', id })} />
         </SubPage>
       ) : props.view === 'mural' ? (
+        <div className="space-y-4 max-w-[560px] mx-auto">
+        <Milestones
+          journal={entries}
+          dumDate={props.dumDate}
+          celebrations={props.celebrations}
+          onOpenCelebration={props.onOpenCelebration}
+          onCelebrations={() => props.onView('celebracoes')}
+          onWrite={props.onWrite}
+          onOpenEntry={id => props.onOpen({ kind: 'entry', id })}
+        />
+        {props.journalAvailable && (
+          <button type="button" onClick={() => props.onWrite('momento')} className="w-full flex items-center gap-3 rounded-full bg-surface/80 py-2.5 pl-4 pr-3 text-left shadow-soft transition active:scale-[0.99]">
+            <span className="flex-1 text-[14.5px] text-ink-soft">Como foi hoje? Uma foto ou uma frase</span>
+            <span className="w-8 h-8 shrink-0 rounded-full bg-rosa text-white flex items-center justify-center" aria-hidden>
+              <Plus className="w-4 h-4" />
+            </span>
+          </button>
+        )}
         <Mural
           entries={entries}
           members={props.members}
@@ -116,6 +132,7 @@ export default function DiaryTab(props: Props) {
           onOpen={id => props.onOpen({ kind: 'entry', id })}
           onWrite={props.onWrite}
         />
+        </div>
       ) : props.view === 'livro' || props.view === 'tudo' ? (
         <BookView
           folders={<Fichario {...props} count={count} />}
@@ -130,7 +147,7 @@ export default function DiaryTab(props: Props) {
           printedCard={props.printed}
         />
       ) : props.view === 'celebracoes' ? (
-        <SubPage title="Celebrações" hint="Os encontros que vão fazer parte da história de vocês" onBack={back}>
+        <SubPage title="Celebrações" hint="Os encontros que vão fazer parte da história de vocês" onBack={timeline} backLabel="Linha do tempo">
           {props.celebrations ? (
             <CelebrationList celebrations={props.celebrations} actions={props.celebrationActions!} onOpen={props.onOpenCelebration!} />
           ) : (
@@ -145,12 +162,12 @@ export default function DiaryTab(props: Props) {
 }
 
 /** Uma página dentro do Fichário: "voltar", o nome e uma linha do que guarda. */
-function SubPage({ title, hint, onBack, action, children }: { title: string; hint: string; onBack: () => void; action?: React.ReactNode; children: React.ReactNode }) {
+function SubPage({ title, hint, onBack, backLabel = 'Livro', action, children }: { title: string; hint: string; onBack: () => void; backLabel?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
         <button type="button" onClick={onBack} className="inline-flex items-center gap-1 text-sm font-bold text-ink-soft">
-          <ArrowLeft className="w-4 h-4" /> Livro
+          <ArrowLeft className="w-4 h-4" /> {backLabel}
         </button>
         <div className="flex items-end justify-between gap-3 px-1">
           <div className="min-w-0">
@@ -255,29 +272,16 @@ function Grouped({ folder, entries, dumDate, social, onOpen }: { folder: Folder;
 }
 
 /**
- * O Fichário: as pastas num relance, sem capa. As Celebrações e o Humor são
- * pastas especiais; a barriguinha mostra as últimas fotos. Um toque abre.
+ * O Fichário: as pastas num relance, sem capa (os marcos e as celebrações ficam
+ * no alto da linha do tempo). A barriguinha mostra as últimas fotos.
  */
-function Fichario({ journal, dumDate, photosAvailable, journalAvailable, onView, onWrite, onOpen, count, celebrations }: Props & { count: (f: Folder) => number }) {
-  const babyName = useContext(BabyNameContext);
-  const [album, setAlbum] = useState(false);
-  const firsts = firstTimesAlbum(journal, babyName);
-  const firstsDone = firsts.filter(c => c.done).length;
-  const nextFirst = nextFirstTime(firsts, weekOn(dumDate, toISODate(new Date())));
-  const next = (celebrations ?? []).map(c => ({ c, days: daysTo(c.event_at) })).filter(x => x.days === null || x.days >= 0).sort((a, b) => (a.days ?? 999) - (b.days ?? 999))[0];
-  const nextHint = next
-    ? `${next.c.title} · ${next.days === null ? 'sem data ainda' : next.days === 0 ? 'hoje' : next.days === 1 ? 'amanhã' : `em ${next.days} dias`}${pendingTasks(next.c).length ? ` · ${pendingTasks(next.c).length} por fazer` : ''}`
-    : 'Chá de bebê, revelação, ensaio de fotos…';
-
+function Fichario({ journal, photosAvailable, journalAvailable, onView, onWrite, count }: Props & { count: (f: Folder) => number }) {
   return (
     <div className="space-y-3">
       {!journalAvailable && <p className="text-xs text-warn bg-warn-soft rounded-2xl px-3 py-2">Para guardar no diário, rode a migração 008 no Neon.</p>}
 
       {/* As pastas como num fichário de papel: a aba, os furinhos e as fotos espiando de dentro. */}
       <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-        {journalAvailable && (
-          <AlbumFolder wide label="Primeiras vezes" hint={`${firstsDone} de ${firsts.length}${nextFirst ? ` · próxima: ${nextFirst.ft.title.toLowerCase()}` : ' · o álbum completo!'}`} Icon={Sparkles} soft="bg-gradient-to-br from-rosa-soft to-lilas-soft" tab="bg-lilas-soft" text="text-lilas-strong" aria="Abrir o álbum das primeiras vezes" onClick={() => setAlbum(true)} />
-        )}
         {photosAvailable &&
           (['momento', 'carta', 'barriga'] as Folder[]).map(id => {
             const f = FOLDER[id];
@@ -302,38 +306,12 @@ function Fichario({ journal, dumDate, photosAvailable, journalAvailable, onView,
           })}
       </div>
 
-      {/* As pastas especiais: as celebrações e o humor de vocês. */}
-      {(celebrations !== undefined || photosAvailable) && (
-        <div className="grid grid-cols-2 gap-2">
-          {celebrations !== undefined && (
-            <button type="button" onClick={() => onView('celebracoes')} aria-label="Abrir a pasta Celebrações" className="flex items-start gap-2 rounded-[20px] bg-rosa-soft px-3 py-2.5 text-left">
-              <PartyPopper className="w-4 h-4 mt-0.5 shrink-0 text-rosa-strong" aria-hidden />
-              <span className="min-w-0">
-                <span className="block text-[13.5px] font-extrabold text-rosa-strong">Celebrações</span>
-                <span className="block text-[12px] leading-snug text-ink-soft line-clamp-2">{next ? nextHint : 'Chá, revelação, ensaio…'}</span>
-              </span>
-            </button>
-          )}
-          {photosAvailable && (
-            <button type="button" onClick={() => onView('humor')} aria-label="Abrir a pasta Humor" className="flex items-start gap-2 rounded-[20px] bg-warm-soft px-3 py-2.5 text-left">
-              <Smile className="w-4 h-4 mt-0.5 shrink-0 text-warm" aria-hidden />
-              <span className="min-w-0">
-                <span className="block text-[13.5px] font-extrabold text-warm">Humor de vocês</span>
-                <span className="block text-[12px] leading-snug text-ink-soft">Semana a semana</span>
-              </span>
-            </button>
-          )}
-        </div>
-      )}
-
-      {album && (
-        <Sheet title="Primeiras vezes" subtitle="O álbum dos marcos de vocês" onClose={() => setAlbum(false)}>
-          <FirstTimes
-            cards={firsts}
-            onWrite={c => onWrite(c.ft.id === 'barriga' ? 'barriga' : 'momento', c.ft.starter, c.ft.id)}
-            onOpenEntry={id => (setAlbum(false), onOpen({ kind: 'entry', id }))}
-          />
-        </Sheet>
+      {photosAvailable && (
+        <button type="button" onClick={() => onView('humor')} aria-label="Abrir a pasta Humor" className="w-full flex items-center gap-2 rounded-[20px] bg-warm-soft px-3 py-2.5 text-left">
+          <Smile className="w-4 h-4 shrink-0 text-warm" aria-hidden />
+          <span className="text-[13.5px] font-extrabold text-warm">Humor de vocês</span>
+          <span className="text-[12px] text-ink-soft">Semana a semana</span>
+        </button>
       )}
 
       {journal.length === 0 && journalAvailable && (

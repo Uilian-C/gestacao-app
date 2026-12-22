@@ -101,7 +101,7 @@ export default function Onboarding({ name, onReady, onSignOut }: Props) {
                 ))}
               </div>
               <input aria-label="Outro parentesco" className={inputClass} value={relation} onChange={e => setRelation(e.target.value)} maxLength={MAX_RELATION} placeholder="Ou escreva: bisavó, dinda, amiga da família..." />
-              <p className="text-xs text-ink-mute text-center">Aparece junto do seu nome no Mural. Saúde, exames e agenda ficam só com o casal.</p>
+              <p className="text-xs text-ink-mute text-center">Aparece junto do seu nome na história. Saúde, exames e agenda ficam só com o casal.</p>
             </div>
           ) : (
             <div className="space-y-2 text-center">

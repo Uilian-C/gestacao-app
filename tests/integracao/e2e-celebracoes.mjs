@@ -9,11 +9,10 @@ const day = n => {
 };
 await quickAccount(mae, { name: 'Ana', dum: day(-24 * 7) });
 
-await mae.getByRole('button', { name: /^Livro/ }).first().click();
-const pastas = mae.getByRole('navigation', { name: 'Pastas do diário' });
-check((await pastas.getByRole('button', { name: 'Livro', exact: true }).count()) === 1, 'a aba Livro não mostra contagem');
-await pastas.getByRole('button', { name: 'Livro', exact: true }).click();
-await mae.getByRole('button', { name: 'Abrir a pasta Celebrações' }).click();
+await mae.getByRole('button', { name: /^História/ }).first().click();
+const pastas = mae.getByRole('navigation', { name: 'Pastas da história' });
+check((await pastas.getByRole('button', { name: 'Ver como livro' }).count()) === 1, 'a sub-aba do livro não mostra contagem');
+await mae.getByRole('button', { name: 'Celebrações: ver e planejar' }).click();
 await mae.getByText('Os encontros que vão fazer parte da história de vocês').waitFor();
 check(true, 'Diário → Livro → Celebrações (pasta especial)');
 await mae.getByRole('button', { name: 'Nova celebração' }).click();
@@ -157,9 +156,8 @@ await escuro.reload();
 await openParto(escuro);
 await escuro.waitForTimeout(400);
 await escuro.locator('nav[aria-label="Seções"]').last().screenshot({ path: `${OUT}menu-parto-escuro.png` });
-await escuro.getByRole('button', { name: /^Livro/ }).first().click();
-await escuro.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: 'Livro', exact: true }).click();
-await escuro.getByRole('button', { name: 'Abrir a pasta Celebrações' }).click();
+await escuro.getByRole('button', { name: /^História/ }).first().click();
+await escuro.getByRole('button', { name: 'Celebrações: ver e planejar' }).click();
 await escuro.getByRole('button', { name: 'Chá da Helena: abrir' }).click();
 await escuro.getByRole('region', { name: 'Orçamento' }).waitFor();
 await escuro.screenshot({ path: `${OUT}celebracao-escuro.png` });

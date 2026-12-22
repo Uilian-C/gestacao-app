@@ -31,7 +31,7 @@ const entry = (c, body, visibility = 'shared') => c.call('/api/data', { op: 'cre
 
 // ---- Diário ----
 let got = await novos('mb', () => entry(A, 'Olha que lindo, @bruno!'));
-check(got.length === 1 && got[0] === 'Ana marcou você no diário', 'marcado no diário: B recebe "Ana marcou você no diário" (e só esse aviso)');
+check(got.length === 1 && got[0] === 'Ana marcou você na história', 'marcado no diário: B recebe "Ana marcou você na história" (e só esse aviso)');
 got = await novos('mb', () => entry(A, 'Sem marcar ninguém'));
 check(got.length === 1 && got[0] === 'Ana guardou "Sem marcar ninguém"', 'sem marcação: o aviso de sempre (o convite para a segunda voz)');
 got = await novos('mb', () => entry(A, '@Bruno segredo', 'private'));
@@ -42,7 +42,7 @@ const sem = await entry(A, 'Primeira versão');
 await wait(300);
 const id = sem.data.id;
 got = await novos('mb', () => A.call('/api/data', { op: 'updateEntry', id, body: 'Agora com @Bruno', visibility: 'shared', remindOn: null }));
-check(got.length === 1 && got[0] === 'Ana marcou você no diário', 'editar e marcar avisa quem foi marcado agora');
+check(got.length === 1 && got[0] === 'Ana marcou você na história', 'editar e marcar avisa quem foi marcado agora');
 got = await novos('mb', () => A.call('/api/data', { op: 'updateEntry', id, body: 'Agora com @Bruno, ajustado', visibility: 'shared', remindOn: null }));
 check(got.length === 0, 'editar de novo sem marcação nova não avisa');
 

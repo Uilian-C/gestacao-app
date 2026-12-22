@@ -48,7 +48,7 @@ export default function WeekSummaryCard({ summary, week, onMood, onMural }: { su
       </button>
 
       <ul className="grid grid-cols-3 gap-2 text-center">
-        <Stat icon={<Camera />} value={summary.posts} label={summary.posts === 1 ? 'post no Mural' : 'posts no Mural'} onClick={onMural} />
+        <Stat icon={<Camera />} value={summary.posts} label={summary.posts === 1 ? 'momento na história' : 'momentos na história'} onClick={onMural} />
         <Stat icon={<Stethoscope />} value={summary.appointments} label={summary.appointments === 1 ? 'compromisso' : 'compromissos'} />
         <Stat icon={<HeartPulse />} value={summary.symptoms} label={summary.symptoms === 1 ? 'sintoma anotado' : 'sintomas anotados'} />
       </ul>

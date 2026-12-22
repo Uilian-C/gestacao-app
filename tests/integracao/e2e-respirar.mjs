@@ -59,12 +59,12 @@ await mae.locator('[data-tumtum]').first().waitFor({ state: 'detached', timeout:
 check(true, 'e ele some sozinho em menos de um segundo e meio');
 
 // ---- Diário: Livro (com as pastas) e Mural ----
-await mae.getByRole('navigation', { name: 'Seções' }).last().getByRole('button', { name: /^Livro/ }).click();
-const partes = mae.getByRole('group', { name: 'Parte do diário' });
+await mae.getByRole('navigation', { name: 'Seções' }).last().getByRole('button', { name: /^História/ }).click();
+const partes = mae.getByRole('group', { name: 'Parte da história' });
 await partes.waitFor();
 check((await partes.getByRole('button').count()) === 2 && (await partes.getByRole('button', { name: 'Fichário' }).count()) === 0, 'o Diário tem duas partes: Livro e Mural');
-check((await partes.getByRole('button', { name: 'Mural' }).getAttribute('aria-pressed')) === 'true', 'logo depois de postar, o Diário abre no Mural (o post novo em destaque)');
-await partes.getByRole('button', { name: 'Livro' }).click();
+check((await partes.getByRole('button', { name: 'Linha do tempo' }).getAttribute('aria-pressed')) === 'true', 'logo depois de postar, o Diário abre no Mural (o post novo em destaque)');
+await partes.getByRole('button', { name: 'Ver como livro' }).click();
 const pastas = mae.getByRole('region', { name: 'As pastas' });
 check(await pastas.getByRole('button', { name: 'Abrir a pasta Momentos' }).isVisible(), 'as pastas do fichário moram dentro do livro');
 check(await mae.getByText(/1 página escrita/).isVisible(), 'a capa conta as páginas escritas');
@@ -73,7 +73,7 @@ await pastas.getByRole('button', { name: 'Abrir a pasta Momentos' }).click();
 await mae.getByRole('button', { name: 'Livro', exact: true }).last().click();
 await pastas.waitFor();
 check(true, 'voltar da pasta leva ao livro');
-await partes.getByRole('button', { name: 'Mural' }).click();
+await partes.getByRole('button', { name: 'Linha do tempo' }).click();
 const postMural = mae.getByRole('article').first();
 await postMural.waitFor();
 check(await postMural.getByRole('button', { name: 'Mandar um abraço' }).isVisible() && (await postMural.getByRole('button', { name: 'Comentar' }).isVisible()), 'no mural, abraço e comentário viram ícones');

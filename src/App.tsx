@@ -101,7 +101,7 @@ import { PLAN_ITEMS } from './content/prenatalPlan';
 
 const UNDO_WINDOW_MS = 5000;
 
-const TITLE: Record<Tab, string> = { inicio: 'Tumtum', diario: 'Livro', agenda: 'Agenda', cuidados: 'Cuidar', parto: 'Parto' };
+const TITLE: Record<Tab, string> = { inicio: 'Tumtum', diario: 'Nossa história', agenda: 'Agenda', cuidados: 'Cuidar', parto: 'Parto' };
 
 /**
  * O que o botão "+" oferece em cada aba (o primeiro abre selecionado). No
@@ -143,11 +143,11 @@ const appointmentDone = (c: NewConsultation) => APPOINTMENT_DONE[c.kind ?? 'cons
 /** O que o aviso diz quando o registro do diário foi guardado. */
 function entryDone(edited: boolean, visibility: NewEntry['visibility'], folder: NewEntry['folder']) {
   if (edited) return 'Alterações salvas';
-  // Diz a pasta: quem posta pelo Mural vê onde o registro foi guardado.
+  // Diz a pasta: quem posta vê onde o registro foi guardado.
   const where = ` · em ${FOLDER[folder].label}`;
-  if (visibility === 'family') return `Postado no Mural, para vocês e a família${where}`;
+  if (visibility === 'family') return `Na história, para vocês e a família${where}`;
   if (visibility === 'private') return `Guardado, só você vê${where}`;
-  return `Postado no Mural${where}`;
+  return `Na história de vocês${where}`;
 }
 
 const appointmentError = (c: NewConsultation) =>
@@ -181,7 +181,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
   const activeTab: Tab = care && tabState === 'parto' ? 'inicio' : tabState;
   const [pickedWeek, setPickedWeek] = useState<number | null>(null);
   const [report, setReport] = useState<ReportRequest | null>(null);
-  const [diaryView, setDiaryView] = useState<DiaryView>(() => (takeViewFromUrl() === 'mural' ? 'mural' : 'livro'));
+  const [diaryView, setDiaryView] = useState<DiaryView>(() => (takeViewFromUrl() === 'livro' ? 'livro' : 'mural'));
   // O dia que o atalho do Início pediu para abrir no calendário.
   const [calendarFocus, setCalendarFocus] = useState<string | null>(null);
   const [agendaView, setAgendaView] = useState<AgendaView>(() => {
@@ -955,7 +955,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
     onDelete: id => run(() => api.mutate('deleteNameIdea', { id }), NAMES_MISSING),
     // Gêmeos: o primeiro nome escolhido é o do primeiro bebê; o segundo, do segundo.
     onChoose: name => (isTwins(data.espera) && data.babyName && !data.baby2Name ? setBaby2Name(name) : setBabyName(name)),
-    onShareChoice: name => run(() => api.mutate('createEntry', { date: today, body: `Escolhemos o nome: ${name} 💛`, visibility: 'shared', remindOn: null, folder: 'momento' }), 'Não foi possível postar no Mural.', 'Guardado no Mural'),
+    onShareChoice: name => run(() => api.mutate('createEntry', { date: today, body: `Escolhemos o nome: ${name} 💛`, visibility: 'shared', remindOn: null, folder: 'momento' }), 'Não foi possível guardar.', 'Guardado na história'),
   };
   // Celebrações: o casal planeja (migração 028). Ao criar uma, ela já abre.
   const PARTY_MISSING = 'Não foi possível salvar. Se for a primeira vez, rode a migração db/migrations/028_celebracoes.sql no Neon.';
@@ -992,7 +992,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
   };
   // "Quer contar no Mural?" depois do check-in: vira um registro do dia a dia, para os dois.
   const shareMood = (body: string) =>
-    run(() => api.mutate('createEntry', { date: today, body, visibility: 'shared', remindOn: null, folder: 'dia' }), 'Não foi possível postar no Mural.', 'Postado no Mural');
+    run(() => api.mutate('createEntry', { date: today, body, visibility: 'shared', remindOn: null, folder: 'dia' }), 'Não foi possível guardar.', 'Guardado na história');
   // "Ir para lá" da Central de Ajuda: fecha a ajuda e leva à tela certa.
   const openHome = (start: 'bebe' | 'missoes') => {
     setHomeStart(h => ({ start, n: (h?.n ?? 0) + 1 }));
@@ -1009,7 +1009,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
       return navigate('agenda');
     }
     if (target === 'celebracoes' || target === 'fichario') {
-      setDiaryView(target === 'fichario' ? 'tudo' : 'celebracoes');
+      setDiaryView(target === 'fichario' ? 'livro' : 'celebracoes');
       return navigate('diario');
     }
     if (target === 'bebe') return openHome('bebe');
@@ -1106,16 +1106,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
             setCareView('inicio');
             setReport(null);
           }
-          // O Diário abre no Mural quando há algo novo para ver ali (do outro, ou o post que a pessoa
-          // acabou de guardar, em destaque); no resto do tempo, no Livro.
-          // Tocar de novo na aba Livro volta do Mural para o Livro.
-          // A Agenda sempre começa no calendário.
-          if (tab === 'agenda') setAgendaView('calendario');
-          if (tab === 'diario' && activeTab === 'diario') setDiaryView('livro');
-          if (tab === 'diario' && activeTab !== 'diario') {
-            const justPosted = journal.some(e => e.mine && e.created_at && Date.now() - parseTimestamp(e.created_at).getTime() < 30 * 60_000);
-            setDiaryView(diaryNews || justPosted || freshEntry ? 'mural' : 'livro');
-          }
+          // Nossa história abre sempre na linha do tempo; o livro fica a um toque.
+          if (tab === 'diario') setDiaryView('mural');
           navigate(tab);
         }}
         pulse={{ diario: diaryNews }}
@@ -1571,7 +1563,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           onMural={() => {
             const sex = data.espera?.sex;
             if (!sex) return Promise.resolve(false);
-            return run(() => api.mutate('createEntry', { date: today, body: `${SEX_WORD[sex].title}! ${SEX_WORD[sex].emoji}`, visibility: 'shared', remindOn: null, folder: 'momento', firstTime: 'sexo' }), 'Não foi possível guardar.', 'Guardado no livro e no Mural');
+            return run(() => api.mutate('createEntry', { date: today, body: `${SEX_WORD[sex].title}! ${SEX_WORD[sex].emoji}`, visibility: 'shared', remindOn: null, folder: 'momento', firstTime: 'sexo' }), 'Não foi possível guardar.', 'Guardado na história');
           }}
           onDone={() => setRevealSexOpen(false)}
         />

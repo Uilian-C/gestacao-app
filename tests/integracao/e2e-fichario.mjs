@@ -8,7 +8,7 @@ await quickAccount(p); // DUM 15/05/2026
 const api = path => p.evaluate(async path => (await fetch(path)).json(), path);
 const dlg = p.getByRole('dialog');
 const plus = p.getByRole('button', { name: 'Registrar', exact: true });
-const folders = p.getByRole('navigation', { name: 'Pastas do diário' });
+const folders = p.getByRole('navigation', { name: 'Pastas da história' });
 
 // Uma "foto de celular" grande (3000 x 4000), desenhada no navegador.
 const photo = Buffer.from(
@@ -29,10 +29,10 @@ const photo = Buffer.from(
   'base64',
 );
 
-await p.getByRole('button', { name: /^Livro/ }).first().click();
-check((await p.getByRole('group', { name: 'Parte do diário' }).getByRole('button', { name: 'Livro' }).getAttribute('aria-pressed')) === 'true', 'sem novidades do outro, o Diário abre no Livro');
-await p.getByRole('group', { name: 'Parte do diário' }).getByRole('button', { name: 'Mural' }).click();
-check(await p.getByText('O mural de vocês começa aqui').isVisible(), 'e o Mural está a um toque');
+await p.getByRole('button', { name: /^História/ }).first().click();
+check((await p.getByRole('group', { name: 'Parte da história' }).getByRole('button', { name: 'Linha do tempo' }).getAttribute('aria-pressed')) === 'true', 'a história abre na linha do tempo');
+await p.getByRole('group', { name: 'Parte da história' }).getByRole('button', { name: 'Linha do tempo' }).click();
+check(await p.getByText('A história de vocês começa aqui').isVisible(), 'ainda vazia, ela convida a começar');
 check((await p.getByText('O que vocês querem guardar hoje?').count()) === 0, 'o Mural não tem uma caixa de escrever à parte: a porta é o Registrar');
 
 // ---- Pelo Registrar no Mural, a pasta acompanha o texto (nada vem marcado antes) ----
@@ -50,8 +50,8 @@ await campo.fill('Hoje me senti cansada');
 check((await pastas.getByRole('radio', { name: /Ideias/ }).getAttribute('aria-checked')) === 'true', 'tocar numa pasta fixa a escolha');
 await p.screenshot({ path: `${OUT}mural-pasta-automatica.png` });
 await p.keyboard.press('Escape');
-await folders.getByRole('button', { name: /^Livro/ }).click();
-check((await p.getByText('O que vocês querem lembrar').count()) === 0 && (await p.getByRole('button', { name: 'Abrir a pasta Celebrações' }).isVisible()) && (await p.getByRole('button', { name: 'Abrir a pasta Humor' }).isVisible()), 'as pastas moram no Livro (Celebrações e Humor como pastas especiais)');
+await folders.getByRole('button', { name: 'Ver como livro' }).click();
+check((await p.getByText('O que vocês querem lembrar').count()) === 0 && (await p.getByRole('button', { name: 'Abrir a pasta Humor' }).isVisible()), 'as pastas moram no Livro (Celebrações e Humor como pastas especiais)');
 await p.screenshot({ path: `${OUT}fichario-capa.png`, fullPage: true });
 
 // ---- Barriguinha: foto pelo formulário ----
@@ -83,14 +83,14 @@ await viewer.getByRole('button', { name: 'Fechar' }).click();
 await p.keyboard.press('Escape');
 
 // ---- Carta para o bebê ----
-await p.getByRole('group', { name: 'Parte do diário' }).getByRole('button', { name: 'Livro' }).click();
+await p.getByRole('group', { name: 'Parte da história' }).getByRole('button', { name: 'Ver como livro' }).click();
 await p.getByRole('button', { name: 'Abrir a pasta Cartas para o bebê' }).click();
 await p.getByRole('button', { name: 'Escrever', exact: true }).click();
 await dlg.getByLabel('O que aconteceu?').fill('Querido bebê, hoje você mexeu e o papai sentiu.');
 await dlg.getByRole('button', { name: 'Guardar carta' }).click();
 await dlg.waitFor({ state: 'hidden', timeout: 10000 });
 check(await p.getByRole('button', { name: 'Carta: ver detalhes' }).isVisible(), 'carta aparece na pasta Cartas');
-check((await p.getByRole('main').getByRole('button', { name: 'Livro', exact: true }).count()) === 2, 'a pasta tem o "voltar" para o Livro');
+check((await p.getByRole('main').getByRole('button', { name: 'Livro', exact: true }).count()) === 1, 'a pasta tem o "voltar" para o Livro');
 // Dentro da pasta, ver por mês, semana ou trimestre (o grupo mais novo vem aberto).
 await p.getByRole('group', { name: 'Agrupar por' }).getByRole('button', { name: 'Semana' }).click();
 check(await p.getByRole('button', { name: /^Semana 22/ }).isVisible() && (await p.getByRole('button', { name: 'Carta: ver detalhes' }).isVisible()), 'na pasta, dá para ver por semana');
@@ -101,21 +101,21 @@ check(await p.getByRole('button', { name: /^2º trimestre/ }).isVisible(), 'ou p
 await p.screenshot({ path: `${OUT}fichario-grupos.png` });
 
 // ---- Mural: tudo junto, a foto grande ----
-await folders.getByRole('button', { name: /^Mural/ }).click();
+await folders.getByRole('button', { name: 'Linha do tempo' }).click();
 const bellyPost = p.getByRole('article', { name: /^Barriguinha de / });
 check(await bellyPost.locator('span', { hasText: /^Semana 22$/ }).first().isVisible(), 'no Mural, a foto da barriga aparece grande, com a semana');
 check(await p.getByRole('article', { name: /^Carta de / }).getByText(/papai sentiu/).isVisible(), 'a carta também está no Mural');
 await p.screenshot({ path: `${OUT}mural.png`, fullPage: true });
 
 // ---- Capa e Início ----
-await folders.getByRole('button', { name: /^Livro/ }).click();
+await folders.getByRole('button', { name: 'Ver como livro' }).click();
 check((await p.getByRole('button', { name: 'Abrir a pasta Barriguinha' }).textContent()).includes('1 registro'), 'capa mostra a pasta Barriguinha com 1 registro');
 check((await p.getByRole('button', { name: /Últimos registros/ }).count()) === 0, 'sem "últimos registros" repetindo o Mural');
 
 // ---- Mural: marcadores de semana; de dentro de uma pasta, o Registrar já abre nela ----
-await folders.getByRole('button', { name: /^Mural/ }).click();
+await folders.getByRole('button', { name: 'Linha do tempo' }).click();
 check(await p.getByText(/^Semana 22/).first().isVisible(), 'o Mural separa por semana da gestação');
-await folders.getByRole('button', { name: /^Livro/ }).click();
+await folders.getByRole('button', { name: 'Ver como livro' }).click();
 await p.getByRole('button', { name: 'Abrir a pasta Cartas' }).click();
 await p.getByRole('button', { name: 'Registrar', exact: true }).click();
 check((await dlg.getByRole('radio', { name: /Cartas/ }).getAttribute('aria-checked')) === 'true', 'de dentro de uma pasta, o Registrar abre o formulário já nela');

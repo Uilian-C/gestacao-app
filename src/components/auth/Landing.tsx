@@ -16,13 +16,13 @@ const PILLARS = [
     Icon: HeartHandshake,
     tone: 'bg-coral-soft text-coral-strong',
     title: 'Juntos todo dia',
-    text: 'Como cada um está, um abraço com um toque e o Mural do casal, com fotos e marcações.',
+    text: 'Como cada um está, um abraço com um toque e a história do casal, com fotos e marcações.',
   },
   {
     Icon: BookHeart,
     tone: 'bg-lilas-soft text-lilas-strong',
     title: 'Memórias',
-    text: 'Diário, a foto da barriguinha de cada semana e cartas para o bebê ler um dia.',
+    text: 'Momentos, a foto da barriguinha de cada semana e cartas para o bebê ler um dia.',
   },
   {
     Icon: Route,

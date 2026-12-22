@@ -190,7 +190,7 @@ export function buildBook(input: BookInput): Chapter[] {
     else if (visits.length > 1) things.push('idas ao pré-natal');
     if (results.length) things.push('resultados de exames guardados');
     if (hugs) things.push(hugs >= 5 ? 'muitos abraços' : 'abraços trocados');
-    if (talks) things.push(talks >= 5 ? 'muita conversa no Mural' : 'conversas no Mural');
+    if (talks) things.push(talks >= 5 ? 'muita conversa na história' : 'conversas na história');
 
     // A sequência gentil: os dois contaram como estavam todos os dias (a semana entra no livro com um coração).
     const together = togetherWeek(input.checkins ?? [], input.roles ?? [], from, to);

@@ -265,7 +265,7 @@ export default function SpaceSheet({ me, family, onClose, onFamilyChange, onSign
             <input ref={photoPicker} type="file" accept="image/*" hidden aria-label="Escolher foto de perfil" onChange={pickPhoto} />
             <input ref={selfie} type="file" accept="image/*" capture="user" hidden aria-label="Tirar foto de perfil" onChange={pickPhoto} />
           </div>
-          <p className="text-xs text-ink-mute -mt-2">Aparece no Mural do diário e nos comentários. Só quem é do espaço vê.</p>
+          <p className="text-xs text-ink-mute -mt-2">Aparece na história e nos comentários. Só quem é do espaço vê.</p>
           {naming ? (
             <form
               className="flex gap-2"
