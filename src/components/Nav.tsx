@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { PenLine } from 'lucide-react';
 import { SAVED_EVENT } from '../lib/feel';
-import BrandMark from './BrandMark';
 import NavIcon from './NavIcons';
 import type { Tab } from '../types';
 
@@ -12,7 +11,7 @@ const TABS: Array<{ id: Tab }> = [{ id: 'inicio' }, { id: 'agenda' }, { id: 'dia
 
 /**
  * Abas em pílula no computador; no celular, uma barra flutuante baixa, ao alcance do polegar, com o
- * Registrar no meio: o símbolo do Tumtum pulsando, um "+" e o nome.
+ * Registrar no meio: uma caneta num botão que bate no ritmo do Tumtum, e o nome.
  * A aba ativa ganha a cor dela (ver data-aba no index.css), ícone cheio e nome em negrito.
  * Quando há carinho novo (o outro postou ou comentou), o ícone dá a batida do
  * Tumtum de vez em quando, com um pontinho rosa, no lugar de um número.
@@ -70,8 +69,8 @@ export default function Nav({ active, onChange, onRecord, badges, pulse = {}, qu
             );
           })}
           {onRecord && (
-            <button type="button" onClick={onRecord} className="tt-registrar relative ml-auto flex items-center gap-1.5 h-9 pl-3 pr-4 rounded-full text-white text-sm font-extrabold transition active:scale-95 hover:brightness-110">
-              <BrandMark animated={!quiet} className="w-5 h-5 [&_stop]:[stop-color:#fff]" /> Registrar
+            <button type="button" onClick={onRecord} className={`tt-registrar ${quiet ? '' : 'tt-pulsa'} relative ml-auto flex items-center gap-1.5 h-9 pl-3.5 pr-4 rounded-full text-white text-sm font-extrabold transition hover:brightness-110`}>
+              <PenLine className="w-4 h-4" aria-hidden /> Registrar
             </button>
           )}
         </div>
@@ -79,16 +78,13 @@ export default function Nav({ active, onChange, onRecord, badges, pulse = {}, qu
 
       <nav className="no-print md:hidden fixed inset-x-3 z-40 grid grid-cols-5 items-stretch px-1 py-1 rounded-[26px] bg-surface/95 backdrop-blur-md shadow-lift" style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)' }} aria-label="Seções">
         {tabs.slice(0, 2).map(item)}
-        {/* Guardar é uma ação, não um lugar: o símbolo do casal, pulsando, com o "+" e o nome. */}
+        {/* Guardar é uma ação, não um lugar: um sinal só (a caneta), no botão que pulsa nas cores do casal. */}
         {onRecord ? (
           <button type="button" onClick={onRecord} aria-label="Registrar" className="flex flex-col items-center justify-end gap-0.5 py-1 text-[11px] font-extrabold text-rosa-strong transition active:scale-95">
-            <span className="tt-registrar relative -mt-3 w-11 h-11 rounded-full flex items-center justify-center ring-4 ring-surface">
+            <span className={`tt-registrar ${quiet ? '' : 'tt-pulsa'} relative -mt-4 w-12 h-12 rounded-full flex items-center justify-center text-white`}>
               {/* A chave troca a cada coisa guardada, e a batida dupla recomeça. */}
               <span key={beats} data-batidas={beats} className={beats ? 'tt-bate-duas' : undefined}>
-                <BrandMark animated={!quiet} className="w-8 h-8 [&_stop]:[stop-color:#fff]" />
-              </span>
-              <span className="absolute right-0.5 bottom-0.5 w-3.5 h-3.5 rounded-full bg-white text-[#c22f63] flex items-center justify-center" aria-hidden>
-                <Plus className="w-3 h-3" strokeWidth={3.5} />
+                <PenLine className="w-[22px] h-[22px]" strokeWidth={2.4} aria-hidden />
               </span>
             </span>
             Registrar
