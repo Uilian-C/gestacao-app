@@ -35,6 +35,7 @@ import { Button, Pill } from './ui';
 import { ReactionBar, Thread, type OnReact } from './Social';
 import AppointmentIcon from './AppointmentIcon';
 import type { ExamItem, JournalEntry, Reaction, ThreadComment } from '../hooks/useGestationData';
+import { calledLower, calledOf } from '../lib/couple';
 
 // Detalhes de um registro numa janela: tudo o que foi anotado, e Editar e Excluir.
 // As listas ficam enxutas; o resto aparece aqui.
@@ -83,7 +84,7 @@ export interface DetailHandlers {
   journeyTitle: (itemId: string) => string | null;
 }
 
-const WHO: Record<string, string> = { mae: 'Mãe', pai: 'Pai', casal: 'Casal' };
+const whoWord = (who: string) => (who === 'mae' || who === 'pai' ? calledOf(who) : 'Casal');
 
 function Facts({ items }: { items: Array<[string, React.ReactNode]> }) {
   return (
@@ -119,7 +120,7 @@ function Actions({ onEdit, onDelete, children }: { onEdit?: () => void; onDelete
 /** Nome de quem escreveu (pelo espaço); sem a pessoa, "Mãe" ou "Pai". */
 function nameOfAuthor(people: FamilyMember[], mine: boolean, role: Author) {
   const who = authorOf(people, mine, role);
-  return who ? firstName(who.name) : role === 'mae' ? 'Mãe' : 'Pai';
+  return who ? firstName(who.name) : calledOf(role);
 }
 
 export default function DetailSheet({ detail, onClose, ...h }: DetailHandlers & { detail: Detail; onClose: () => void }) {
@@ -234,7 +235,7 @@ export default function DetailSheet({ detail, onClose, ...h }: DetailHandlers & 
                 <p className={`font-display text-[1.3rem] leading-snug text-ink whitespace-pre-line ${letter ? 'italic' : ''}`}>
                   <MentionText text={e.body} />
                 </p>
-                {letter && <p className="font-display italic text-ink-soft text-right mt-3">— {e.author_role === 'mae' ? 'mãe' : 'pai'}</p>}
+                {letter && <p className="font-display italic text-ink-soft text-right mt-3">— {calledLower(e.author_role)}</p>}
               </div>
             )}
             {h.onShareEntry && canShareEntry(e) && (
@@ -279,7 +280,7 @@ export default function DetailSheet({ detail, onClose, ...h }: DetailHandlers & 
     const t = detail.item;
     const overdue = !t.is_completed && isOverdue(t.due_date);
     return (
-      <Sheet icon={<CheckCircle2 />} title={editing ? 'Editar tarefa' : t.task_title} subtitle={editing ? null : <>Semana {t.week_number} · criada por {WHO[t.created_by].toLowerCase()}</>} onClose={editing ? () => setEditing(false) : onClose}>
+      <Sheet icon={<CheckCircle2 />} title={editing ? 'Editar tarefa' : t.task_title} subtitle={editing ? null : <>Semana {t.week_number} · criada por {whoWord(t.created_by).toLowerCase()}</>} onClose={editing ? () => setEditing(false) : onClose}>
         {editing ? (
           <TaskForm initial={t} selectedWeek={t.week_number} busy={h.busy} onCreate={async v => saved(await h.onUpdateTask(t.id, v))} onCancel={() => setEditing(false)} />
         ) : (

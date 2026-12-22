@@ -21,6 +21,7 @@ import BabyArt from '../BabyArt';
 import { weekInfo } from '../../content/weeks';
 import { gestationMonth } from '../../lib/ficha';
 import { canonSymptom } from '../../lib/symptomCanon';
+import { calledOf } from '../../lib/couple';
 
 // O calendário do Tumtum: o lugar de tudo o que tem data, sem virar uma salada.
 // Três jeitos de ver: o Mês (rolando de um mês para o outro, como uma agenda de
@@ -275,7 +276,7 @@ function useNameOf() {
   const people = useContext(PeopleContext);
   return (r: 'mae' | 'pai') => {
     const m = memberWithRole(people, r);
-    return m ? firstName(m.name) : r === 'mae' ? 'Mãe' : 'Pai';
+    return m ? firstName(m.name) : calledOf(r);
   };
 }
 

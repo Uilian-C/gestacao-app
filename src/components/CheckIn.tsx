@@ -14,6 +14,7 @@ import { BabyNameContext } from '../lib/baby';
 import { babyReply } from '../content/babyReplies';
 import { togetherRun, welcomeBack } from '../lib/streak';
 import BrandMark from './BrandMark';
+import { calledLower, calledOf } from '../lib/couple';
 
 // "Como vocês estão hoje?": como cada um está (um toque por dia), lado a lado. Depois
 // de responder, o cartão confirma, a bolinha de hoje acende no fio da semana e o
@@ -23,7 +24,7 @@ import BrandMark from './BrandMark';
 /** Uma ideia de cuidado quando a outra pessoa não está bem (pelo papel dela). */
 const CARE: Partial<Record<Mood, Record<Author, string>>> = {
   enjoada: { mae: 'Que tal cuidar do jantar hoje e deixar biscoito de água e sal por perto?', pai: 'Enjoo de solidariedade existe: um chá e um pouco de descanso ajudam.' },
-  cansada: { mae: 'Assuma uma tarefa da casa hoje e deixe ela descansar sem culpa.', pai: 'Ele também precisa de pausa: que tal um tempo juntos, sem telas?' },
+  cansada: { mae: 'Assuma uma tarefa da casa hoje e deixe ela descansar sem culpa.', pai: 'Quem acompanha também precisa de pausa: que tal um tempo juntos, sem telas?' },
   ansiosa: { mae: 'Uma conversa sem pressa ajuda. Pergunte o que está pesando.', pai: 'Conversem sobre o que preocupa: dividir alivia os dois.' },
 };
 
@@ -152,7 +153,7 @@ export default function CheckIn({ role, checkins, hugs, onCheckin, onHug, onShar
                 className={`flex flex-col items-center gap-1 rounded-[18px] px-0.5 py-2 text-[11.5px] font-bold transition active:scale-95 ${on ? 'bg-rosa text-white shadow-soft' : 'bg-surface/80 text-ink-soft hover:text-ink'} ${saving && saving !== m.id ? 'opacity-60' : ''}`}
               >
                 {saving === m.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <MoodFace path={m.face} className="w-5 h-5" />}
-                {role === 'pai' ? m.pai : m.mae}
+                {moodLabel(m.id, role)}
               </button>
             );
           })}
@@ -268,7 +269,7 @@ function PostRow({ entry: e, isNew, mentionsMe, onOpen }: { entry: JournalEntry;
   const f = FOLDER[e.folder];
   const photo = e.photos[0];
   return (
-    <button type="button" onClick={onOpen} aria-label={`${f.singular} de ${who ? firstName(who.name) : e.author_role === 'mae' ? 'mãe' : 'pai'}: abrir`} className="w-full flex items-center gap-3 rounded-2xl px-1 py-1.5 text-left hover:bg-surface-2/60 transition">
+    <button type="button" onClick={onOpen} aria-label={`${f.singular} de ${who ? firstName(who.name) : calledLower(e.author_role)}: abrir`} className="w-full flex items-center gap-3 rounded-2xl px-1 py-1.5 text-left hover:bg-surface-2/60 transition">
       {photo ? (
         <img src={photoUrl(photo.id, photo.thumb)} alt="" loading="lazy" className="w-11 h-11 rounded-xl object-cover bg-surface-2 shrink-0" />
       ) : (
@@ -279,7 +280,7 @@ function PostRow({ entry: e, isNew, mentionsMe, onOpen }: { entry: JournalEntry;
       <span className="flex-1 min-w-0">
         <span className="flex items-center gap-1.5 text-xs text-ink-mute">
           <Avatar member={who} role={e.author_role} className="w-4 h-4 text-[8px]" />
-          <span className="font-bold text-ink-soft truncate">{who ? firstName(who.name) : e.author_role === 'mae' ? 'Mãe' : 'Pai'}</span>· {shortDate(e.entry_date)}
+          <span className="font-bold text-ink-soft truncate">{who ? firstName(who.name) : calledOf(e.author_role)}</span>· {shortDate(e.entry_date)}
           {mentionsMe ? <span className="rounded-full bg-brand text-on-accent px-1.5 text-[10px] font-extrabold">marcou você</span> : isNew && <span className="rounded-full bg-brand-soft text-brand-strong px-1.5 text-[10px] font-extrabold">novo</span>}
         </span>
         <span className="block text-[14px] text-ink truncate">{e.body || (e.photos.length ? `${e.photos.length === 1 ? '1 foto' : `${e.photos.length} fotos`}` : f.singular)}</span>

@@ -119,6 +119,7 @@ const tests = [
   ['e2e-barriga.mjs', false],
   ['e2e-saude-resumo.mjs', false],
   ['e2e-familiares.mjs', false],
+  ['e2e-casal.mjs', false],
   ['e2e-crescimento.mjs', false],
   ['e2e-livro.mjs', false],
   ['e2e-celebracoes.mjs', false],

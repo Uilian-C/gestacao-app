@@ -3,6 +3,7 @@ import { PeopleContext, firstName, memberWithRole } from '../lib/people';
 import type { Assignee, Author } from '../types';
 import Avatar from './Avatar';
 import { Segmented } from './ui';
+import { calledOf } from '../lib/couple';
 
 // "Quem cuida" (tarefas) e "Quem vai" (agenda): marcar a mãe, o pai ou os
 // dois, com o nome e a foto de cada um. Quem é marcado recebe um aviso.
@@ -24,7 +25,7 @@ export default function WhoPicker({ label, value, onChange }: { label: string; v
   const members = useContext(PeopleContext);
   const name = (role: Author) => {
     const m = memberWithRole(members, role);
-    return m ? firstName(m.name) : role === 'mae' ? 'Mãe' : 'Pai';
+    return m ? firstName(m.name) : calledOf(role);
   };
   const option = (who: Assignee, text: string) => ({
     value: who,

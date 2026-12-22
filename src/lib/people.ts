@@ -1,6 +1,7 @@
 import { createContext } from 'react';
 import type { FamilyMember, Relative } from '../api';
 import type { Author } from '../types';
+import { calledLower, calledOf } from './couple';
 
 // Quem escreveu: os registros trazem só o papel (mãe/pai) e se foi quem está
 // logado. Com isso dá para achar a pessoa do espaço (nome e foto de perfil).
@@ -39,7 +40,7 @@ export function speakerOf(members: FamilyMember[], relatives: Relative[], s: { m
     return { person: r, name: r ? firstName(r.name) : 'Família', label: (r?.relation ?? 'família').toLowerCase(), role: 'familia' };
   }
   const m = authorOf(members, s.mine, s.author_role);
-  return { person: m, name: m ? firstName(m.name) : s.author_role === 'mae' ? 'Mãe' : 'Pai', label: s.author_role === 'mae' ? 'mãe' : 'pai', role: s.author_role };
+  return { person: m, name: m ? firstName(m.name) : calledOf(s.author_role), label: calledLower(s.author_role), role: s.author_role };
 }
 
 /** A migração 016 já rodou: dá para dizer quem vai a cada agendamento. */
@@ -58,7 +59,7 @@ export const memberWithRole = (members: FamilyMember[], role: Author) => members
 export function whoName(members: FamilyMember[], who: Author | 'casal'): string {
   const name = (role: Author) => {
     const m = memberWithRole(members, role);
-    return m ? firstName(m.name) : role === 'mae' ? 'Mãe' : 'Pai';
+    return m ? firstName(m.name) : calledOf(role);
   };
   return who === 'casal' ? `${name('mae')} e ${name('pai')}` : name(who);
 }

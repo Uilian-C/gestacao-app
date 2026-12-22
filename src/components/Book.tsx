@@ -16,6 +16,7 @@ import { FirstTimeBadge } from './FirstTimes';
 import BrandMark from './BrandMark';
 import { useScrollLock } from '../hooks/useScrollLock';
 import MoodFace from './MoodFace';
+import { calledOf } from '../lib/couple';
 
 // O livro de vocês: cada mês da gestação é um capítulo e cada semana, uma
 // página, contada como história (sem contagem), com o bebê daquela semana e o
@@ -48,7 +49,7 @@ function MoodOfWeek({ chapter: c }: { chapter: Chapter }) {
               <span key={m.role} className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${MOOD_COLOR[m.mood].text}`}>
                 <MoodFace path={moodOf(m.mood).face} className="w-5 h-5" />
                 <span className="text-ink">
-                  {who ? firstName(who.name) : m.role === 'mae' ? 'Mãe' : 'Pai'}: {moodLabel(m.mood, m.role).toLowerCase()}
+                  {who ? firstName(who.name) : calledOf(m.role)}: {moodLabel(m.mood, m.role).toLowerCase()}
                 </span>
               </span>
             );

@@ -22,6 +22,7 @@ import Sheet from '../Sheet';
 import Milestones from '../Milestones';
 import BellyGrowthPlayer from '../BellyGrowthPlayer';
 import type { FirstTimeId } from '../../content/firstTimes';
+import { calledLower } from '../../lib/couple';
 
 // Nossa história: a linha do tempo (o que vocês contam, do mais novo ao mais
 // antigo, com os marcos e as celebrações no alto) e o livro que ela vira, com
@@ -505,7 +506,7 @@ function EntryCard({ entry: e, dumDate, showFolder = false, social, onOpen }: { 
           </div>
         )}
         <p className="text-xs text-ink-mute flex flex-wrap items-center gap-x-2 gap-y-1">
-          {letter && <span className="font-display italic text-ink-soft">— {e.author_role === 'mae' ? 'mãe' : 'pai'}</span>}
+          {letter && <span className="font-display italic text-ink-soft">— {calledLower(e.author_role)}</span>}
           {e.visibility === 'private' && (
             <span className="inline-flex items-center gap-1">
               <Lock className="w-3 h-3" /> só você

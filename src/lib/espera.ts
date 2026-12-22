@@ -1,3 +1,4 @@
+import { calledOf } from './couple';
 // A espera: menino ou menina? Cada casal vive de um jeito (ainda não sabem,
 // vão descobrir num exame, guardaram como surpresa para o outro, escolheram
 // esperar até o parto, já sabem). Aqui ficam o estado de cada um e as contas
@@ -113,7 +114,7 @@ export type Teams = Partial<Record<Sex, string[]>>;
 
 /** Os times do bolão: o casal primeiro, depois a família e quem votou pelo link. */
 export function teamsOf(e: Espera, me = 'Você'): Teams {
-  const name = (g: Espera['guesses'][number]) => (g.mine ? me : g.name || (g.author_role === 'mae' ? 'Mãe' : g.author_role === 'pai' ? 'Pai' : 'Família'));
+  const name = (g: Espera['guesses'][number]) => (g.mine ? me : g.name || (g.author_role === 'familia' ? 'Família' : calledOf(g.author_role)));
   const team = (s: Sex) => [
     ...e.guesses.filter(g => g.author_role !== 'familia' && g.guess === s).map(name),
     ...e.guesses.filter(g => g.author_role === 'familia' && g.guess === s).map(name),

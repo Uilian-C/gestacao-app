@@ -13,6 +13,7 @@ import FichaPanel, { type FichaInput } from '../FichaBar';
 import NavIcon from '../NavIcons';
 import Sheet from '../Sheet';
 import { canonSymptom } from '../../lib/symptomCanon';
+import { isSolidaria } from '../../lib/couple';
 
 // Cuidados numa página só e curta: a próxima consulta (e o que levar), dois
 // atalhos de um toque (os dados da gestação, para responder na hora durante a
@@ -68,9 +69,11 @@ export default function CareHome(props: Props) {
   return (
     <div className="space-y-4">
       {/* Antes de tudo: o que não espera a consulta. */}
+      {!isSolidaria() && (
       <button type="button" onClick={() => setSheet('alerta')} className="w-full flex items-center justify-center gap-2 rounded-full bg-alert-soft text-alert px-4 py-3 text-[15px] font-extrabold transition active:scale-[0.98]">
         <Siren className="w-5 h-5" /> Estou sentindo algo
       </button>
+      )}
 
       {/* 1. A próxima consulta e o que levar. */}
       <NextVisit next={next} today={today} questions={props.questions} onPrepare={props.onPrepare} onSchedule={props.onSchedule} onOpen={props.onOpenConsultation} />
@@ -82,6 +85,7 @@ export default function CareHome(props: Props) {
       </div>
 
       {/* 3. Os registros de saúde. */}
+      {!isSolidaria() && (
       <section aria-labelledby="registros-titulo">
         <h2 id="registros-titulo" className="sr-only">
           Seus registros
@@ -105,6 +109,7 @@ export default function CareHome(props: Props) {
           />
         </div>
       </section>
+      )}
 
       {/* 4. O resto numa lista só: cada linha abre no lugar (ou leva à página dela). */}
       <ul aria-label="Mais de Cuidar" className="rounded-[24px] bg-surface/80 divide-y divide-line/60">

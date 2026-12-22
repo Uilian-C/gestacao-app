@@ -40,7 +40,8 @@ def group_jsx(name, cls):
         </g>
       </g>'''
 clip='\n              '.join(J(e) for n in ('outer','inner') for s in ('l','r') for e in groups[n][s])
-stops=lambda st: '\n          '.join(f'<stop offset="{o}" stopColor="{c}" />' for o,c in st)
+# A cor vem do CSS (index.css): cada casal escolhe a de cada metade; a de fábrica é ROSA e AZUL.
+stops=lambda st, k: '\n          '.join(f'<stop offset="{o}" className="tt-{k}{i}" />' for i,(o,c) in enumerate(st,1))
 tsx=f'''import {{ useId }} from 'react';
 
 // Símbolo do Tumtum: o coração desenhado pelo som da batida. Duas ondas de cada
@@ -63,10 +64,10 @@ export default function BrandMark({{ className = 'w-8 h-8', animated = false, la
     <svg viewBox="{' '.join(map(str,VB))}" className={{className}} role={{label ? 'img' : undefined}} aria-label={{label}} aria-hidden={{label ? undefined : true}}>
       <defs>
         <linearGradient id={{`${{id}}r`}} gradientUnits="userSpaceOnUse" x1="0" y1="176" x2="0" y2="40">
-          {stops(ROSA)}
+          {stops(ROSA,'m')}
         </linearGradient>
         <linearGradient id={{`${{id}}b`}} gradientUnits="userSpaceOnUse" x1="0" y1="176" x2="0" y2="40">
-          {stops(AZUL)}
+          {stops(AZUL,'p')}
         </linearGradient>
         {{animated && (
           <>

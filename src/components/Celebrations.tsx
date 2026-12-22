@@ -27,6 +27,7 @@ import {
 } from '../lib/celebrations';
 import { formatBR, parseTimestamp } from '../lib/dates';
 import { CelebrationTile } from './CelebrationIcon';
+import { calledOf } from '../lib/couple';
 
 // Celebrações: o chá de bebê (e o de fraldas, o revelação, o ensaio...) do
 // planejamento à festa. No Diário, a lista; cada celebração abre um fichário
@@ -469,9 +470,9 @@ function DetailsForm({ celebration: c, onSave, onCancel }: { celebration: Celebr
   );
 }
 
-const WHO: Array<{ id: 'mae' | 'pai' | 'casal'; label: string }> = [
-  { id: 'mae', label: 'Mãe' },
-  { id: 'pai', label: 'Pai' },
+const whoOptions = (): Array<{ id: 'mae' | 'pai' | 'casal'; label: string }> => [
+  { id: 'mae', label: calledOf('mae') },
+  { id: 'pai', label: calledOf('pai') },
   { id: 'casal', label: 'Os dois' },
 ];
 
@@ -587,7 +588,7 @@ function NewItemForm({ kind, initialTitle = '', onSave, onCancel }: { kind: Cele
             <span className="shrink-0 font-bold">Prazo</span>
             <input type="date" aria-label="Prazo" value={date} onChange={e => setDate(e.target.value)} className={`${fit} flex-1 min-w-0 py-2`} />
           </label>
-          <Chips label="Quem cuida" options={WHO} value={who} onChange={setWho} />
+          <Chips label="Quem cuida" options={whoOptions()} value={who} onChange={setWho} />
         </>
       )}
       {kind === 'fornecedor' && (
@@ -753,7 +754,7 @@ function TaskList({ celebration: c, actions }: { celebration: Celebration; actio
               sub={
                 <>
                   {late && <span className="font-bold text-rosa-strong">Para já · </span>}
-                  {[due && !late ? `até ${formatBR(due)}` : null, WHO.find(w => w.id === t.assigned_to)?.label, t.notes].filter(Boolean).join(' · ')}
+                  {[due && !late ? `até ${formatBR(due)}` : null, whoOptions().find(w => w.id === t.assigned_to)?.label, t.notes].filter(Boolean).join(' · ')}
                 </>
               }
               quick={
@@ -773,7 +774,7 @@ function TaskList({ celebration: c, actions }: { celebration: Celebration; actio
                     />
                   </label>
                   {relative && t.due_offset != null && <p className="text-[12px] text-ink-mute -mt-1.5">{plural(t.due_offset, 'dia', 'dias')} antes da celebração (muda junto com a data)</p>}
-                  <Chips label="Quem cuida" options={WHO} value={t.assigned_to ?? 'casal'} onChange={w => update(actions, t, { assignedTo: w })} />
+                  <Chips label="Quem cuida" options={whoOptions()} value={t.assigned_to ?? 'casal'} onChange={w => update(actions, t, { assignedTo: w })} />
                 </>
               }
             />

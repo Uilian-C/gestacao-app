@@ -6,16 +6,14 @@ import { clearPendingInvite, pendingInvite } from '../../lib/invite';
 import type { Author } from '../../types';
 import { inputClass } from '../styles';
 import { Button, Field, Segmented } from '../ui';
-
-const ROLE_OPTIONS: Array<{ value: Author; label: string }> = [
-  { value: 'mae', label: 'Sou a mãe' },
-  { value: 'pai', label: 'Sou o pai' },
-];
+import IdentityFields from './IdentityFields';
+import { COUPLE_COLORS, type CoupleColor, type Journey } from '../../lib/couple';
 
 interface InviteInfo {
   valid: boolean;
   inviter: string | null;
   inviterRole: Author | null;
+  inviterColor?: CoupleColor | null;
   /** 'familia': convite para acompanhar como familiar (migração 023). */
   kind?: 'casal' | 'familia' | null;
 }
@@ -28,7 +26,10 @@ interface Props {
 
 /** Logado, mas ainda sem espaço: criar um novo ou entrar com um convite. */
 export default function Onboarding({ name, onReady, onSignOut }: Props) {
-  const [role, setRole] = useState<Author>('mae');
+  const [journey, setJourney] = useState<Journey>('gestacao');
+  const [pregnant, setPregnant] = useState<'eu' | 'par'>('eu');
+  const [called, setCalled] = useState('');
+  const [picked, setPicked] = useState<CoupleColor | null>(null);
   const [relation, setRelation] = useState('');
   const [code, setCode] = useState(() => pendingInvite() ?? '');
   const [invite, setInvite] = useState<InviteInfo | null>(null);
@@ -46,8 +47,6 @@ export default function Onboarding({ name, onReady, onSignOut }: Props) {
       .then(info => {
         if (cancelled) return;
         setInvite(info);
-        // Quem convidou já tem um papel: sugere o outro.
-        if (info.inviterRole === 'mae' && info.kind !== 'familia') setRole('pai');
       })
       .catch(() => undefined);
     return () => {
@@ -55,11 +54,19 @@ export default function Onboarding({ name, onReady, onSignOut }: Props) {
     };
   }, [typed]);
 
+  // O lugar de quem cria: o de quem gesta ou o de quem acompanha (na barriga solidária, tanto faz).
+  const seat: Author = journey === 'gestacao' && pregnant === 'par' ? 'pai' : 'mae';
+  // A cor de quem convidou fica reservada; sem escolha, sugere uma que não seja a dela.
+  const taken = showCode && invite?.valid ? (invite.inviterColor ?? null) : null;
+  const suggested: CoupleColor = (showCode ? invite?.inviterRole === 'mae' : seat === 'pai') ? 'anil' : 'rosa';
+  const color = picked && picked !== taken ? picked : suggested !== taken ? suggested : COUPLE_COLORS.find(c => c.id !== taken)!.id;
+
   const act = async (op: 'create' | 'join') => {
     setBusy(true);
     setError(null);
     try {
-      const res = await api.family(op, op === 'join' ? (asRelative ? { code, relation: relation.trim() } : { code, role }) : { role });
+      const me = { called: called.trim(), color };
+      const res = await api.family(op, op === 'join' ? (asRelative ? { code, relation: relation.trim() } : { code, ...me }) : { role: seat, journey, ...me });
       clearPendingInvite();
       if (res.family) onReady(res.family);
     } catch (err) {
@@ -104,11 +111,22 @@ export default function Onboarding({ name, onReady, onSignOut }: Props) {
               <p className="text-xs text-ink-mute text-center">Aparece junto do seu nome na história. Saúde, exames e agenda ficam só com o casal.</p>
             </div>
           ) : (
-            <div className="space-y-2 text-center">
-              <p className="text-sm font-medium text-ink-soft">Quem é você nesta gestação?</p>
-              <Segmented label="Seu papel" value={role} onChange={setRole} options={ROLE_OPTIONS} />
-              <p className="text-xs text-ink-mute">Define a cor do app e aparece nos seus registros. Dá para mudar depois.</p>
-            </div>
+            <>
+              {!showCode && (
+                <div className="space-y-2 text-center">
+                  <p className="text-sm font-medium text-ink-soft">Como o bebê está chegando?</p>
+                  <Segmented label="Como o bebê está chegando" full value={journey} onChange={setJourney} options={[{ value: 'gestacao', label: 'Gravidez de um de nós' }, { value: 'solidaria', label: 'Barriga solidária' }]} />
+                </div>
+              )}
+              {!showCode && journey === 'gestacao' && (
+                <div className="space-y-2 text-center">
+                  <p className="text-sm font-medium text-ink-soft">Quem está grávida?</p>
+                  <Segmented label="Quem está grávida" value={pregnant} onChange={setPregnant} options={[{ value: 'eu', label: 'Eu' }, { value: 'par', label: 'Meu par' }]} />
+                </div>
+              )}
+              <IdentityFields called={called} onCalled={setCalled} color={color} onColor={setPicked} taken={taken} />
+              <p className="text-xs text-ink-mute text-center">Aparece nos seus registros e pinta a sua metade do coração. Dá para mudar depois.</p>
+            </>
           )}
 
           {showCode ? (
@@ -127,7 +145,7 @@ export default function Onboarding({ name, onReady, onSignOut }: Props) {
               </Field>
               {invite && !invite.valid && <p className="text-sm text-warn bg-warn-soft rounded-2xl px-4 py-2.5">Este convite já foi usado ou venceu. Peça um novo a quem convidou.</p>}
               {error && <p role="alert" className="text-sm text-alert bg-alert-soft rounded-2xl px-4 py-2.5">{error}</p>}
-              <Button type="submit" disabled={busy || (asRelative && !relation.trim())} className="w-full">
+              <Button type="submit" disabled={busy || (asRelative ? !relation.trim() : !called.trim())} className="w-full">
                 {busy ? <Loader2 className="animate-spin" /> : <HeartHandshake />} Entrar no espaço
               </Button>
               <button type="button" onClick={() => setShowCode(false)} className="w-full text-sm text-ink-mute hover:text-ink underline underline-offset-4">
@@ -137,13 +155,13 @@ export default function Onboarding({ name, onReady, onSignOut }: Props) {
           ) : (
             <div className="space-y-3">
               {error && <p role="alert" className="text-sm text-alert bg-alert-soft rounded-2xl px-4 py-2.5">{error}</p>}
-              <Button onClick={() => act('create')} disabled={busy} className="w-full">
+              <Button onClick={() => act('create')} disabled={busy || !called.trim()} className="w-full">
                 {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Criar o espaço da nossa gestação
               </Button>
               <Button tone="soft" onClick={() => setShowCode(true)} className="w-full">
                 <Ticket /> Tenho um convite
               </Button>
-              <p className="text-xs text-ink-mute text-center text-balance">Depois de criar, é só convidar a outra pessoa pelo WhatsApp.</p>
+              <p className="text-xs text-ink-mute text-center text-balance">Depois de criar, se quiser, convide a outra pessoa pelo WhatsApp. Dá para usar o app só você, também.</p>
             </div>
           )}
         </section>

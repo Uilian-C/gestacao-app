@@ -1,4 +1,5 @@
 import { OPTION, percents, type Sex } from './espera';
+import { calledLower } from './couple';
 // Cartões para compartilhar (stories do Instagram, status do WhatsApp, feed):
 // a semana do bebê, a contagem para um marco, uma lembrança com a frase de
 // quem viveu, uma primeira vez, a barriga crescendo, um trecho de carta e o
@@ -105,7 +106,7 @@ export function letterCard(o: { body: string; role: 'mae' | 'pai'; babyName: str
   return {
     kicker: o.babyName ? `Para ${o.babyName}` : 'Carta para o bebê',
     quote: clip(o.body, 260),
-    sign: `— ${o.role === 'mae' ? 'mãe' : 'pai'}, na semana ${o.week}`,
+    sign: `— ${calledLower(o.role)}, na semana ${o.week}`,
     tone: o.role === 'pai' ? 'azul' : 'rosa',
   };
 }

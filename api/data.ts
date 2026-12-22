@@ -848,7 +848,7 @@ interface Person extends Partner {
 
 async function peopleOf(m: SpaceMember) {
   return query<Person>(
-    `SELECT m.user_id, m.role, split_part(u.name, ' ', 1) AS first, m.user_id = $2 AS me
+    `SELECT m.user_id, m.role, COALESCE(to_jsonb(m)->>'called', split_part(u.name, ' ', 1)) AS first, m.user_id = $2 AS me
      FROM family_members m JOIN "user" u ON u.id = m.user_id WHERE m.family_id = $1`,
     [m.familyId, m.userId],
   );

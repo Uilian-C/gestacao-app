@@ -10,7 +10,7 @@ const PILLARS = [
     Icon: CalendarHeart,
     tone: 'bg-rosa-soft text-rosa-strong',
     title: 'Semana a semana',
-    text: 'O tamanho do bebê, o que muda no corpo e uma dica para o pai, toda semana.',
+    text: 'O tamanho do bebê, o que muda no corpo e uma dica para quem acompanha, toda semana.',
   },
   {
     Icon: HeartHandshake,

@@ -6,6 +6,7 @@ import { MOODS, MOOD_COLOR, moodLabel } from '../../lib/moods';
 import MoodFace from '../MoodFace';
 import Sheet from '../Sheet';
 import { Button } from '../ui';
+import { calledOf } from '../../lib/couple';
 
 // "O Tumtum de hoje": fechar o dia em um minuto. O humor (já vem marcado, se
 // a pessoa contou de manhã) e uma frase; os dois viram a página do dia no
@@ -31,7 +32,7 @@ export default function DayClose({
   const [mood, setMood] = useState<Mood | null>(startMood);
   const [body, setBody] = useState('');
   const ready = !!mood || body.trim().length > 0;
-  const who = partnerName ?? (role === 'pai' ? 'Ela' : 'Ele');
+  const who = partnerName ?? calledOf(role === 'pai' ? 'mae' : 'pai');
   return (
     <Sheet title="O Tumtum de hoje" subtitle="Um minuto para fechar o dia. Vira uma página do livro de vocês." icon={<Moon />} onClose={onClose}>
       <div className="space-y-5">
@@ -56,7 +57,7 @@ export default function DayClose({
                   className={`flex flex-col items-center gap-1 rounded-2xl py-2.5 text-[12px] font-bold transition active:scale-95 ${on ? `bg-surface-2 ring-2 ring-current ${MOOD_COLOR[m.id].text}` : 'text-ink-soft hover:bg-surface-2'}`}
                 >
                   <MoodFace path={m.face} />
-                  {m[role === 'pai' ? 'pai' : 'mae']}
+                  {moodLabel(m.id, role)}
                 </button>
               );
             })}

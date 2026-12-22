@@ -58,7 +58,7 @@ async function visibleExam(m: Member, examId: string) {
 
 async function notifyPartners(m: Member) {
   const rows = await query<{ user_id: string; name: string | null }>(
-    `SELECT m.user_id, (SELECT split_part(u.name, ' ', 1) FROM "user" u WHERE u.id = $2) AS name
+    `SELECT m.user_id, (SELECT COALESCE(to_jsonb(me)->>'called', split_part(u.name, ' ', 1)) FROM "user" u JOIN family_members me ON me.user_id = u.id WHERE u.id = $2) AS name
      FROM family_members m WHERE m.family_id = $1 AND m.user_id <> $2`,
     [m.familyId, m.userId],
   );

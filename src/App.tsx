@@ -98,6 +98,8 @@ import BookStamp, { type Stamp } from './components/BookStamp';
 import SymptomEchoCard from './components/SymptomEchoCard';
 import { symptomEcho, type SymptomEcho } from './lib/echo';
 import { PLAN_ITEMS } from './content/prenatalPlan';
+import { calledOf, isSolidaria } from './lib/couple';
+import { useCoupleLook } from './hooks/useCoupleLook';
 
 const UNDO_WINDOW_MS = 5000;
 
@@ -174,6 +176,7 @@ const FIRST_DAYS_KEY = 'tumtum-primeiros-dias';
 export default function App({ me, family, onFamilyChange, onAccessLost, onSignOut }: AppProps) {
   const { data, loadState, refresh, replace, patch, retry } = useGestationData(onAccessLost, me.data);
   const author = family.role;
+  useCoupleLook(family.members, family.journey);
   const [spaceOpen, setSpaceOpen] = useState(false);
   const [tabState, setActiveTab] = useState<Tab>(() => takeTabFromUrl() ?? 'inicio');
   // Modo cuidado (migração 029): sem Parto, sem semana no cabeçalho; o Início vira acolhimento.
@@ -703,8 +706,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
         <main className="max-w-xl mx-auto px-4 py-6">
           <Card tone="warm" className="space-y-4">
             <Sprout className="w-8 h-8 text-warm" />
-            <h2 className="text-xl font-semibold text-ink">{dumDate ? 'A DUM cadastrada está no futuro' : 'Vamos começar pela DUM'}</h2>
-            <p className="text-ink-soft">Com a data da última menstruação, o app calcula a semana, o trimestre e a data provável do parto.</p>
+            <h2 className="text-xl font-semibold text-ink">{isSolidaria() ? 'Quando o bebê deve chegar?' : dumDate ? 'A DUM cadastrada está no futuro' : 'Vamos começar pela DUM'}</h2>
+            <p className="text-ink-soft">{isSolidaria() ? 'Com a data prevista do parto, o app calcula a semana e o trimestre.' : 'Com a data da última menstruação, o app calcula a semana, o trimestre e a data provável do parto.'}</p>
             <DumForm initial={dumDate ?? undefined} onSave={saveDum} />
           </Card>
         </main>
@@ -824,7 +827,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
     const who = authorOf(family.members, e.mine, e.author_role);
     setShareReq(
       entryShare(e, {
-        author: (who && firstName(who.name)) || (e.author_role === 'pai' ? 'Pai' : 'Mãe'),
+        author: (who && firstName(who.name)) || calledOf(e.author_role === 'pai' ? 'pai' : 'mae'),
         week: weekOn(dumDate, e.entry_date),
         date: parseLocalDate(e.entry_date).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', ''),
         photo: p => photoUrl(p.id, !!p.video && p.thumb),
@@ -1050,7 +1053,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
   };
   // Onde a aba não tem tipos próprios (Parto, a jornada, as celebrações), o Registrar oferece todos, como no Início.
   const tabModes: QuickMode[] = report || (activeTab === 'diario' && diaryView === 'celebracoes') ? [] : activeTab === 'cuidados' ? CARE_MODES[careView] : activeTab === 'agenda' && agendaView === 'exames' ? ['exame'] : activeTab === 'agenda' && agendaView === 'prenatal' ? [] : RECORD_MODES[activeTab];
-  const recordModes = tabModes.length ? tabModes : RECORD_MODES.inicio;
+  // Na barriga solidária ninguém do casal está grávido: sem sintomas, peso ou pressão próprios.
+  const recordModes = (tabModes.length ? tabModes : RECORD_MODES.inicio).filter(m => !isSolidaria() || (m !== 'sintoma' && m !== 'medicao'));
   /** O Registrar, ao lado do menu: a pergunta do que guardar, com os tipos desta aba. */
   const startRecord = () => {
     if (activeTab === 'diario' && tabModes.length) return writeEntry(diaryView === 'tudo' || diaryView === 'mural' || diaryView === 'livro' || diaryView === 'celebracoes' || diaryView === 'humor' ? undefined : diaryView);

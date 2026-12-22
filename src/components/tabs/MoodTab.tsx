@@ -8,6 +8,7 @@ import { PeopleContext, firstName, memberWithRole } from '../../lib/people';
 import type { Author } from '../../types';
 import Avatar from '../Avatar';
 import MoodFace from '../MoodFace';
+import { calledOf } from '../../lib/couple';
 
 // Diário → Humor: como vocês estiveram, semana a semana da gestação (não é um
 // calendário; os dias com compromissos e humor juntos ficam na Agenda →
@@ -36,7 +37,7 @@ export default function MoodTab({ checkins, journal, dumDate, onOpenEntry }: { c
   const roles = ROLES.filter(r => memberWithRole(people, r) || checkins.some(c => c.author_role === r));
   const nameOf = (r: Author) => {
     const m = memberWithRole(people, r);
-    return m ? firstName(m.name) : r === 'mae' ? 'Mãe' : 'Pai';
+    return m ? firstName(m.name) : calledOf(r);
   };
   const moodAt = (day: string, r: Author) => checkins.find(c => c.day === day && c.author_role === r)?.mood;
   const weeks = Array.from({ length: Math.max(0, current - oldest + 1) }, (_, i) => current - i).slice(0, shown);

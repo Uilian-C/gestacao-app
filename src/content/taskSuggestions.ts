@@ -1,4 +1,5 @@
 import type { Assignee, Priority } from '../types';
+import { calledOf, genderOf } from '../lib/couple';
 
 export interface TaskSuggestion {
   title: string;
@@ -30,8 +31,14 @@ export const TASK_SUGGESTIONS: TaskSuggestion[] = [
   { title: 'Instalar a cadeirinha no carro', fromWeek: 32, toWeek: 38, week: 35, assignee: 'pai', priority: 'Média' },
 ];
 
+/** Os títulos que falam de quem acompanha usam o nome escolhido. */
+function titleFor(title: string) {
+  if (calledOf('pai') !== 'Pai') title = title.replace('vacinas do pai', `vacinas de ${calledOf('pai')}`);
+  return genderOf('pai') === 'f' ? title.replace('licença-paternidade', 'licença-maternidade') : title;
+}
+
 /** Sugestões da fase atual que o casal ainda não criou (comparação pelo título). */
 export function suggestionsFor(currentWeek: number, existingTitles: string[]): TaskSuggestion[] {
   const existing = new Set(existingTitles.map(t => t.trim().toLowerCase()));
-  return TASK_SUGGESTIONS.filter(s => currentWeek >= s.fromWeek && currentWeek <= s.toWeek && !existing.has(s.title.toLowerCase()));
+  return TASK_SUGGESTIONS.map(s => ({ ...s, title: titleFor(s.title) })).filter(s => currentWeek >= s.fromWeek && currentWeek <= s.toWeek && !existing.has(s.title.toLowerCase()));
 }
