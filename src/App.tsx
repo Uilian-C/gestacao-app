@@ -665,7 +665,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
       // O "?" no topo acompanha as duas primeiras semanas; depois, a ajuda mora no "Nosso espaço".
       onHelp={daysBetween(parseLocalDate(firstDaysPrefs.start), now) < 14 ? () => setHelpOpen(true) : undefined}
       title={activeTab === 'inicio' || !age ? undefined : TITLE[activeTab]}
-      week={age && !care ? currentWeek : null}
+      // Na história, a própria linha do tempo diz a semana (e o título cabe inteiro).
+      week={age && !care && activeTab !== 'diario' ? currentWeek : null}
     />
   );
   const setCareMode = (on: boolean) => {
