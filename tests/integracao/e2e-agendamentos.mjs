@@ -43,7 +43,6 @@ check(await falta.getByText('Ultrassom morfológico').isVisible(), 'Início lemb
 // ---- Agenda: o ultrassom e o hemograma no calendário ----
 await tab('Agenda');
 await p.getByRole('button', { name: 'Calendário', exact: true }).click();
-await p.getByRole('button', { name: 'Mês', exact: true }).click();
 await p.getByRole('gridcell').first().waitFor();
 const dayLabel = d => p.evaluate(d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); }, d);
 const openDay = async d => {

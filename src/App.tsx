@@ -1267,7 +1267,9 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
               ]}
             />
             {(agendaView === 'proximos' || agendaView === 'tarefas') && (
-              <Segmented label="O que mostrar" size="sm" value={agendaView} onChange={setAgendaView} options={[{ value: 'proximos', label: 'Compromissos' }, { value: 'tarefas', label: 'Tarefas' }]} />
+              <div className="mb-3">
+                <Segmented label="O que mostrar" size="sm" value={agendaView} onChange={setAgendaView} options={[{ value: 'proximos', label: 'Compromissos' }, { value: 'tarefas', label: 'Tarefas' }]} />
+              </div>
             )}
             {agendaView === 'proximos' && (
               <UpcomingTab
