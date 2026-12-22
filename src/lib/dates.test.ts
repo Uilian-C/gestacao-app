@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localDay, clampWeek, daysBetween, formatBR, gestationalAge, isOverdue, parseLocalDate, stampText, toISODate, trimesterOf } from './dates';
+import { localDay, clampWeek, daysBetween, formatBR, gestationalAge, isOverdue, parseLocalDate, stampText, toISODate, trimesterOf , dumFrom } from './dates';
 
 const at = (iso: string, hour = 12) => {
   const d = parseLocalDate(iso);
@@ -103,4 +103,10 @@ describe('stampText', () => {
     expect(stampText('2025-12-30 10:00:00-03', now)).toBe('30/12/2025, 10:00');
     expect(stampText(null, now)).toBe('');
   });
+});
+
+describe('dumFrom', () => {
+  it('mantém a DUM informada', () => expect(dumFrom('dum', '2026-07-01')).toBe('2026-07-01'));
+  it('volta 280 dias da data provável', () => expect(dumFrom('dpp', '2027-04-07')).toBe('2026-07-01'));
+  it('volta a idade do laudo a partir do dia do ultrassom', () => expect(dumFrom('ultrassom', '2026-09-30', 13, 0)).toBe('2026-07-01'));
 });

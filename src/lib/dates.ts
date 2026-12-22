@@ -114,3 +114,18 @@ export function stampText(value: string | null | undefined, now: Date = new Date
   const date = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
   return `${date}, ${time}`;
 }
+
+/** As três formas de datar a gestação. Todas viram a mesma "DUM", que é o que o app guarda. */
+export type DatingMethod = 'dum' | 'dpp' | 'ultrassom';
+
+export function shiftISO(iso: string, days: number): string {
+  const d = parseLocalDate(iso);
+  return toISODate(new Date(d.getFullYear(), d.getMonth(), d.getDate() + days));
+}
+
+/** `date` é a DUM, a data provável do parto ou o dia do ultrassom (com a idade que o laudo deu). */
+export function dumFrom(method: DatingMethod, date: string, weeks = 0, days = 0): string {
+  if (method === 'dpp') return shiftISO(date, -280);
+  if (method === 'ultrassom') return shiftISO(date, -(weeks * 7 + days));
+  return date;
+}
