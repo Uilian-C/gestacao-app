@@ -65,7 +65,7 @@ await p.screenshot({ path: `${OUT}cuidados-lista.png` });
 
 // ---- À mão em um toque: dados da gestação e relatório ----
 await p.getByRole('button', { name: /^Cuidar/ }).first().click();
-check(await p.getByRole('button', { name: /^Dados da gestação/ }).isVisible() && (await p.getByRole('button', { name: /^Relatório/ }).isVisible()), 'dados da gestação e relatório a um toque, logo abaixo da consulta');
+check(await p.getByRole('button', { name: /^Dados da gestação/ }).isVisible() && (await p.getByRole('button', { name: /Preparar a consulta/ }).isVisible()) && (await p.getByRole('button', { name: /^Relatório/ }).count()) === 0, 'dados da gestação a um toque, e o relatório sai de "Preparar a consulta"');
 await openHandy(p, 'Dados da gestação');
 check(await dlg.getByRole('button', { name: /Editar dados/ }).isVisible(), 'os dados da gestação abrem numa folha, com editar');
 await p.keyboard.press('Escape');
@@ -73,7 +73,7 @@ await p.getByRole('button', { name: 'Estou sentindo algo' }).click();
 check(await dlg.getByRole('link', { name: /Ligar 192/ }).isVisible(), 'com o caminho direto para o SAMU');
 check(await dlg.getByText('Sangramento vaginal').isVisible(), 'os sinais de alerta a um toque');
 await p.keyboard.press('Escape');
-await openHandy(p, 'Relatório');
+await p.getByRole('button', { name: /Preparar a consulta/ }).click();
 await p.locator('.print-area').waitFor();
 check((await p.locator('section[aria-labelledby="duvidas-titulo"]').count()) === 0 && (await p.getByText('Relatório dos registros').first().isVisible()), 'o relatório vai direto ao que levar, sem a parte de dúvidas da consulta');
 const periodo = p.getByRole('group', { name: 'Período do relatório' });

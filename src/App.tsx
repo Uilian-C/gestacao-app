@@ -1080,7 +1080,6 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
       age={age}
       profile={profile}
       symptoms={symptoms}
-      comments={comments}
       metrics={metrics}
       migrationPending={data.migrationPending}
       busy={busy}

@@ -124,10 +124,11 @@ export default function QuickRecord({ modes, initial, direct = false, onClose, .
           )}
           {/* Com uma sugestão na tela, os tipos viram pílulas: a escolha continua à mão, sem pesar. */}
           {compact && <p className="-mb-2 px-1 text-[12.5px] text-ink-mute">Ou guarde como:</p>}
-          <div role="group" aria-label="Tipo de registro" className={compact ? 'flex flex-wrap gap-1.5 pt-1' : 'space-y-1.5'}>
+          <div role="group" aria-label="Tipo de registro" className="flex flex-wrap gap-1.5 pt-1">
             {modes.map(m => {
               const Icon = ICON[m];
-              return compact ? (
+              // Os três ou quatro de todo dia em linha inteira; o resto, em pílulas.
+              return compact || (modes.length > 4 && (m === 'tarefa' || m === 'exame')) ? (
                 <button
                   key={m}
                   type="button"
