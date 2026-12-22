@@ -115,10 +115,10 @@ export async function openRecord(page, type) {
   if (type && (await option.count())) await option.click();
 }
 
-/** A Agenda e o Parto abrem de Cuidar. */
+/** A Agenda é uma aba (abre no calendário; aqui vai para os Próximos) e o Parto abre de Cuidar. */
 export async function openAgenda(page) {
-  await page.getByRole('button', { name: /^Cuidar/ }).first().click();
-  await page.getByRole('button', { name: /^Agenda e tarefas/ }).click();
+  await page.getByRole('navigation', { name: 'Seções' }).filter({ visible: true }).getByRole('button', { name: /^Agenda/ }).click();
+  await page.getByRole('group', { name: 'Parte da agenda' }).getByRole('button', { name: 'Próximos' }).click();
 }
 export async function openParto(page) {
   await page.getByRole('button', { name: /^Cuidar/ }).first().click();

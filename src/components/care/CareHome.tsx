@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Activity, CalendarPlus, ChevronDown, ChevronRight, ClipboardList, FileText, FlaskConical, HeartPulse, Phone, Plus, Route, Siren } from 'lucide-react';
+import { Activity, CalendarPlus, ChevronDown, ChevronRight, ClipboardList, FileText, FlaskConical, HeartPulse, Plus, Route, Siren } from 'lucide-react';
 import type { ExamItem } from '../../hooks/useGestationData';
 import { appointmentTitle, isConsultation } from '../../lib/appointments';
 import { daysBetween, formatBR, localDay, parseLocalDate, parseTimestamp, toISODate } from '../../lib/dates';
@@ -8,7 +8,7 @@ import { isHighBloodPressure } from '../../lib/health';
 import { journeySummary, statusText, todoNow, type JourneyRow } from '../../lib/journeyPlan';
 import { questionSpecialty, type SpecialtyId } from '../../data/specialties';
 import type { CareView, Consultation, HealthMetric, PregnancyProfile, QuestionItem, SymptomItem } from '../../types';
-import AlertSigns from '../AlertSigns';
+import FeelingSheet from '../FeelingSheet';
 import FichaPanel, { type FichaInput } from '../FichaBar';
 import NavIcon from '../NavIcons';
 import Sheet from '../Sheet';
@@ -23,11 +23,9 @@ const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 
 const inDays = (n: number) => (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`);
 
 interface Props {
-  onAgenda: () => void;
   /** Fora no modo cuidado. */
   onLabor?: () => void;
   onNewSymptom: () => void;
-  overdueTasks: number;
   profile: PregnancyProfile & { dumDate: string };
   consultations: Consultation[];
   questions: QuestionItem[];
@@ -97,7 +95,7 @@ export default function CareHome(props: Props) {
             icon={<Activity />}
             label="Sintomas"
             value={recent.length ? `${recent.length} ${recent.length === 1 ? 'registro' : 'registros'}` : 'Ainda não'}
-            hint={recent.length ? `4 semanas${top ? ` · mais: ${top}` : ''}` : 'Toque no coração'}
+            hint={recent.length ? `4 semanas${top ? ` · mais: ${top}` : ''}` : 'Toque em Registrar'}
             tone={props.alert ? 'alert' : undefined}
             onClick={() => props.onOpen('sintomas')}
           />
@@ -105,7 +103,7 @@ export default function CareHome(props: Props) {
             icon={<HeartPulse />}
             label="Peso e pressão"
             value={weight ? `${fmt(weight.weight_kg!)} kg` : bp ? `${bp.systolic_bp}/${bp.diastolic_bp}` : 'Ainda não'}
-            hint={bp && weight ? `${bp.systolic_bp}/${bp.diastolic_bp} mmHg${highBp ? ' · alta' : ''}` : weight ? formatBR(weight.recorded_at) : 'Toque no coração'}
+            hint={bp && weight ? `${bp.systolic_bp}/${bp.diastolic_bp} mmHg${highBp ? ' · alta' : ''}` : weight ? formatBR(weight.recorded_at) : 'Toque em Registrar'}
             tone={highBp ? 'alert' : undefined}
             onClick={() => props.onOpen('medidas')}
           />
@@ -114,12 +112,6 @@ export default function CareHome(props: Props) {
 
       {/* 4. O resto numa lista só: cada linha abre no lugar (ou leva à página dela). */}
       <ul aria-label="Mais de Cuidar" className="rounded-[24px] bg-surface/80 divide-y divide-line/60">
-        <Link
-          icon={<NavIcon tab="agenda" on={false} />}
-          title="Agenda e tarefas"
-          hint={props.overdueTasks ? `${props.overdueTasks} ${props.overdueTasks === 1 ? 'tarefa atrasada' : 'tarefas atrasadas'}` : 'Consultas, calendário e quem faz o quê'}
-          onClick={props.onAgenda}
-        />
         {props.onLabor && <Link icon={<NavIcon tab="parto" on={false} />} title="Parto" hint="Plano, mala, chutes e contrações" onClick={props.onLabor} />}
         <Fold
           id="prenatal"
@@ -172,20 +164,7 @@ export default function CareHome(props: Props) {
           <FichaPanel profile={props.profile} metrics={props.metrics} busy={props.busy} onSave={props.onSaveFicha} />
         </Sheet>
       )}
-      {sheet === 'alerta' && (
-        <Sheet title="Quando procurar a maternidade" onClose={() => setSheet(null)}>
-          <AlertSigns open />
-          <div className="mt-5 space-y-2">
-            <a href="tel:192" className="w-full flex items-center justify-center gap-2 rounded-full bg-alert text-on-accent px-4 py-3 text-[15px] font-extrabold">
-              <Phone className="w-5 h-5" /> Ligar 192 (SAMU)
-            </a>
-            <button type="button" onClick={() => (setSheet(null), props.onNewSymptom())} className="w-full rounded-full bg-surface-2 text-ink px-4 py-3 text-[14px] font-bold">
-              É outra coisa: anotar um sintoma
-            </button>
-            <p className="text-[12.5px] text-ink-mute">A lista não é completa. Na dúvida, liguem para a equipe de saúde ou vão à maternidade.</p>
-          </div>
-        </Sheet>
-      )}
+      {sheet === 'alerta' && <FeelingSheet onClose={() => setSheet(null)} onNewSymptom={props.onNewSymptom} />}
     </div>
   );
 }

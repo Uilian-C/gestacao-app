@@ -29,7 +29,7 @@ const order = await p.evaluate(() => {
   const at = sel => { const el = document.querySelector(sel); return el ? el.getBoundingClientRect().top + window.scrollY : null; };
   return { bebe: at('[aria-label="Semana da gestação"]'), hoje: at('[aria-labelledby="hoje-titulo"]'), casal: at('[aria-labelledby="checkin-titulo"]'), nesta: at('#nesta-semana'), voces: at('#voces-titulo') };
 });
-check(order.bebe < order.casal && order.casal < order.hoje && order.hoje < order.nesta && order.nesta < order.voces, 'bebê → casal → "Para hoje" → "O que vem aí" → "Vocês"');
+check(order.bebe < order.hoje && order.hoje < order.casal && order.casal < order.nesta && order.nesta < order.voces, 'bebê → "Para hoje" → casal → "O que vem aí" → "Vocês"');
 
 await card.click();
 check((await dlg.getByRole('radio', { name: /Barriguinha/ }).getAttribute('aria-checked')) === 'true', 'o cartão abre o formulário na pasta Barriguinha');

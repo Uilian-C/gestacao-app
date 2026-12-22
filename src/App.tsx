@@ -51,7 +51,6 @@ import HomeTab, { type HomeTarget } from './components/tabs/HomeTab';
 
 import type { NewSymptom } from './components/forms/RecordForms';
 
-import BackToCare from './components/care/BackToCare';
 import CareHome from './components/care/CareHome';
 import CarePage from './components/care/CarePage';
 
@@ -187,7 +186,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
   const [calendarFocus, setCalendarFocus] = useState<string | null>(null);
   const [agendaView, setAgendaView] = useState<AgendaView>(() => {
     const v = takeViewFromUrl();
-    return v === 'calendario' || v === 'tarefas' ? v : 'proximos';
+    return v === 'proximos' || v === 'tarefas' ? v : 'calendario';
   });
   const [careView, setCareView] = useState<CareView>(() => {
     const v = takeViewFromUrl();
@@ -1022,6 +1021,11 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
       setDiaryView(target);
       return navigate('diario');
     }
+    if (target === 'celebracoes') {
+      setDiaryView('celebracoes');
+      return navigate('diario');
+    }
+    if (target === 'parto') return navigate('parto');
     if (target === 'saude') return openCare('inicio');
     if (target === 'graficos') return openDashboardView('sintomas');
     if (target === 'medidas') return openDashboardView('corpo');
@@ -1105,6 +1109,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           // O Diário abre no Mural quando há algo novo para ver ali (do outro, ou o post que a pessoa
           // acabou de guardar, em destaque); no resto do tempo, no Livro.
           // Tocar de novo na aba Livro volta do Mural para o Livro.
+          // A Agenda sempre começa no calendário.
+          if (tab === 'agenda') setAgendaView('calendario');
           if (tab === 'diario' && activeTab === 'diario') setDiaryView('livro');
           if (tab === 'diario' && activeTab !== 'diario') {
             const justPosted = journal.some(e => e.mine && e.created_at && Date.now() - parseTimestamp(e.created_at).getTime() < 30 * 60_000);
@@ -1115,7 +1121,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
         pulse={{ diario: diaryNews }}
         quiet={!!care}
         // Selo só para o que pede ação: tarefas atrasadas. (As dúvidas ficam no cartão da consulta, em Cuidar.)
-        badges={{ cuidados: overdueTasks }}
+        badges={{ agenda: overdueTasks }}
       />
 
       <main className="max-w-5xl mx-auto px-4 md:px-6 pt-4 md:pt-6">
@@ -1173,6 +1179,12 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
             onHug={hug}
             onShareMood={data.journalAvailable ? shareMood : undefined}
             onOpen={openFromHome}
+            onDay={iso => {
+              setCalendarFocus(iso);
+              setAgendaView('calendario');
+              navigate('agenda');
+            }}
+            onNewSymptom={() => setRecording(['sintoma'])}
             book={book}
             nameIdeas={data.nameIdeas}
             onOpenNames={() => setNamesOpen(true)}
@@ -1232,7 +1244,6 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
 
         {activeTab === 'agenda' && (
           <>
-            <BackToCare onBack={() => openCare('inicio')} />
             <SubTabs
               label="Parte da agenda"
               value={agendaView}
@@ -1242,8 +1253,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
                 window.scrollTo({ top: 0 });
               }}
               options={[
-                { value: 'proximos', label: 'Próximos' },
                 { value: 'calendario', label: 'Calendário' },
+                { value: 'proximos', label: 'Próximos' },
                 { value: 'tarefas', label: 'Tarefas', badge: overdueTasks },
               ]}
             />
@@ -1332,13 +1343,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
         )}
         {activeTab === 'cuidados' && !report && careView === 'inicio' && (
           <CareHome
-            onAgenda={() => {
-              setAgendaView('proximos');
-              navigate('agenda');
-            }}
             onLabor={care ? undefined : () => navigate('parto')}
             onNewSymptom={() => setRecording(['sintoma'])}
-            overdueTasks={overdueTasks}
             profile={profile}
             consultations={consultations}
             questions={questions}
