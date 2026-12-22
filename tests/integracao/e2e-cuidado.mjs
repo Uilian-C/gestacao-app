@@ -22,7 +22,7 @@ await mae.reload();
 const menu = mae.locator('nav[aria-label="Seções"]').last();
 await menu.getByRole('button', { name: /^Hoje/ }).waitFor();
 await menu.getByRole('button', { name: /^Cuidar/ }).click();
-const parto = mae.getByRole('button', { name: /^Parto Plano de parto/ });
+const parto = mae.getByRole('button', { name: /^Parto Plano, mala/ });
 check(await parto.isVisible(), 'antes, o Parto está em Cuidar');
 await menu.getByRole('button', { name: /^Hoje/ }).click();
 

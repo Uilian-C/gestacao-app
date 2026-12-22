@@ -83,14 +83,14 @@ await viewer.getByRole('button', { name: 'Fechar' }).click();
 await p.keyboard.press('Escape');
 
 // ---- Carta para o bebê ----
-await p.getByRole('button', { name: 'Livro', exact: true }).first().click();
+await p.getByRole('group', { name: 'Parte do diário' }).getByRole('button', { name: 'Livro' }).click();
 await p.getByRole('button', { name: 'Abrir a pasta Cartas para o bebê' }).click();
 await p.getByRole('button', { name: 'Escrever', exact: true }).click();
 await dlg.getByLabel('O que aconteceu?').fill('Querido bebê, hoje você mexeu e o papai sentiu.');
 await dlg.getByRole('button', { name: 'Guardar carta' }).click();
 await dlg.waitFor({ state: 'hidden', timeout: 10000 });
 check(await p.getByRole('button', { name: 'Carta: ver detalhes' }).isVisible(), 'carta aparece na pasta Cartas');
-check((await p.getByRole('button', { name: 'Livro', exact: true }).count()) === 2, 'a pasta tem o "voltar" para o Livro');
+check((await p.getByRole('main').getByRole('button', { name: 'Livro', exact: true }).count()) === 2, 'a pasta tem o "voltar" para o Livro');
 // Dentro da pasta, ver por mês, semana ou trimestre (o grupo mais novo vem aberto).
 await p.getByRole('group', { name: 'Agrupar por' }).getByRole('button', { name: 'Semana' }).click();
 check(await p.getByRole('button', { name: /^Semana 22/ }).isVisible() && (await p.getByRole('button', { name: 'Carta: ver detalhes' }).isVisible()), 'na pasta, dá para ver por semana');

@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react';
+import BrandMark from './BrandMark';
 import NavIcon from './NavIcons';
 import type { Tab } from '../types';
 
@@ -8,19 +9,17 @@ const TAB_LABEL: Record<Tab, string> = { inicio: 'Hoje', diario: 'Livro', agenda
 const TABS: Array<{ id: Tab }> = [{ id: 'inicio' }, { id: 'diario' }, { id: 'cuidados' }];
 
 /**
- * Abas em pílula no computador; no celular, uma barra flutuante ao alcance do polegar.
+ * Abas em pílula no computador; no celular, uma barra flutuante ao alcance do polegar, com o Registrar
+ * num círculo ao lado.
  * A aba ativa ganha a cor dela (ver data-aba no index.css), ícone cheio e nome em negrito.
  * Quando há carinho novo (o outro postou ou comentou), o ícone dá a batida do
  * Tumtum de vez em quando, com um pontinho rosa, no lugar de um número.
- * O "Registrar" mora no centro do menu (no computador, no fim da fileira): nada
- * flutua por cima do conteúdo.
+ * No computador, o "Registrar" fica no fim da fileira.
  */
 export default function Nav({ active, onChange, onRecord, badges, pulse = {} }: { active: Tab; onChange: (tab: Tab) => void; onRecord?: () => void; badges: Partial<Record<Tab, number>>; pulse?: Partial<Record<Tab, boolean>> }) {
   const tabs = TABS;
   // A Agenda e o Parto moram em Cuidar: a aba dele continua acesa nelas.
   const here: Tab = active === 'agenda' || active === 'parto' ? 'cuidados' : active;
-  // No celular, o Registrar fica depois de Hoje e Livro.
-  const mobile: Array<{ id: Tab } | null> = onRecord ? [...tabs.slice(0, 2), null, ...tabs.slice(2)] : tabs;
   return (
     <>
       <nav className="no-print hidden md:block sticky top-0 z-30 bg-canvas/85 backdrop-blur-md" aria-label="Seções">
@@ -51,23 +50,9 @@ export default function Nav({ active, onChange, onRecord, badges, pulse = {} }: 
         </div>
       </nav>
 
-      <nav
-        className="no-print md:hidden fixed inset-x-3 z-40 rounded-[26px] bg-surface/95 backdrop-blur-md shadow-lift"
-        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)' }}
-        aria-label="Seções"
-      >
-        <div className={`grid px-1 py-1.5 ${onRecord ? 'grid-cols-4' : 'grid-cols-3'}`}>
-          {mobile.map(t => {
-            if (!t)
-              return (
-                // Mesma forma e mesma linha das abas (a pílula do ícone): o destaque vem só da cor.
-                <button key="registrar" type="button" onClick={onRecord} aria-label="Registrar" className="relative flex flex-col items-center gap-1 py-1.5 text-[11px] font-semibold text-ink-mute">
-                  <span className="tt-registrar relative w-12 h-8 rounded-full text-white flex items-center justify-center shadow-soft transition active:scale-95">
-                    <Plus className="w-[20px] h-[20px]" strokeWidth={2.75} />
-                  </span>
-                  Registrar
-                </button>
-              );
+      <nav className="no-print md:hidden fixed inset-x-3 z-40 flex gap-2" style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)' }} aria-label="Seções">
+        <div className="flex-1 grid grid-cols-3 px-1 py-1.5 rounded-[26px] bg-surface/95 backdrop-blur-md shadow-lift">
+          {tabs.map(t => {
             const on = here === t.id;
             return (
               <button
@@ -86,6 +71,15 @@ export default function Nav({ active, onChange, onRecord, badges, pulse = {} }: 
             );
           })}
         </div>
+        {/* Guardar é uma ação, não um lugar: o coração do Tumtum fica ao lado, ao alcance do polegar. */}
+        {onRecord && (
+          <button type="button" onClick={onRecord} aria-label="Registrar" className="tt-registrar relative shrink-0 self-center w-[72px] h-[72px] rounded-full flex items-center justify-center transition active:scale-95">
+            <BrandMark className="w-11 h-11 [&_stop]:[stop-color:#fff]" />
+            <span className="absolute right-3 bottom-3 w-[18px] h-[18px] rounded-full bg-white text-[#c22f63] flex items-center justify-center" aria-hidden>
+              <Plus className="w-3.5 h-3.5" strokeWidth={3.5} />
+            </span>
+          </button>
+        )}
       </nav>
     </>
   );

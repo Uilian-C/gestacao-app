@@ -1,6 +1,6 @@
 // Nada pode passar da largura da tela no celular (o navegador diminuiria o zoom de tudo),
 // nem com os dados da gestação completos.
-import { check, errs, finish, launch, OUT, quickAccount, openCare, openHandy } from './lib.mjs';
+import { check, errs, finish, launch, OUT, quickAccount, openCare, openHandy, goTab } from './lib.mjs';
 
 const b = await launch();
 for (const width of [300, 360, 412]) {
@@ -24,7 +24,7 @@ for (const width of [300, 360, 412]) {
   await p.keyboard.press('Escape');
 
   for (const tab of ['Hoje', 'Livro', 'Agenda', 'Cuidar', 'Parto']) {
-    await p.getByRole('button', { name: new RegExp(`^${tab}`) }).first().click();
+    await goTab(p, tab);
     await p.waitForTimeout(500);
     const [sw, cw] = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     check(sw <= cw, `${width}px, ${tab}: nada passa da largura (${sw} ≤ ${cw})`);

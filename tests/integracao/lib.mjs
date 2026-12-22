@@ -108,7 +108,7 @@ export async function quickAccount(page, { name = 'Ana', role = 'mae', dum = DUM
   await page.reload();
 }
 
-/** O Registrar (no centro do menu): toca nele e, se ele perguntar, escolhe o tipo ("Sintoma", "Agendar", "Tarefa"...). */
+/** O Registrar (ao lado do menu): toca nele e, se ele perguntar, escolhe o tipo ("Sintoma", "Agendar", "Tarefa"...). */
 export async function openRecord(page, type) {
   await page.getByRole('button', { name: 'Registrar', exact: true }).click();
   const option = page.getByRole('dialog').getByRole('group', { name: 'Tipo de registro' }).getByRole('button', { name: new RegExp(`^${type}:`) });
@@ -122,7 +122,7 @@ export async function openAgenda(page) {
 }
 export async function openParto(page) {
   await page.getByRole('button', { name: /^Cuidar/ }).first().click();
-  await page.getByRole('button', { name: /^Parto Plano de parto/ }).click();
+  await page.getByRole('button', { name: /^Parto Plano, mala/ }).click();
 }
 
 /** Troca de lugar pelo menu (Hoje, Livro, Cuidar) ou abre, a partir de Cuidar, a Agenda e o Parto. */

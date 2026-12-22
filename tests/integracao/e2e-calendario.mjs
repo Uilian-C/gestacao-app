@@ -64,7 +64,7 @@ check((await p.evaluate(() => window.scrollY)) < 5, 'e a página não se move');
 await p.screenshot({ path: `${OUT}calendario-mes-rolando.png` });
 
 // ---- Filtros: um de cada vez ----
-await p.getByRole('button', { name: 'Hoje', exact: true }).click();
+await p.getByRole('main').getByRole('button', { name: 'Hoje', exact: true }).click();
 await p.waitForTimeout(500);
 await p.getByRole('group', { name: 'Filtrar o calendário' }).getByRole('button', { name: 'Consultas e exames' }).click();
 check(!/eventos?/.test((await hoje.getAttribute('aria-label')) ?? '') && !/humor/.test((await hoje.getAttribute('aria-label')) ?? ''), 'no filtro de consultas, o momento e o humor de hoje saem de cena');

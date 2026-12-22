@@ -120,7 +120,7 @@ export default function CareHome(props: Props) {
           hint={props.overdueTasks ? `${props.overdueTasks} ${props.overdueTasks === 1 ? 'tarefa atrasada' : 'tarefas atrasadas'}` : 'Consultas, calendário e quem faz o quê'}
           onClick={props.onAgenda}
         />
-        {props.onLabor && <Link icon={<NavIcon tab="parto" on={false} />} title="Parto" hint="Plano de parto, mala, movimentos e contrações" onClick={props.onLabor} />}
+        {props.onLabor && <Link icon={<NavIcon tab="parto" on={false} />} title="Parto" hint="Plano, mala, chutes e contrações" onClick={props.onLabor} />}
         <Fold
           id="prenatal"
           open={open === 'prenatal'}
@@ -195,15 +195,15 @@ function NextVisit({ next, today, questions, onPrepare, onSchedule, onOpen }: { 
   const box = 'rounded-[24px] bg-gradient-to-br from-verde-soft via-verde-soft/60 to-azul-soft/40 p-3.5';
   if (!next) {
     return (
-      <section aria-label="Próxima consulta" className={`${box} flex items-center gap-3`}>
+      <section aria-label="Próxima consulta" className={`${box} flex flex-wrap items-center gap-3`}>
         <span className="w-12 h-12 rounded-2xl bg-surface/80 text-verde-strong flex items-center justify-center shrink-0">
           <CalendarPlus className="w-5 h-5" />
         </span>
-        <span className="flex-1 min-w-0">
+        <span className="flex-1 basis-44 min-w-0">
           <span className="block font-semibold text-ink leading-tight">Nenhuma consulta marcada</span>
           <span className="block text-[12.5px] text-ink-soft">O app lembra na véspera e ajuda a preparar.</span>
         </span>
-        <button type="button" onClick={onSchedule} className="shrink-0 inline-flex items-center gap-1 rounded-full bg-verde-strong text-on-accent px-3.5 py-2 text-[13px] font-bold">
+        <button type="button" onClick={onSchedule} className="shrink-0 ml-auto inline-flex items-center gap-1 rounded-full bg-verde-strong text-on-accent px-3.5 py-2 text-[13px] font-bold">
           <Plus className="w-4 h-4" /> Agendar consulta
         </button>
       </section>

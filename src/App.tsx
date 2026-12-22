@@ -1036,7 +1036,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
   // Onde a aba não tem tipos próprios (Parto, a jornada, as celebrações), o Registrar oferece todos, como no Início.
   const tabModes = report || (activeTab === 'diario' && diaryView === 'celebracoes') ? [] : activeTab === 'cuidados' ? CARE_MODES[careView] : RECORD_MODES[activeTab];
   const recordModes = tabModes.length ? tabModes : RECORD_MODES.inicio;
-  /** O Registrar, no centro do menu: a pergunta do que guardar, com os tipos desta aba. */
+  /** O Registrar, ao lado do menu: a pergunta do que guardar, com os tipos desta aba. */
   const startRecord = () => {
     if (activeTab === 'diario' && tabModes.length) return writeEntry(diaryView === 'tudo' || diaryView === 'mural' || diaryView === 'livro' || diaryView === 'celebracoes' || diaryView === 'humor' ? undefined : diaryView);
     setEntryStart({});
@@ -1104,6 +1104,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           }
           // O Diário abre no Mural quando há algo novo para ver ali (do outro, ou o post que a pessoa
           // acabou de guardar, em destaque); no resto do tempo, no Livro.
+          // Tocar de novo na aba Livro volta do Mural para o Livro.
+          if (tab === 'diario' && activeTab === 'diario') setDiaryView('livro');
           if (tab === 'diario' && activeTab !== 'diario') {
             const justPosted = journal.some(e => e.mine && e.created_at && Date.now() - parseTimestamp(e.created_at).getTime() < 30 * 60_000);
             setDiaryView(diaryNews || justPosted || freshEntry ? 'mural' : 'livro');
