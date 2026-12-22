@@ -333,7 +333,8 @@ function useFillHeight(enabled = true) {
       const el = ref.current;
       if (!el) return;
       const top = el.getBoundingClientRect().top + window.scrollY;
-      const bottom = window.innerWidth >= 768 ? 24 : 100;
+      // O respiro que o app deixa embaixo (pb-32 no celular, md:pb-12): com menos que isso, a página rola junto.
+      const bottom = window.innerWidth >= 768 ? 48 : 128;
       el.style.height = `${Math.max(320, window.innerHeight - top - bottom)}px`;
     };
     fit();
