@@ -1,6 +1,7 @@
 import { SYMPTOM_TIPS } from '../content/symptomTips';
 import type { SymptomItem, TimeOfDay } from '../types';
 import { daysBetween, parseLocalDate } from './dates';
+import { isAlertSymptom } from './alerts';
 import { canonSymptom } from './symptomCanon';
 
 const WHEN: Record<TimeOfDay, string> = { manha: 'de manhã', tarde: 'à tarde', noite: 'à noite', madrugada: 'de madrugada' };
@@ -16,7 +17,7 @@ export interface SymptomEcho {
   tip: string | null;
 }
 
-export function symptomEcho(entry: { name: string; date: string; timeOfDay: TimeOfDay }, history: SymptomItem[]): SymptomEcho {
+export function symptomEcho(entry: { name: string; date: string; timeOfDay: TimeOfDay; intensity?: number; notes?: string }, history: SymptomItem[]): SymptomEcho {
   // "Enjoo" e "hoje senti enjoo" contam juntos.
   const { key, name } = canonSymptom(entry.name);
   const day = parseLocalDate(entry.date);
@@ -29,6 +30,7 @@ export function symptomEcho(entry: { name: string; date: string; timeOfDay: Time
   return {
     name,
     pattern: count >= 2 ? `Apareceu ${count} vezes nesta semana${when}.` : null,
-    tip: SYMPTOM_TIPS[key] ?? null,
+    // Diante de um sinal de alerta, nada de dica caseira.
+    tip: isAlertSymptom(entry.name, entry.intensity ?? 0, entry.notes) ? null : (SYMPTOM_TIPS[key] ?? null),
   };
 }

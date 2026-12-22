@@ -6,7 +6,7 @@ import { AddItem, HiddenItems, MenuButton, RowMenu } from '../EditableList';
 import { useRowMenu } from '../../hooks/useRowMenu';
 import { BIRTH_TYPE, PLAN_SECTIONS, planProgress, planToText, toPlan, type BirthPlan } from '../../lib/birthPlan';
 import { formatBR, parseTimestamp, toISODate } from '../../lib/dates';
-import { formatDuration, laborStatus, summarizeKicks, timeContractions, type LaborStatus } from '../../lib/labor';
+import { formatDuration, isWorryingKickRun, laborStatus, summarizeKicks, timeContractions, type LaborStatus } from '../../lib/labor';
 import type { Author, BirthPlanRecord, Contraction, KickSession } from '../../types';
 import BackToCare from '../care/BackToCare';
 import AlertSigns from '../AlertSigns';
@@ -14,6 +14,7 @@ import AuthorBadge from '../AuthorBadge';
 import Sheet from '../Sheet';
 import { inputClass } from '../styles';
 import { Button, Card, Chip, EmptyState, Field, Segmented, SectionTitle } from '../ui';
+import AlertNow from '../AlertNow';
 
 type Tool = 'movimentos' | 'contracoes' | 'plano' | 'mala';
 type BagGroupId = 'mae' | 'bebe' | 'acompanhante';
@@ -89,15 +90,15 @@ type PhaseId = 'preparar' | 'reta' | 'hora';
 const PHASES: Array<{ id: PhaseId; title: string; weeks: string; from: number; text: string }> = [
   { id: 'preparar', title: 'Preparar', weeks: 'até 28 semanas', from: 0, text: 'Com calma, um pouco por vez: o plano de parto e a mala.' },
   { id: 'reta', title: 'Reta final', weeks: '28 a 36 semanas', from: 28, text: 'Contar os movimentos do bebê e deixar a mala pronta até 36 semanas.' },
-  { id: 'hora', title: 'Chegou a hora', weeks: '37 semanas em diante', from: 37, text: 'Marcar as contrações juntos e saber a hora de ir para a maternidade.' },
+  { id: 'hora', title: 'Chegou a hora', weeks: '37 semanas em diante', from: 37, text: 'Marcar as contrações juntos, para contar ao obstetra ou à maternidade.' },
 ];
 const phaseOf = (week: number) => [...PHASES].reverse().find(p => week >= p.from)!.id;
 
 const TOOLS: Record<Tool, { title: string; subtitle: string }> = {
   plano: { title: 'Plano de parto', subtitle: 'O que vocês desejam para o nascimento, para conversar com o obstetra.' },
   mala: { title: 'Mala da maternidade', subtitle: 'Deixem pronta até 36 semanas. Ajustem ao que a maternidade de vocês pede.' },
-  movimentos: { title: 'Movimentos do bebê', subtitle: 'Contar até 10 movimentos ajuda a notar mudanças.' },
-  contracoes: { title: 'Contrações', subtitle: 'Um sente, o outro marca. O app avisa quando chegar a hora.' },
+  movimentos: { title: 'Movimentos do bebê', subtitle: 'Anotar os movimentos ajuda a notar mudanças.' },
+  contracoes: { title: 'Contrações', subtitle: 'Um sente, o outro marca. Na dúvida, não esperem o app: liguem.' },
 };
 
 export default function LaborTab(props: Props) {
@@ -249,7 +250,8 @@ function KickCounter({ currentWeek, kickSessions, available, busy, onSaveKicks, 
   };
   const now = useNow(run !== null);
   const elapsed = run ? now - new Date(run.startedAt).getTime() : 0;
-  const reached = run ? run.kicks >= run.target : false;
+  const tooLong = run ? isWorryingKickRun(run.kicks, elapsed / 60_000) : false;
+  const [notFeeling, setNotFeeling] = useState(false);
   const history = summarizeKicks(kickSessions).slice(0, 10);
 
   const save = async () => {
@@ -264,7 +266,7 @@ function KickCounter({ currentWeek, kickSessions, available, busy, onSaveKicks, 
         {currentWeek < 28 && <p className="text-sm text-ink-mute">A contagem costuma começar a partir de 28 semanas, quando o obstetra orientar.</p>}
         {!run ? (
           <div className="space-y-4 py-4">
-            <p className="text-ink-soft max-w-sm mx-auto">Num momento em que o bebê costuma estar ativo, quem está grávida deita de lado e o casal conta cada movimento até chegar à meta.</p>
+            <p className="text-ink-soft max-w-sm mx-auto">Num momento em que o bebê costuma estar ativo, quem está grávida deita de lado e o casal conta cada movimento, sem meta para bater.</p>
             <Button onClick={() => setRun({ startedAt: new Date().toISOString(), kicks: 0, target: 10 })} className="!px-8 !py-3 !text-base">
               <Footprints className="w-5 h-5" /> Começar contagem
             </Button>
@@ -274,7 +276,7 @@ function KickCounter({ currentWeek, kickSessions, available, busy, onSaveKicks, 
             <div className="flex justify-center gap-8 tabular">
               <div>
                 <p className="text-xs text-ink-mute">Movimentos</p>
-                <p className="text-4xl font-semibold text-ink">{run.kicks}<span className="text-xl text-ink-mute">/{run.target}</span></p>
+                <p className="text-4xl font-semibold text-ink">{run.kicks}</p>
               </div>
               <div>
                 <p className="text-xs text-ink-mute">Tempo</p>
@@ -289,38 +291,47 @@ function KickCounter({ currentWeek, kickSessions, available, busy, onSaveKicks, 
               <Footprints className="w-8 h-8" />
               Mexeu!
             </button>
-            {reached && <p className="text-ok font-semibold">Meta alcançada em {formatDuration(elapsed)}. Podem salvar.</p>}
+            {tooLong && elapsed >= 120 * 60_000 && (
+              <AlertNow kind="urgente">
+                <strong>Já são 2 horas com menos de 10 movimentos.</strong> Liguem para o obstetra ou vão à maternidade agora.
+              </AlertNow>
+            )}
             <div className="flex flex-wrap justify-center gap-2">
               <Button tone="ghost" onClick={() => setRun({ ...run, kicks: Math.max(0, run.kicks - 1) })} disabled={run.kicks === 0}>
                 <RotateCcw className="w-4 h-4" /> Desfazer
               </Button>
               <Button tone="ghost" onClick={() => setRun(null)}>Descartar</Button>
-              <Button onClick={save} disabled={busy || !available || run.kicks === 0}>Concluir e salvar</Button>
+              <Button onClick={save} disabled={busy || !available}>Concluir e salvar</Button>
             </div>
           </div>
         )}
-        <p className="text-sm text-alert bg-alert-soft rounded-2xl px-4 py-3 text-left flex gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>Se o bebê está mexendo menos do que costuma, não esperem a contagem terminar nem a próxima consulta: procurem a maternidade.</span>
-        </p>
+        <Button tone="ghost" onClick={() => setNotFeeling(true)} aria-expanded={notFeeling} className="!text-alert">
+          <AlertTriangle className="w-4 h-4" /> Não estou sentindo mexer
+        </Button>
+        {notFeeling ? (
+          <AlertNow kind="urgente">
+            <strong>Vão à maternidade agora ou liguem 192.</strong> Não esperem a contagem, nem a próxima consulta.
+          </AlertNow>
+        ) : (
+          <p className="text-sm text-ink-soft">Se o bebê está mexendo menos do que costuma, mesmo que ainda mexa, procurem a maternidade.</p>
+        )}
       </Card>
 
       <Card>
-        <SectionTitle title="Contagens anteriores" subtitle="Comparar o tempo até a meta ajuda a notar mudanças." />
+        <SectionTitle title="Contagens anteriores" subtitle="Comparar com os outros dias ajuda a notar mudanças." />
         {history.length === 0 ? (
           <EmptyState icon={<Footprints />} title="Nenhuma contagem ainda" />
         ) : (
           <ul className="space-y-2">
-            {history.map(({ session, minutes, reachedTarget }) => (
-              <li key={session.id} className={`flex items-center justify-between gap-2 rounded-2xl border p-3 ${reachedTarget ? 'border-transparent bg-surface-2/60' : 'border-alert/40 bg-alert-soft/40'}`}>
+            {history.map(({ session, minutes }) => (
+              <li key={session.id} className={`flex items-center justify-between gap-2 rounded-2xl border p-3 ${isWorryingKickRun(session.kicks, minutes) ? 'border-alert/40 bg-alert-soft/40' : 'border-transparent bg-surface-2/60'}`}>
                 <div className="min-w-0">
                   <p className="font-semibold text-ink tabular">
-                    {session.kicks}/{session.target} em {Math.round(minutes)} min
+                    {session.kicks} {session.kicks === 1 ? 'movimento' : 'movimentos'} em {Math.round(minutes)} min
                   </p>
                   <p className="text-xs text-ink-mute flex flex-wrap items-center gap-1.5">
                     {parseTimestamp(session.started_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                     <AuthorBadge role={session.created_by} />
-                    {!reachedTarget && <span className="text-alert font-semibold">meta não alcançada</span>}
                   </p>
                 </div>
                 <button onClick={() => onDeleteKicks(session)} aria-label="Excluir contagem" className="p-1.5 rounded-full text-ink-mute hover:text-alert hover:bg-alert-soft">

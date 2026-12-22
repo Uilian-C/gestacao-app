@@ -11,6 +11,14 @@ export function isHighBloodPressure(systolic: number | null, diastolic: number |
   return (systolic ?? 0) >= HIGH_SYSTOLIC || (diastolic ?? 0) >= HIGH_DIASTOLIC;
 }
 
+/** A partir daqui não é para esperar: atendimento na hora. */
+export const SEVERE_SYSTOLIC = 160;
+export const SEVERE_DIASTOLIC = 110;
+
+export function isSeverePressure(systolic: number | null, diastolic: number | null): boolean {
+  return (systolic ?? 0) >= SEVERE_SYSTOLIC || (diastolic ?? 0) >= SEVERE_DIASTOLIC;
+}
+
 export type MetricInput = { weight: string; systolic: string; diastolic: string };
 export type ParsedMetric = { weight: number | null; systolic: number | null; diastolic: number | null };
 
@@ -51,8 +59,9 @@ export function pressureInsights(metrics: HealthMetric[], period: Period): Insig
       id: `pressao-${last.id}`,
       tone: 'alerta',
       title: `Pressão de ${last.systolic_bp}/${last.diastolic_bp} mmHg em ${formatBR(last.recorded_at)}`,
-      detail:
-        high.length > 1
+      detail: isSeverePressure(last.systolic_bp, last.diastolic_bp)
+        ? 'Pressão muito alta na gestação é urgência: liguem 192 ou vão à maternidade agora.'
+        : high.length > 1
           ? `${high.length} medições em ${HIGH_SYSTOLIC}/${HIGH_DIASTOLIC} ou mais no período. Pressão alta na gestação pede avaliação do obstetra.`
           : `Acima de ${HIGH_SYSTOLIC}/${HIGH_DIASTOLIC}. Pressão alta na gestação pede avaliação do obstetra.`,
     },

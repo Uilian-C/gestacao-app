@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronRight, HeartHandshake, Scale } from 'lucide-react';
-import { isAlertSymptom } from '../../content/symptomCatalog';
+import { isAlertSymptom } from '../../lib/alerts';
 
 import { HIGH_DIASTOLIC, HIGH_SYSTOLIC, isHighBloodPressure } from '../../lib/health';
-import { normalizeSymptomName, timeOfDayLabel } from '../../lib/symptoms';
+import { timeOfDayLabel } from '../../lib/symptoms';
 import { symptomShown } from '../../lib/symptomCanon';
 import type { HealthMetric, PartnerComment, SymptomItem } from '../../types';
 import type { Reaction } from '../../hooks/useGestationData';
@@ -73,7 +73,7 @@ function formatDayHeading(iso: string): string {
 const ROW = 'w-full text-left rounded-2xl px-4 py-3 flex items-start gap-3 transition hover:brightness-[0.98] active:scale-[0.995] focus-visible:outline-2';
 
 function SymptomRow({ symptom: s, comments, reactions, onOpen }: { symptom: SymptomItem; comments: number; reactions: number; onOpen: () => void }) {
-  const alert = isAlertSymptom(normalizeSymptomName(s.symptom_name), s.intensity);
+  const alert = isAlertSymptom(s.symptom_name, s.intensity, s.notes);
   const shown = symptomShown(s);
   return (
     <button type="button" onClick={onOpen} className={`${ROW} ${alert ? 'bg-alert-soft' : 'bg-surface'}`} aria-label={`${shown.name}, ${INTENSITY[s.intensity - 1].toLowerCase()}: ver detalhes`}>

@@ -1,4 +1,4 @@
-import { isAlertSymptom } from '../content/symptomCatalog';
+import { alertKind, isAlertSymptom } from './alerts';
 import type { Author, PartnerComment, SymptomItem, TimeOfDay } from '../types';
 import { daysBetween, formatBR, parseLocalDate, toISODate } from './dates';
 import { canonSymptom, normalizeSymptomName } from './symptomCanon';
@@ -154,7 +154,7 @@ export function computeSymptomStats(entries: SymptomEntry[], period: Period): Sy
         .sort((a, b) => a[0] - b[0])
         .map(([week, values]) => ({ week, avg: average(values), max: Math.max(...values), count: values.length })),
       entries: list,
-      isAlert: list.some(e => isAlertSymptom(e.text, e.intensity)),
+      isAlert: list.some(e => isAlertSymptom(e.text, e.intensity, e.notes)),
     });
   }
 
@@ -184,13 +184,17 @@ export function findPatterns(entries: SymptomEntry[], period: Period): Insight[]
   const insights: Insight[] = [];
 
   for (const s of stats) {
-    const alertEntry = [...s.entries].reverse().find(e => isAlertSymptom(e.text, e.intensity));
+    const alertEntry = [...s.entries].reverse().find(e => isAlertSymptom(e.text, e.intensity, e.notes));
     if (alertEntry && daysBetween(alertEntry.date, period.to) < TREND_WINDOW_DAYS) {
       insights.push({
         id: `alerta-${s.key}`,
         tone: 'alerta',
-        title: `${s.name} registrado em ${formatBR(toISODate(alertEntry.date))}`,
-        detail: 'Esse sintoma está entre os sinais de alerta da gestação. Se ainda não falaram com o obstetra, entrem em contato.',
+        ...(alertKind(alertEntry.text, alertEntry.intensity, alertEntry.notes) === 'emocional'
+          ? { title: 'Um registro pede cuidado', detail: 'Não passem por isso sozinhos: liguem para o CVV no 188 (24 horas) e contem à equipe do pré-natal. Em risco imediato, 192.' }
+          : {
+              title: `${s.name} registrado em ${formatBR(toISODate(alertEntry.date))}`,
+              detail: 'Esse sintoma está entre os sinais de alerta da gestação. Se ainda não falaram com o obstetra, entrem em contato agora.',
+            }),
         symptomKey: s.key,
       });
     }

@@ -22,6 +22,11 @@ export function summarizeKicks(sessions: KickSession[]): KickSummary[] {
     .sort((a, b) => parseTimestamp(b.session.started_at).getTime() - parseTimestamp(a.session.started_at).getTime());
 }
 
+/** Sem número seguro de movimentos, o que se marca é só o que pede atenção. */
+export function isWorryingKickRun(kicks: number, minutes: number): boolean {
+  return kicks === 0 || (kicks < 10 && minutes >= 120);
+}
+
 export function formatDuration(ms: number): string {
   const total = Math.max(0, Math.round(ms / 1000));
   const h = Math.floor(total / 3600);
@@ -109,13 +114,11 @@ export function laborReportLines(
 
   const kicks = summarizeKicks(input.kicks.filter(k => inside(k.started_at)));
   if (kicks.length) {
-    const reached = kicks.filter(k => k.reachedTarget);
-    const avg = reached.length ? Math.round(reached.reduce((a, k) => a + k.minutes, 0) / reached.length) : null;
-    const missed = kicks.length - reached.length;
+    const average = (values: number[]) => Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+    const worrying = kicks.filter(k => isWorryingKickRun(k.session.kicks, k.minutes)).length;
     lines.push(
-      `Movimentos do bebê: ${kicks.length} ${kicks.length === 1 ? 'contagem' : 'contagens'}` +
-        (avg !== null ? `, meta alcançada em média em ${avg} min` : '') +
-        (missed ? `; ${missed} sem alcançar a meta` : ''),
+      `Movimentos do bebê: ${kicks.length} ${kicks.length === 1 ? 'contagem' : 'contagens'}, em média ${average(kicks.map(k => k.session.kicks))} movimentos em ${average(kicks.map(k => k.minutes))} min` +
+        (worrying ? `; ${worrying} com pouco ou nenhum movimento` : ''),
     );
   }
 

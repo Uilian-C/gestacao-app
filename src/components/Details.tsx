@@ -1,12 +1,12 @@
 import { useContext, useState } from 'react';
 import { appointmentTitle, hasResult, kindInfo, kindOf, resultOf } from '../lib/appointments';
 import { AlertTriangle, Bell, CalendarHeart, Check, CheckCircle2, ChevronRight, Clock, ExternalLink, FileText, Heart, HeartHandshake, Lock, NotebookPen, Pencil, RotateCcw, Route, Scale, Share2, Trash2, Users } from 'lucide-react';
-import { isAlertSymptom } from '../content/symptomCatalog';
+import { isAlertSymptom } from '../lib/alerts';
 import { googleCalendarUrl } from '../lib/calendar';
 import { formatBR, isOverdue, localDay, parseLocalDate, parseTimestamp, stampText, toISODate } from '../lib/dates';
 import { HIGH_DIASTOLIC, HIGH_SYSTOLIC, isHighBloodPressure } from '../lib/health';
 import { INTENSITY } from '../lib/intensity';
-import { normalizeSymptomName, timeOfDayLabel } from '../lib/symptoms';
+import { timeOfDayLabel } from '../lib/symptoms';
 import { symptomShown } from '../lib/symptomCanon';
 import { canShareEntry } from '../lib/shareEntry';
 import type { Detail } from '../lib/details';
@@ -138,7 +138,7 @@ export default function DetailSheet({ detail, onClose, ...h }: DetailHandlers & 
 
   if (detail.kind === 'symptom') {
     const s = detail.item;
-    const alert = isAlertSymptom(normalizeSymptomName(s.symptom_name), s.intensity);
+    const alert = isAlertSymptom(s.symptom_name, s.intensity, s.notes);
     const shown = symptomShown(s);
     return (
       <Sheet icon={<NotebookPen />} title={editing ? 'Editar sintoma' : shown.name} subtitle={editing ? null : <span className="flex flex-wrap items-center gap-2">{formatBR(s.log_date)} · semana {s.week_number} <AuthorBadge role={s.created_by} />{s.created_at && <span className="w-full text-[11.5px] text-ink-mute">Registrado {stampText(s.created_at)}</span>}</span>} onClose={editing ? () => setEditing(false) : onClose}>
