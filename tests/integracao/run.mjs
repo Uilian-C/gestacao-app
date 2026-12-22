@@ -106,6 +106,7 @@ const tests = [
   ['e2e-notificacoes.mjs', false],
   ['e2e-navegadores.mjs', false],
   ['e2e-marca.mjs', false],
+  ['e2e-nasceu.mjs', false],
   ['e2e-exames.mjs', false],
   ['e2e-detalhes.mjs', false],
   ['e2e-largura.mjs', false],

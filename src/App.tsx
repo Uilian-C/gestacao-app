@@ -5,6 +5,7 @@ import Skeleton from './components/Skeleton';
 import PrintedBookCard from './components/book/PrintedBookCard';
 import type { BookReservation } from './components/book/BookBuilder';
 import { BOOK_PREORDER, bookStuff, coverPhotos, estimatePages, DEFAULT_INCLUDE } from './lib/bookProduct';
+import BornHome from './components/home/BornHome';
 import TasksTab from './components/tabs/TasksTab';
 import UpcomingTab from './components/tabs/UpcomingTab';
 import DiaryTab from './components/tabs/DiaryTab';
@@ -291,7 +292,9 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
   const now = new Date();
   const today = toISODate(now);
   const dumDate = data?.profile.dumDate ?? null;
-  const age = dumDate ? gestationalAge(dumDate) : null;
+  // Depois do nascimento, a idade gestacional para no dia em que o bebê chegou.
+  const born = data?.bornOn ?? null;
+  const age = dumDate ? gestationalAge(dumDate, born ? parseLocalDate(born) : undefined) : null;
   const currentWeek = age ? clampWeek(age.weeks) : FIRST_WEEK;
   const selectedWeek = pickedWeek ?? currentWeek;
 
@@ -674,12 +677,16 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
       onHelp={daysBetween(parseLocalDate(firstDaysPrefs.start), now) < 14 ? () => setHelpOpen(true) : undefined}
       title={activeTab === 'inicio' || !age ? undefined : TITLE[activeTab]}
       // Na história, a própria linha do tempo diz a semana (e o título cabe inteiro).
-      week={age && !care && activeTab !== 'diario' ? currentWeek : null}
+      week={age && !care && !born && activeTab !== 'diario' ? currentWeek : null}
     />
   );
   const setCareMode = (on: boolean) => {
     patch(d => ({ ...d, careSince: on ? (d.careSince ?? today) : null }));
     return run(() => api.mutate('setCareMode', { on }), 'Não foi possível mudar o modo cuidado. Se for a primeira vez, rode a migração db/migrations/029_modo_cuidado.sql no Neon.');
+  };
+  const setBorn = (on: string | null) => {
+    patch(d => ({ ...d, bornOn: on }));
+    return run(() => api.mutate('setBorn', { on }), 'Não foi possível guardar o nascimento. Se for a primeira vez, rode a migração db/migrations/040_nasceu.sql no Neon.');
   };
   const spaceSheet = (
     <Suspense fallback={null}>
@@ -693,6 +700,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           onAccountDeleted={onSignOut}
           careSince={data.careSince ?? null}
           onCareMode={setCareMode}
+          bornOn={born}
+          onBorn={setBorn}
           onHelp={() => (setSpaceOpen(false), setHelpOpen(true))}
         />
       )}
@@ -750,7 +759,9 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
     const n = partnerNews(journal, threads, family.members, lastSeen(me.user.id));
     return n.entries.length + n.comments.length > 0;
   })();
-  const book = buildBook({ dumDate, today: new Date(), journal, reactions: socialAvailable ? reactions : [], threads, hugs: data.hugs ?? [], consultations, exams, checkins: data.checkins ?? [], babyName: data.babyName, babyNameAt: data.babyNameAt, nameIdeas: data.nameIdeas, roles: family.members.flatMap(m => (m.role === 'mae' || m.role === 'pai' ? [m.role] : [])) });
+  // Nascido o bebê, o livro da espera fecha: não abre semanas novas (o que for guardado depois ainda entra).
+  const bookUntil = born ? parseLocalDate(journal.reduce((max, e) => (e.entry_date > max ? e.entry_date : max), born).slice(0, 10)) : new Date();
+  const book = buildBook({ dumDate, today: bookUntil, journal, reactions: socialAvailable ? reactions : [], threads, hugs: data.hugs ?? [], consultations, exams, checkins: data.checkins ?? [], babyName: data.babyName, babyNameAt: data.babyNameAt, nameIdeas: data.nameIdeas, roles: family.members.flatMap(m => (m.role === 'mae' || m.role === 'pai' ? [m.role] : [])) });
   // O livro impresso (pré-venda): o que ele já tem, quantas páginas teria e a reserva.
   const printedStuff = bookStuff({ book, journal, dumDate, espera: data.espera, finalists: (data.nameIdeas ?? []).filter(i => i.finalist).length, babyName: data.babyName ?? null, threads, checkins: data.checkins ?? [] });
   const printedPages = estimatePages(printedStuff, 'tudo', DEFAULT_INCLUDE);
@@ -1155,13 +1166,17 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
             onBook={() => openFromHome('livro')}
           />
         )}
-        {activeTab === 'inicio' && !care && (
+        {activeTab === 'inicio' && !care && born && (
+          <BornHome bornOn={born} dumDate={dumDate} babyName={data.babyName ?? null} tone={data.babyTone ?? 'tumtum'} onWrite={writeEntry} onBook={() => openFromHome('livro')} onSettings={() => setSpaceOpen(true)} />
+        )}
+        {activeTab === 'inicio' && !care && !born && (
           <HomeTab
             key={homeStart?.n ?? 0}
             start={homeStart?.start ?? null}
             firstDays={firstDaysPrefs.hidden ? null : firstDaysPrefs.start}
             onHideFirstDays={() => saveFirstDays({ ...firstDaysPrefs, hidden: true })}
             onInvite={() => setSpaceOpen(true)}
+            onBorn={() => setSpaceOpen(true)}
             onWriteLetter={() => writeEntry('carta')}
             babyTone={data.babyTone ?? 'tumtum'}
             onBabyTone={setBabyTone}
@@ -1262,7 +1277,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
                 { value: 'calendario', label: 'Calendário' },
                 { value: 'proximos', label: 'Próximos', badge: overdueTasks },
                 // No modo cuidado o roteiro não se oferece (os resultados seguem em Cuidar).
-                ...(care ? [] : [{ value: 'prenatal' as const, label: 'Pré-natal' }]),
+                ...(care || born ? [] : [{ value: 'prenatal' as const, label: 'Pré-natal' }]),
               ]}
             />
             {(agendaView === 'proximos' || agendaView === 'tarefas') && (
@@ -1414,7 +1429,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
         )}
         {activeTab === 'cuidados' && !report && careView === 'inicio' && (
           <CareHome
-            onLabor={care ? undefined : () => navigate('parto')}
+            onLabor={care || born ? undefined : () => navigate('parto')}
             onNewSymptom={() => setRecording(['sintoma'])}
             profile={profile}
             consultations={consultations}
@@ -1437,8 +1452,8 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
             }}
             onOpenConsultation={c => setDetail({ kind: 'consultation', id: c.id })}
             onOpen={openCare}
-            onPrenatal={() => openAgendaView(care ? 'exames' : 'prenatal')}
-            care={!!care}
+            onPrenatal={() => openAgendaView(care || born ? 'exames' : 'prenatal')}
+            care={!!care || !!born}
             onSaveFicha={saveFicha}
           />
         )}
@@ -1452,7 +1467,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
             {dashboard('corpo')}
           </CarePage>
         )}
-        {activeTab === 'parto' && !care && (
+        {activeTab === 'parto' && !care && !born && (
           <LaborTab
             onBack={() => openCare('inicio')}
             author={author}
@@ -1576,7 +1591,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
         /></Suspense>
       )}
 
-      {esperaOpen && data.espera && !care && (
+      {esperaOpen && data.espera && !care && !born && (
         <EsperaSheet espera={data.espera} me={firstName(family.members.find(m => m.me)?.name ?? '') || 'Você'} partnerName={partnerName} today={today} busy={busy} actions={esperaActions} onClose={() => setEsperaOpen(false)} />
       )}
       {revealSexOpen && data.espera && !care && (data.espera.secret || data.espera.sex) && (
