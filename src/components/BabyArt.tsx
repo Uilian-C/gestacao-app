@@ -35,12 +35,12 @@ function Echo({ id, beat }: { id: string; beat: boolean }) {
     <g fill="none" strokeLinecap="round">
       <defs>
         <linearGradient id={`${id}r`} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#ffd0dc" />
-          <stop offset="1" stopColor="#e64d78" />
+          <stop offset="0" className="tt-m1" />
+          <stop offset="1" className="tt-m3" />
         </linearGradient>
         <linearGradient id={`${id}b`} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#cfe8ff" />
-          <stop offset="1" stopColor="#2f84d6" />
+          <stop offset="0" className="tt-p1" />
+          <stop offset="1" className="tt-p3" />
         </linearGradient>
       </defs>
       {/* As ondas seguem o contorno do coração, abertas em cima e embaixo, como no símbolo */}

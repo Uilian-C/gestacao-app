@@ -23,13 +23,21 @@ const normalizeCode = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g,
 const role = z.enum(['mae', 'pai']);
 // "Avó", "Tio", "Madrinha"...: como a pessoa aparece no Mural.
 const relation = z.string().trim().min(1).max(30);
+// Como o bebê chama a pessoa, a cor dela e como o bebê está chegando (migração 039).
+const called = z.string().trim().max(20).transform(v => v.replace(/\s+/g, ' '));
+const color = z.enum(['rosa', 'anil', 'verde', 'lilas', 'laranja', 'ouro']);
+const journey = z.enum(['gestacao', 'solidaria']);
+const identity = { called: called.optional(), color: color.optional() };
+const IDENTITY_HINT = 'Os nomes e as cores ainda não estão ligados no servidor. Rode a migração db/migrations/039_cada_casal.sql no Neon.';
+const SAME_COLOR = 'Essa cor já é da outra pessoa. Escolha outra para vocês não se confundirem.';
 const MIGRATION_HINT = 'Os familiares ainda não estão ligados no servidor. Rode a migração db/migrations/023_familiares.sql no Neon.';
 const COUPLE_SIZE = 2;
 
 const ops = z.discriminatedUnion('op', [
-  z.object({ op: z.literal('create'), role }),
+  z.object({ op: z.literal('create'), role, journey: journey.optional(), ...identity }),
   // Convite do casal pede o papel; convite de familiar, o parentesco.
-  z.object({ op: z.literal('join'), code: z.string().min(4).max(40), role: role.optional(), relation: relation.optional() }),
+  z.object({ op: z.literal('join'), code: z.string().min(4).max(40), role: role.optional(), relation: relation.optional(), ...identity }),
+  z.object({ op: z.literal('setIdentity'), ...identity }),
   z.object({ op: z.literal('checkInvite'), code: z.string().min(4).max(40) }),
   z.object({ op: z.literal('invite'), kind: z.enum(['casal', 'familia']).default('casal') }),
   z.object({ op: z.literal('setRelation'), userId: z.string().min(1).max(64), relation }),
@@ -42,9 +50,11 @@ const ops = z.discriminatedUnion('op', [
 
 /** Convite válido: existe, não foi usado e não venceu. */
 async function findInvite(code: string) {
-  const rows = await query<{ code: string; family_id: string; inviter: string | null; inviter_role: string | null; kind: string }>(
-    `SELECT i.code, i.family_id::text AS family_id, u.name AS inviter, m.role AS inviter_role, COALESCE(to_jsonb(i)->>'kind', 'casal') AS kind
+  const rows = await query<{ code: string; family_id: string; inviter: string | null; inviter_role: string | null; inviter_color: string | null; journey: string | null; kind: string }>(
+    `SELECT i.code, i.family_id::text AS family_id, u.name AS inviter, m.role AS inviter_role, COALESCE(to_jsonb(i)->>'kind', 'casal') AS kind,
+            to_jsonb(m)->>'color' AS inviter_color, to_jsonb(f)->>'journey' AS journey
      FROM family_invites i
+     JOIN families f ON f.id = i.family_id
      LEFT JOIN "user" u ON u.id = i.created_by
      LEFT JOIN family_members m ON m.user_id = i.created_by AND m.family_id = i.family_id
      WHERE i.code = $1 AND i.used_at IS NULL AND i.expires_at > NOW()`,
@@ -52,6 +62,27 @@ async function findInvite(code: string) {
   );
   return rows[0] ?? null;
 }
+
+/**
+ * Guarda o que a pessoa escolheu. Sem a migração 039, quem está só entrando segue
+ * em frente sem a escolha (`must` falso); quem está mudando recebe o aviso.
+ */
+async function saveIdentity(userId: string, o: { called?: string; color?: string }, must = false) {
+  if (o.called === undefined && o.color === undefined) return;
+  try {
+    await query(
+      `UPDATE family_members SET called = CASE WHEN $2::boolean THEN NULLIF($3, '') ELSE called END,
+              color = COALESCE($4, color) WHERE user_id = $1`,
+      [userId, o.called !== undefined, o.called ?? '', o.color ?? null],
+    );
+  } catch (err) {
+    if ((err as { code?: string }).code !== '42703') throw err;
+    if (must) throw new HttpError(503, IDENTITY_HINT);
+  }
+}
+
+/** A cor de cada pessoa do casal hoje: a escolhida ou a de sempre. */
+const colorInUse = (p: { role: string; color: string | null }) => p.color ?? (p.role === 'mae' ? 'rosa' : 'anil');
 
 export const GET = endpoint(async request => {
   const user = await requireUser(request);
@@ -92,11 +123,24 @@ export const POST = endpoint(async request => {
         const { rows } = await client.query('INSERT INTO families DEFAULT VALUES RETURNING id');
         await client.query('INSERT INTO family_members (family_id, user_id, role) VALUES ($1, $2, $3)', [rows[0].id, user.id, o.role]);
       });
+      await saveIdentity(user.id, o);
+      if (o.journey === 'solidaria') {
+        await query("UPDATE families SET journey = 'solidaria' WHERE id = (SELECT family_id FROM family_members WHERE user_id = $1)", [user.id]).catch(err => {
+          if ((err as { code?: string }).code !== '42703') throw err;
+        });
+      }
       break;
     }
     case 'checkInvite': {
       const invite = await findInvite(o.code);
-      return json({ valid: !!invite, inviter: invite?.inviter ?? null, inviterRole: invite?.inviter_role ?? null, kind: invite?.kind ?? null });
+      return json({
+        valid: !!invite,
+        inviter: invite?.inviter ?? null,
+        inviterRole: invite?.inviter_role ?? null,
+        inviterColor: invite?.inviter_role && invite.kind !== 'familia' ? colorInUse({ role: invite.inviter_role, color: invite.inviter_color }) : null,
+        journey: invite?.journey ?? null,
+        kind: invite?.kind ?? null,
+      });
     }
     case 'join': {
       if (member) throw new HttpError(409, 'Você já faz parte de um espaço. Saia dele antes de aceitar outro convite.');
@@ -111,20 +155,24 @@ export const POST = endpoint(async request => {
         const fid = rows[0].family_id;
         // A família inteira travada: as vagas não estouram com duas pessoas entrando juntas.
         const { rows: space } = await client.query(`SELECT to_jsonb(f)->>'family_slots' AS slots FROM families f WHERE id = $1 FOR UPDATE`, [fid]);
-        const { rows: people } = await client.query('SELECT role FROM family_members WHERE family_id = $1', [fid]);
+        const { rows: people } = await client.query(`SELECT role, to_jsonb(m)->>'color' AS color FROM family_members m WHERE family_id = $1`, [fid]);
         if (rows[0].kind === 'familia') {
           const used = people.filter(p => p.role === 'familia').length;
           if (used >= Number(space[0]?.slots ?? 0)) throw new HttpError(409, 'O espaço já está com todas as vagas de familiares ocupadas. Fale com quem convidou.');
           await client.query('INSERT INTO family_members (family_id, user_id, role, relation) VALUES ($1, $2, $3, $4)', [fid, user.id, 'familia', o.relation ?? 'Família']);
         } else {
-          if (!o.role) throw new HttpError(400, 'Escolha se você é a mãe ou o pai.');
-          if (people.filter(p => p.role !== 'familia').length >= COUPLE_SIZE) throw new HttpError(409, 'Este espaço já tem a mãe e o pai.');
-          await client.query('INSERT INTO family_members (family_id, user_id, role) VALUES ($1, $2, $3)', [fid, user.id, o.role]);
+          const couple = people.filter(p => p.role !== 'familia');
+          if (couple.length >= COUPLE_SIZE) throw new HttpError(409, 'Este espaço já está completo: as duas pessoas já entraram.');
+          if (o.color && couple.some(p => colorInUse(p) === o.color)) throw new HttpError(409, SAME_COLOR);
+          // Sem dizer o lugar, fica com o que sobrou (quem convidou ocupa um).
+          const seat = o.role ?? (couple.some(p => p.role === 'mae') ? 'pai' : 'mae');
+          await client.query('INSERT INTO family_members (family_id, user_id, role) VALUES ($1, $2, $3)', [fid, user.id, seat]);
         }
         await client.query('UPDATE family_invites SET used_by = $1, used_at = NOW() WHERE code = $2', [user.id, normalizeCode(o.code)]);
         return true;
       });
       if (!joined) throw new HttpError(404, 'Convite inválido, já usado ou vencido. Peça um novo.');
+      if (!o.relation) await saveIdentity(user.id, o);
       break;
     }
     case 'invite': {
@@ -158,6 +206,19 @@ export const POST = endpoint(async request => {
       if (rows.length === 0) throw new HttpError(404, 'Familiar não encontrado neste espaço.');
       break;
     }
+    case 'setIdentity': {
+      if (!member) throw new HttpError(403, 'Você ainda não faz parte de um espaço.');
+      if (!isCouple(member)) throw new HttpError(403, COUPLE_ONLY);
+      if (o.color) {
+        const others = await query<{ role: string; color: string | null }>(
+          `SELECT role, to_jsonb(m)->>'color' AS color FROM family_members m WHERE family_id = $1 AND user_id <> $2 AND role <> 'familia'`,
+          [member.familyId, user.id],
+        );
+        if (others.some(p => colorInUse(p) === o.color)) throw new HttpError(409, SAME_COLOR);
+      }
+      await saveIdentity(user.id, o, true);
+      break;
+    }
     case 'rename': {
       await query('UPDATE "user" SET name = $1, "updatedAt" = NOW() WHERE id = $2', [o.name.replace(/\s+/g, ' '), user.id]);
       break;
@@ -165,7 +226,12 @@ export const POST = endpoint(async request => {
     case 'setRole': {
       if (!member) throw new HttpError(403, 'Você ainda não faz parte de um espaço.');
       if (!isCouple(member)) throw new HttpError(403, COUPLE_ONLY);
-      await query('UPDATE family_members SET role = $1 WHERE user_id = $2', [o.role, user.id]);
+      // As duas pessoas não podem ocupar o mesmo lugar: a outra fica com o que sobrou.
+      await query(
+        `UPDATE family_members SET role = CASE WHEN user_id = $2 THEN $1 WHEN $1 = 'mae' THEN 'pai' ELSE 'mae' END
+         WHERE family_id = $3 AND role <> 'familia'`,
+        [o.role, user.id, member.familyId],
+      );
       break;
     }
     case 'removeMember': {

@@ -24,6 +24,7 @@ import Sheet from '../Sheet';
 import { ReactionBar, Thread } from '../Social';
 import Mural from '../tabs/Mural';
 import FamilyProfileSheet from './FamilyProfileSheet';
+import { useCoupleLook } from '../../hooks/useCoupleLook';
 
 // O Tumtum de quem é da família (migração 023): a semana do bebê, a evolução
 // da barriguinha e o Mural com o que o casal guardou para a família, com
@@ -74,6 +75,7 @@ export default function FamilyApp({ me, family, onFamilyChange, onAccessLost, on
   const [revealAgain, setReveal] = useState<string | null>(null);
   const chosenName = view?.babyName ?? null;
   const reveal = revealAgain ?? (chosenName && revealSeen !== chosenName ? chosenName : null);
+  useCoupleLook(family.members, family.journey);
   const relatives = useMemo(() => family.relatives ?? [], [family.relatives]);
   const self = relatives.find(r => r.me);
   const couple = coupleNames(family.members.map(m => m.name));

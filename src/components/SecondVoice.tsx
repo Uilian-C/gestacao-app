@@ -5,6 +5,7 @@ import { PeopleContext, authorOf, firstName } from '../lib/people';
 import Avatar from './Avatar';
 import { inputClass } from './styles';
 import { Button } from './ui';
+import { calledOf } from '../lib/couple';
 
 // As páginas a duas vozes: quando um dos dois guarda um momento, o outro
 // completa com o que sentiu. A segunda voz fica no mesmo registro, logo
@@ -15,8 +16,8 @@ export function VoiceQuote({ entry, compact = false }: { entry: JournalEntry; co
   const people = useContext(PeopleContext);
   if (!entry.voice_body || !entry.voice_role) return null;
   const who = authorOf(people, !!entry.voice_mine, entry.voice_role);
-  const name = who ? firstName(who.name) : entry.voice_role === 'mae' ? 'Mãe' : 'Pai';
-  const tone = entry.voice_role === 'mae' ? 'border-rosa' : 'border-azul';
+  const name = who ? firstName(who.name) : calledOf(entry.voice_role === 'mae' ? 'mae' : 'pai');
+  const tone = entry.voice_role === 'mae' ? 'border-mae' : 'border-pai';
   return (
     <figure className={`border-l-[3px] ${tone} pl-3 ${compact ? 'space-y-0.5' : 'space-y-1'}`}>
       <figcaption className="flex items-center gap-1.5 text-[12px] font-extrabold text-ink-soft">

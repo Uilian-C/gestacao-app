@@ -32,7 +32,7 @@ await post(avo, '/api/auth/sign-up/email', { name: 'Rosa', email: `rosa${Date.no
 await post(avo, '/api/family', { op: 'consent', version: '2026-10-16' });
 await avo.reload();
 await avo.getByText(/acompanhar a gestação de perto/).waitFor();
-check(!(await avo.getByRole('group', { name: 'Seu papel' }).isVisible()), 'convite da família não pergunta se é mãe ou pai');
+check(!(await avo.getByRole('group', { name: 'Como o bebê vai te chamar' }).isVisible()), 'convite da família não pergunta como o bebê chama nem a cor');
 const entrar = avo.getByRole('button', { name: /Entrar no espaço/ });
 check(await entrar.isDisabled(), 'sem o parentesco, ainda não entra');
 await avo.getByRole('group', { name: 'Parentesco' }).getByRole('button', { name: 'Avó', exact: true }).click();

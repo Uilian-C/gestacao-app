@@ -5,6 +5,7 @@ import { moodLabel } from '../../lib/moods';
 import { parseLocalDate } from '../../lib/dates';
 import { summaryHeadline, type WeekSummary } from '../../lib/weekSummary';
 import Avatar from '../Avatar';
+import { calledOf } from '../../lib/couple';
 
 // Início, no domingo e na segunda: o resumo da semana do casal (abre pelo
 // cartão do carrossel "Nesta semana").
@@ -15,7 +16,7 @@ export default function WeekSummaryCard({ summary, week, onMood, onMural }: { su
   const people = useContext(PeopleContext);
   const nameOf = (role: 'mae' | 'pai') => {
     const m = memberWithRole(people, role);
-    return m ? firstName(m.name) : role === 'mae' ? 'Mãe' : 'Pai';
+    return m ? firstName(m.name) : calledOf(role);
   };
   const next = [summary.next.appointments && `${summary.next.appointments} ${summary.next.appointments === 1 ? 'compromisso' : 'compromissos'}`, summary.next.tasks && `${summary.next.tasks} ${summary.next.tasks === 1 ? 'tarefa' : 'tarefas'} com prazo`].filter(Boolean);
 
@@ -40,7 +41,7 @@ export default function WeekSummaryCard({ summary, week, onMood, onMural }: { su
             </span>
             <span className="flex gap-0.5" aria-hidden>
               {Array.from({ length: 7 }, (_, i) => (
-                <span key={i} className={`w-1.5 h-4 rounded-full ${i < p.days ? (p.role === 'pai' ? 'bg-azul' : 'bg-rosa') : 'bg-surface-2'}`} />
+                <span key={i} className={`w-1.5 h-4 rounded-full ${i < p.days ? (p.role === 'pai' ? 'bg-pai' : 'bg-mae') : 'bg-surface-2'}`} />
               ))}
             </span>
           </span>

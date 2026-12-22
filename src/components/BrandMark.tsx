@@ -12,7 +12,7 @@ interface Props {
   animated?: boolean;
   /** Texto para leitores de tela; sem ele, o símbolo é decorativo. */
   label?: string;
-  /** As duas metades do casal: rosa (mãe) e azul (pai). A que ainda não contou fica apagada. */
+  /** As duas metades do casal, cada uma na cor escolhida (rosa e azul de fábrica). A que ainda não contou fica apagada. */
   lit?: { mae: boolean; pai: boolean };
 }
 
@@ -23,14 +23,14 @@ export default function BrandMark({ className = 'w-8 h-8', animated = false, lab
     <svg viewBox="4 22 192 176" className={className} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <defs>
         <linearGradient id={`${id}r`} gradientUnits="userSpaceOnUse" x1="0" y1="176" x2="0" y2="40">
-          <stop offset="0" stopColor="#ffd0dc" />
-          <stop offset="0.5" stopColor="#ff7fa0" />
-          <stop offset="1" stopColor="#e64d78" />
+          <stop offset="0" className="tt-m1" />
+          <stop offset="0.5" className="tt-m2" />
+          <stop offset="1" className="tt-m3" />
         </linearGradient>
         <linearGradient id={`${id}b`} gradientUnits="userSpaceOnUse" x1="0" y1="176" x2="0" y2="40">
-          <stop offset="0" stopColor="#cfe8ff" />
-          <stop offset="0.5" stopColor="#5fb0f5" />
-          <stop offset="1" stopColor="#2f84d6" />
+          <stop offset="0" className="tt-p1" />
+          <stop offset="0.5" className="tt-p2" />
+          <stop offset="1" className="tt-p3" />
         </linearGradient>
         {animated && (
           <>

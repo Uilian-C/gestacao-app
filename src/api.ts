@@ -1,5 +1,6 @@
 import { saved } from './lib/feel';
 import type { Author } from './types';
+import { type CoupleColor, type Journey } from './lib/couple';
 
 // Todo acesso a dados passa pelo servidor (/api), que confere o login e o
 // espaço de quem chama. O navegador nunca fala direto com o banco.
@@ -32,6 +33,9 @@ export interface FamilyMember {
   me: boolean;
   /** Quando a foto de perfil mudou (migração 015); null sem foto. */
   photo?: string | null;
+  /** Como o bebê chama a pessoa e a cor dela (migração 039); null = "Mãe"/"Pai" e as de sempre. */
+  called?: string | null;
+  color?: CoupleColor | null;
 }
 
 /** Um familiar do espaço (migração 023): avó, tio, madrinha... */
@@ -46,6 +50,8 @@ export type SpaceRole = Author | 'familia';
 
 export interface FamilyState {
   role: SpaceRole;
+  /** Como o bebê está chegando (migração 039). */
+  journey?: Journey;
   /** O casal (mãe e pai). */
   members: FamilyMember[];
   /** Os familiares (migração 023). */

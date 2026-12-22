@@ -6,13 +6,14 @@ import BrandMark from '../BrandMark';
 import Sheet from '../Sheet';
 import { Button, Segmented } from '../ui';
 import Placar, { PlacarBar } from './Placar';
+import { calledOf } from '../../lib/couple';
 
 // A espera: menino ou menina? O cartão do Início muda com a jornada de cada
 // casal (a pergunta, o bolão, a contagem para o exame, a surpresa até o parto,
 // a revelação guardada, o "é menina"), a folha cuida do plano, do palpite e do
 // registro, e a revelação abre como um envelope, no ritmo do tum-tum.
 
-const ROLE_WORD: Record<GuessRole, string> = { mae: 'Mãe', pai: 'Pai', familia: 'Família' };
+const roleWord = (role: GuessRole) => (role === 'familia' ? 'Família' : calledOf(role));
 const ROSA = { soft: 'bg-rosa-soft', strong: 'text-rosa-strong', bg: 'bg-rosa', ring: 'ring-rosa' };
 const AZUL = { soft: 'bg-azul-soft', strong: 'text-azul-strong', bg: 'bg-azul', ring: 'ring-azul' };
 const LILAS = { soft: 'bg-lilas-soft', strong: 'text-lilas-strong', bg: 'bg-lilas', ring: 'ring-lilas' };
@@ -29,7 +30,7 @@ function Envelope({ className = 'w-24 h-20' }: { className?: string }) {
   );
 }
 
-const names = (partnerName: string | null, role: GuessRole, mine: boolean, me: string) => (mine ? me : role === 'familia' ? 'Família' : partnerName ?? ROLE_WORD[role]);
+const names = (partnerName: string | null, role: GuessRole, mine: boolean, me: string) => (mine ? me : role === 'familia' ? 'Família' : partnerName ?? roleWord(role));
 
 /** No Início, na parte "Vocês": a espera de cada casal, num cartão só. */
 export function EsperaCard({ espera, today, babyName, partnerName, finalists, ideas, onOpen, onReveal, onNames }: { espera: Espera; today: string; babyName: string | null; partnerName: string | null; finalists: number; ideas: number; onOpen: () => void; onReveal: () => void; onNames: () => void }) {

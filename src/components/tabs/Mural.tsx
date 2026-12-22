@@ -13,6 +13,7 @@ import { VoiceQuote } from '../SecondVoice';
 import { FirstTimeBadge } from '../FirstTimes';
 import { MentionBar, MentionText } from '../Mentions';
 import type { OnReact } from '../Social';
+import { calledLower, calledOf } from '../../lib/couple';
 
 // O Mural do diário: tudo o que vocês guardam, do mais novo ao mais antigo, como
 // uma rede social só de vocês dois, separado pelas semanas da gestação. Foto
@@ -124,7 +125,7 @@ function Post({ entry: e, me, members, role, dumDate, reactions, threads, social
   const f = FOLDER[e.folder];
   const t = TONE[f.tone];
   const who = authorOf(members, e.mine, e.author_role);
-  const name = who ? firstName(who.name) : e.author_role === 'mae' ? 'Mãe' : 'Pai';
+  const name = who ? firstName(who.name) : calledOf(e.author_role);
   const hugs = reactions.filter(r => r.target_type === 'entry' && r.target_id === e.id);
   const hugged = hugs.some(r => r.mine && r.kind === 'abraco');
   const comments = threads.filter(c => c.target_type === 'entry' && c.target_id === e.id);
@@ -152,7 +153,7 @@ function Post({ entry: e, me, members, role, dumDate, reactions, threads, social
         <Avatar member={who} role={e.author_role} className="w-10 h-10 text-sm" />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="font-extrabold text-ink truncate">
-            {name} <span className="font-semibold text-ink-mute text-sm">· {e.author_role === 'mae' ? 'mãe' : 'pai'}</span>
+            {name} <span className="font-semibold text-ink-mute text-sm">· {calledLower(e.author_role)}</span>
             {!e.mine && mentionsMe(members, e.body) && <span className="ml-1.5 align-middle whitespace-nowrap rounded-full bg-brand-soft text-brand-strong px-2 py-0.5 text-[11px] font-extrabold">marcou você</span>}
           </p>
           <p className="text-xs text-ink-mute flex items-center gap-1.5 mt-0.5">

@@ -3,6 +3,7 @@ import type { Consultation, PartnerTask } from '../types';
 import { appointmentTitle, hasResult, kindInfo, kindOf, resultOf } from './appointments';
 import { daysBetween, isOverdue, localDay, parseLocalDate, parseTimestamp, toISODate } from './dates';
 import { dueOf, kindOfCelebration, type Celebration } from './celebrations';
+import { calledLower } from './couple';
 
 // "O que vai acontecer": agendamentos, tarefas com prazo e lembretes do diário
 // numa lista só, por dia. A Agenda mostra tudo; o Início mostra hoje e a semana.
@@ -29,7 +30,7 @@ export interface UpcomingItem {
   celebrationTask?: boolean;
 }
 
-const WHO: Record<string, string> = { mae: 'mãe', pai: 'pai', casal: 'os dois' };
+const whoWord = (who: string) => (who === 'mae' || who === 'pai' ? calledLower(who) : 'os dois');
 const hhmm = (d: Date) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 export function appointmentItem(c: Consultation): UpcomingItem {
@@ -61,7 +62,7 @@ export function buildUpcoming(input: { consultations: Consultation[]; tasks: Par
       day: overdue ? toISODate(today) : t.due_date.slice(0, 10),
       label: overdue ? 'Tarefa atrasada' : 'Tarefa',
       title: t.task_title,
-      detail: `Para: ${WHO[t.assigned_to] ?? 'casal'}`,
+      detail: `Para: ${whoWord(t.assigned_to)}`,
       tone: 'azul',
       overdue,
       task: t,
@@ -84,7 +85,7 @@ export function buildUpcoming(input: { consultations: Consultation[]; tasks: Par
       const due = dueOf(t, c.event_at);
       if (!due) continue;
       if (isOverdue(due, today)) continue;
-      items.push({ id: `celebracao-tarefa-${t.id}`, day: due, label: c.title, title: t.title, detail: `Para: ${WHO[t.assigned_to ?? 'casal']}`, tone: 'rosa', celebration: c, celebrationTask: true });
+      items.push({ id: `celebracao-tarefa-${t.id}`, day: due, label: c.title, title: t.title, detail: `Para: ${whoWord(t.assigned_to ?? 'casal')}`, tone: 'rosa', celebration: c, celebrationTask: true });
     }
   }
 

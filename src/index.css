@@ -449,7 +449,8 @@
 
 /* ---- Botão "+ Registrar": o rosa da mãe e o azul do pai se misturando ---- */
 .tt-registrar {
-  background: linear-gradient(110deg, #d6336a 0%, #a8459e 48%, #2f78c4 100%);
+  /* As duas cores do casal (rosa e azul de fábrica). */
+  background: linear-gradient(110deg, var(--tt-m3, #d6336a) 0%, color-mix(in srgb, var(--tt-m3, #d6336a), var(--tt-p3, #2f78c4)) 48%, var(--tt-p3, #2f78c4) 100%);
   background-size: 220% 100%;
   box-shadow: 0 10px 22px -10px rgb(214 51 106 / 0.6), 0 8px 20px -12px rgb(47 120 196 / 0.7);
   animation: tt-fluxo 5s ease-in-out infinite alternate;
@@ -601,6 +602,66 @@
   --c-rosa: #3f51c6;
   --c-rosa-strong: #31409e;
   --c-rosa-soft: #e7e9fb;
+}
+
+/*
+  Cada casal do seu jeito (lib/couple.ts): a cor escolhida por cada pessoa.
+  data-cor-mae e data-cor-pai pintam o que é de cada uma e a metade dela no
+  coração; data-cor-eu pinta o app de quem está usando. Sem escolha, nada muda.
+*/
+:root[data-cor-mae='rosa'] { --c-mae: #c93d64; --c-mae-soft: #ffe6ee; --tt-m1: #ffd0dc; --tt-m2: #ff7fa0; --tt-m3: #e64d78; }
+:root[data-cor-pai='rosa'] { --c-pai: #c93d64; --c-pai-soft: #ffe6ee; --tt-p1: #ffd0dc; --tt-p2: #ff7fa0; --tt-p3: #e64d78; }
+:root[data-cor-eu='rosa'],
+:root[data-cor-eu='rosa'] .tt-claro { --c-rosa: #c93d64; --c-rosa-strong: #a52f51; --c-rosa-soft: #ffe6ee; }
+:root[data-cor-mae='anil'] { --c-mae: #3f51c6; --c-mae-soft: #e7e9fb; --tt-m1: #dfe3fb; --tt-m2: #8792ea; --tt-m3: #3f51c6; }
+:root[data-cor-pai='anil'] { --c-pai: #3f51c6; --c-pai-soft: #e7e9fb; --tt-p1: #dfe3fb; --tt-p2: #8792ea; --tt-p3: #3f51c6; }
+:root[data-cor-eu='anil'],
+:root[data-cor-eu='anil'] .tt-claro { --c-rosa: #3f51c6; --c-rosa-strong: #31409e; --c-rosa-soft: #e7e9fb; }
+:root[data-cor-mae='verde'] { --c-mae: #1f7a6d; --c-mae-soft: #def2ee; --tt-m1: #cdeee8; --tt-m2: #4fbfae; --tt-m3: #1f7a6d; }
+:root[data-cor-pai='verde'] { --c-pai: #1f7a6d; --c-pai-soft: #def2ee; --tt-p1: #cdeee8; --tt-p2: #4fbfae; --tt-p3: #1f7a6d; }
+:root[data-cor-eu='verde'],
+:root[data-cor-eu='verde'] .tt-claro { --c-rosa: #1f7a6d; --c-rosa-strong: #186156; --c-rosa-soft: #def2ee; }
+:root[data-cor-mae='lilas'] { --c-mae: #7b4bb7; --c-mae-soft: #f1e8fb; --tt-m1: #ecdcfb; --tt-m2: #b583e3; --tt-m3: #7b4bb7; }
+:root[data-cor-pai='lilas'] { --c-pai: #7b4bb7; --c-pai-soft: #f1e8fb; --tt-p1: #ecdcfb; --tt-p2: #b583e3; --tt-p3: #7b4bb7; }
+:root[data-cor-eu='lilas'],
+:root[data-cor-eu='lilas'] .tt-claro { --c-rosa: #7b4bb7; --c-rosa-strong: #623a95; --c-rosa-soft: #f1e8fb; }
+:root[data-cor-mae='laranja'] { --c-mae: #a9531a; --c-mae-soft: #fdeadb; --tt-m1: #fbe0cc; --tt-m2: #f0975a; --tt-m3: #b85c1e; }
+:root[data-cor-pai='laranja'] { --c-pai: #a9531a; --c-pai-soft: #fdeadb; --tt-p1: #fbe0cc; --tt-p2: #f0975a; --tt-p3: #b85c1e; }
+:root[data-cor-eu='laranja'],
+:root[data-cor-eu='laranja'] .tt-claro { --c-rosa: #a9531a; --c-rosa-strong: #8a4314; --c-rosa-soft: #fdeadb; }
+:root[data-cor-mae='ouro'] { --c-mae: #85690a; --c-mae-soft: #f8efcd; --tt-m1: #f6ebbf; --tt-m2: #dcbc45; --tt-m3: #9a7a10; }
+:root[data-cor-pai='ouro'] { --c-pai: #85690a; --c-pai-soft: #f8efcd; --tt-p1: #f6ebbf; --tt-p2: #dcbc45; --tt-p3: #9a7a10; }
+:root[data-cor-eu='ouro'],
+:root[data-cor-eu='ouro'] .tt-claro { --c-rosa: #85690a; --c-rosa-strong: #6b5408; --c-rosa-soft: #f8efcd; }
+@media (prefers-color-scheme: dark) {
+  :root[data-cor-mae='rosa'] { --c-mae: #f08aa6; --c-mae-soft: color-mix(in oklab, #f08aa6 16%, var(--c-surface)); }
+  :root[data-cor-pai='rosa'] { --c-pai: #f08aa6; --c-pai-soft: color-mix(in oklab, #f08aa6 16%, var(--c-surface)); }
+  :root[data-cor-eu='rosa'] { --c-rosa: #f08aa6; --c-rosa-strong: #f6a9be; --c-rosa-soft: color-mix(in oklab, #f08aa6 16%, var(--c-surface)); }
+  :root[data-cor-mae='anil'] { --c-mae: #9aa6f3; --c-mae-soft: color-mix(in oklab, #9aa6f3 16%, var(--c-surface)); }
+  :root[data-cor-pai='anil'] { --c-pai: #9aa6f3; --c-pai-soft: color-mix(in oklab, #9aa6f3 16%, var(--c-surface)); }
+  :root[data-cor-eu='anil'] { --c-rosa: #9aa6f3; --c-rosa-strong: #b9c1f7; --c-rosa-soft: color-mix(in oklab, #9aa6f3 16%, var(--c-surface)); }
+  :root[data-cor-mae='verde'] { --c-mae: #6cc9bb; --c-mae-soft: color-mix(in oklab, #6cc9bb 16%, var(--c-surface)); }
+  :root[data-cor-pai='verde'] { --c-pai: #6cc9bb; --c-pai-soft: color-mix(in oklab, #6cc9bb 16%, var(--c-surface)); }
+  :root[data-cor-eu='verde'] { --c-rosa: #6cc9bb; --c-rosa-strong: #94d9ce; --c-rosa-soft: color-mix(in oklab, #6cc9bb 16%, var(--c-surface)); }
+  :root[data-cor-mae='lilas'] { --c-mae: #c3a0ee; --c-mae-soft: color-mix(in oklab, #c3a0ee 16%, var(--c-surface)); }
+  :root[data-cor-pai='lilas'] { --c-pai: #c3a0ee; --c-pai-soft: color-mix(in oklab, #c3a0ee 16%, var(--c-surface)); }
+  :root[data-cor-eu='lilas'] { --c-rosa: #c3a0ee; --c-rosa-strong: #d5bdf4; --c-rosa-soft: color-mix(in oklab, #c3a0ee 16%, var(--c-surface)); }
+  :root[data-cor-mae='laranja'] { --c-mae: #eda066; --c-mae-soft: color-mix(in oklab, #eda066 16%, var(--c-surface)); }
+  :root[data-cor-pai='laranja'] { --c-pai: #eda066; --c-pai-soft: color-mix(in oklab, #eda066 16%, var(--c-surface)); }
+  :root[data-cor-eu='laranja'] { --c-rosa: #eda066; --c-rosa-strong: #f3bd93; --c-rosa-soft: color-mix(in oklab, #eda066 16%, var(--c-surface)); }
+  :root[data-cor-mae='ouro'] { --c-mae: #dcc05a; --c-mae-soft: color-mix(in oklab, #dcc05a 16%, var(--c-surface)); }
+  :root[data-cor-pai='ouro'] { --c-pai: #dcc05a; --c-pai-soft: color-mix(in oklab, #dcc05a 16%, var(--c-surface)); }
+  :root[data-cor-eu='ouro'] { --c-rosa: #dcc05a; --c-rosa-strong: #e8d38a; --c-rosa-soft: color-mix(in oklab, #dcc05a 16%, var(--c-surface)); }
+}
+
+/* As cores do símbolo, das duas metades. */
+@layer components {
+  .tt-m1 { stop-color: var(--tt-m1, #ffd0dc); }
+  .tt-m2 { stop-color: var(--tt-m2, #ff7fa0); }
+  .tt-m3 { stop-color: var(--tt-m3, #e64d78); }
+  .tt-p1 { stop-color: var(--tt-p1, #cfe8ff); }
+  .tt-p2 { stop-color: var(--tt-p2, #5fb0f5); }
+  .tt-p3 { stop-color: var(--tt-p3, #2f84d6); }
 }
 
 /*

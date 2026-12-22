@@ -1,3 +1,4 @@
+import { genderOf } from './couple';
 import type { Checkin, Mood } from '../hooks/useGestationData';
 import type { Author } from '../types';
 
@@ -12,7 +13,8 @@ export const MOODS: Array<{ id: Mood; mae: string; pai: string; face: string }> 
 ];
 
 export const moodOf = (id: Mood) => MOODS.find(m => m.id === id)!;
-export const moodLabel = (mood: Mood, role: Author) => moodOf(mood)[role === 'pai' ? 'pai' : 'mae'];
+/** O rótulo no gênero de quem sente (os campos `mae`/`pai` são o feminino e o masculino). */
+export const moodLabel = (mood: Mood, role: Author) => moodOf(mood)[genderOf(role) === 'm' ? 'pai' : 'mae'];
 
 /** Uma cor por humor, igual no calendário da Agenda, no Diário → Humor e nas legendas. */
 export const MOOD_COLOR: Record<Mood, { text: string; bg: string }> = {

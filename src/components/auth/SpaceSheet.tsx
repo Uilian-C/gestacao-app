@@ -14,6 +14,8 @@ import { LegalLinks } from './AuthScreen';
 import Avatar from '../Avatar';
 import NotificationSettings from '../NotificationSettings';
 import SoundToggle from '../SoundToggle';
+import { colorOf, type CoupleColor } from '../../lib/couple';
+import IdentityFields from './IdentityFields';
 
 interface Props {
   me: Me;
@@ -76,6 +78,13 @@ export default function SpaceSheet({ me, family, onClose, onFamilyChange, onSign
       setError('Não foi possível copiar. Selecione o link e copie manualmente.');
     }
   };
+
+  const [called, setCalled] = useState(() => family.members.find(m => m.me)?.called ?? '');
+  const saveIdentity = (change: { called?: string; color?: CoupleColor }) =>
+    act(async () => {
+      const res = await api.family('setIdentity', change);
+      onFamilyChange(res.family);
+    });
 
   const changeRole = (role: Author) =>
     act(async () => {
@@ -171,7 +180,7 @@ export default function SpaceSheet({ me, family, onClose, onFamilyChange, onSign
                     {m.name} {m.me && <span className="text-ink-mute font-normal">(você)</span>}
                   </p>
                   <p className="text-xs text-ink-mute truncate">
-                    {ROLE_LABEL[m.role]}
+                    {m.called || ROLE_LABEL[m.role]}
                   </p>
                 </div>
                 {!m.me && others.length > 0 && (
@@ -289,9 +298,25 @@ export default function SpaceSheet({ me, family, onClose, onFamilyChange, onSign
               </button>
             </div>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-ink-soft">Seu papel nos registros</p>
-            <Segmented label="Seu papel" size="sm" value={family.role} onChange={changeRole} options={[{ value: 'mae', label: 'Mãe' }, { value: 'pai', label: 'Pai' }]} />
+          {family.journey !== 'solidaria' && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-ink-soft">Nesta gestação, você é</p>
+              <Segmented label="Seu lugar nesta gestação" size="sm" value={family.role} onChange={changeRole} options={[{ value: 'mae', label: 'Quem gesta' }, { value: 'pai', label: 'Quem acompanha' }]} />
+            </div>
+          )}
+          <div className="pt-2 space-y-3">
+            <IdentityFields
+              called={called}
+              onCalled={setCalled}
+              color={self ? colorOf(self) : null}
+              onColor={color => saveIdentity({ color })}
+              taken={others.length ? colorOf(others[0]) : null}
+            />
+            {called.trim() !== (self?.called ?? '') && (
+              <Button className="w-full" disabled={busy} onClick={() => saveIdentity({ called: called.trim() })}>
+                Salvar como o bebê chama
+              </Button>
+            )}
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
             <Button tone="ghost" onClick={onSignOut}>

@@ -50,7 +50,7 @@ export const GET = endpoint(async request => {
     const [profile, members, ...tables] = await Promise.all([
       query('SELECT * FROM families WHERE id = $1', [fid]),
       query(
-        `SELECT u.name, u.email, m.role, m.joined_at FROM family_members m JOIN "user" u ON u.id = m.user_id WHERE m.family_id = $1 ORDER BY m.joined_at`,
+        `SELECT u.name, u.email, m.role, to_jsonb(m)->>'called' AS como_o_bebe_chama, to_jsonb(m)->>'color' AS cor, m.joined_at FROM family_members m JOIN "user" u ON u.id = m.user_id WHERE m.family_id = $1 ORDER BY m.joined_at`,
         [fid],
       ),
       ...DATA_TABLES.map(t => query(`SELECT * FROM ${t} WHERE family_id = $1 ORDER BY ${t === 'birth_plan' ? 'updated_at' : 'created_at'}`, [fid]).catch(() => [])),

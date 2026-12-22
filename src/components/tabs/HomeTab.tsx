@@ -51,6 +51,7 @@ import { RITUAL_FROM_HOUR } from '../../lib/ritual';
 import { isTwins, type Espera } from '../../lib/espera';
 import { EsperaCard } from '../espera/Espera';
 import { countdownCard, weekCard, type CardContent, type ShareKind } from '../../lib/shareCard';
+import { calledOf, forWhom, isSolidaria } from '../../lib/couple';
 
 /** Para onde o Início leva (abas e partes delas). */
 export type HomeTarget = 'diario' | 'mural' | 'livro' | 'humor' | 'barriga' | 'medidas' | 'saude' | 'graficos' | 'jornada' | 'tarefas' | 'exames' | 'agenda' | 'celebracoes' | 'parto';
@@ -302,6 +303,7 @@ export default function HomeTab(props: Props) {
   const chapter = props.book?.length ? bookMonths(props.book)[0] : undefined;
   const freshPage = props.book?.length ? freshChapter(props.book, props.dumDate, now) : null;
   const dadFirst = props.role === 'pai';
+  const forPartner = { label: forWhom('pai'), tone: 'text-azul-strong', Icon: HandHeart, ...weekCards(props.currentWeek).partner };
   // A última lembrança que os dois veem (o Mural, num cartão).
   const lastMemory = props.journal.find(e => e.visibility !== 'private');
   const discovery = discoveryOf(dayOfPregnancy, babyName);
@@ -392,7 +394,7 @@ export default function HomeTab(props: Props) {
                   <>DPP foi em {age.dpp.toLocaleDateString('pt-BR')}</>
                 )}
               </span>
-              <button onClick={() => setEditingDum(v => !v)} aria-label="Alterar a DUM" className="w-7 h-7 rounded-full hover:bg-surface/60 flex items-center justify-center">
+              <button onClick={() => setEditingDum(v => !v)} aria-label={isSolidaria() ? 'Alterar a data prevista' : 'Alterar a DUM'} className="w-7 h-7 rounded-full hover:bg-surface/60 flex items-center justify-center">
                 <Pencil className="w-3 h-3" />
               </button>
               {props.onShare && selectedWeek === currentWeek && !wrapped && age.daysToDpp >= 0 && (
@@ -471,7 +473,7 @@ export default function HomeTab(props: Props) {
           )
         )}
         <button type="button" onClick={() => setSheet('semana')} className="inline-flex items-center gap-1 px-1 text-[13.5px] font-bold text-ink-soft hover:text-ink">
-          A semana {currentWeek}: o bebê, seu corpo e o pai <ChevronRight className="w-3.5 h-3.5" aria-hidden />
+          A semana {currentWeek}: {isSolidaria() ? 'o bebê e a gestação' : `o bebê, seu corpo e ${calledOf('pai') === 'Pai' ? 'o pai' : calledOf('pai')}`} <ChevronRight className="w-3.5 h-3.5" aria-hidden />
         </button>
       </section>
 
@@ -592,9 +594,10 @@ export default function HomeTab(props: Props) {
           <div className="space-y-4">
             {[
               { label: 'O bebê', tone: 'text-rosa-strong', Icon: Baby, title: weekInfo(currentWeek).milestone, text: null as string | null },
-              ...(dadFirst ? [{ label: 'Para o pai', tone: 'text-azul-strong', Icon: HandHeart, ...weekCards(currentWeek).partner }] : []),
-              { label: 'Seu corpo', tone: 'text-coral-strong', Icon: Footprints, ...weekCards(currentWeek).body },
-              ...(dadFirst ? [] : [{ label: 'Para o pai', tone: 'text-azul-strong', Icon: HandHeart, ...weekCards(currentWeek).partner }]),
+              // Na barriga solidária o casal todo acompanha: sem cartão só para uma das pessoas.
+              ...(dadFirst && !isSolidaria() ? [forPartner] : []),
+              { label: isSolidaria() ? 'Quem carrega o bebê' : 'Seu corpo', tone: 'text-coral-strong', Icon: Footprints, ...weekCards(currentWeek).body },
+              ...(dadFirst || isSolidaria() ? [] : [forPartner]),
             ].map(c => (
               <section key={c.label} className="space-y-1">
                 <p className={`flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wide ${c.tone}`}>

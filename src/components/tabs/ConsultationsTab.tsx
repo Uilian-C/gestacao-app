@@ -22,6 +22,7 @@ import { linkableItems, suggestPlanItem, type JourneyItem } from '../../lib/jour
 import { InsightList } from '../InsightList';
 import { inputClass } from '../styles';
 import { Button, Chip, Field, Pill } from '../ui';
+import { calledLower } from '../../lib/couple';
 
 export interface ReportRequest {
   specialtyId: SpecialtyId;
@@ -761,7 +762,7 @@ function ReportDocument({ report: r, ficha, labor, parts }: { report: Consultati
                   <span className="w-5 h-5 mt-0.5 rounded border-2 border-ink-mute shrink-0" aria-hidden />
                   <div className="flex-1">
                     <p className="text-ink font-semibold">{q.questions_to_ask}</p>
-                    <p className="text-xs text-ink-mute">{q.category} · anotada por {q.created_by === 'pai' ? 'pai' : 'mãe'} em {formatBR(q.created_at)}</p>
+                    <p className="text-xs text-ink-mute">{q.category} · anotada por {calledLower(q.created_by === 'pai' ? 'pai' : 'mae')} em {formatBR(q.created_at)}</p>
                     <div className="hidden print:block border-b border-ink-mute/40 h-6" />
                   </div>
                 </li>

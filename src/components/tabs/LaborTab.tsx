@@ -264,7 +264,7 @@ function KickCounter({ currentWeek, kickSessions, available, busy, onSaveKicks, 
         {currentWeek < 28 && <p className="text-sm text-ink-mute">A contagem costuma começar a partir de 28 semanas, quando o obstetra orientar.</p>}
         {!run ? (
           <div className="space-y-4 py-4">
-            <p className="text-ink-soft max-w-sm mx-auto">Num momento em que o bebê costuma estar ativo, a mãe deita de lado e o casal conta cada movimento até chegar à meta.</p>
+            <p className="text-ink-soft max-w-sm mx-auto">Num momento em que o bebê costuma estar ativo, quem está grávida deita de lado e o casal conta cada movimento até chegar à meta.</p>
             <Button onClick={() => setRun({ startedAt: new Date().toISOString(), kicks: 0, target: 10 })} className="!px-8 !py-3 !text-base">
               <Footprints className="w-5 h-5" /> Começar contagem
             </Button>
