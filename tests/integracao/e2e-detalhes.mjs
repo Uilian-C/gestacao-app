@@ -1,5 +1,5 @@
 // Detalhes em janela: tocar num registro abre tudo o que foi anotado, com Editar e Excluir.
-import { check, finish, launch, OUT, phone, quickAccount , openCare } from './lib.mjs';
+import { check, finish, launch, OUT, phone, quickAccount , openCare, goTab } from './lib.mjs';
 
 const b = await launch();
 const p = await phone(b);
@@ -16,7 +16,7 @@ await post({ op: 'createConsultation', scheduledAt: `${await inDays(2)}T12:30:00
 for (const [n, intensity] of [[-6, 2], [-3, 4], [-1, 3]]) await post({ op: 'createSymptom', week: 22, date: await inDays(n), name: 'Azia', intensity, category: 'Digestivo', notes: null, timeOfDay: 'noite' });
 await p.reload();
 const dlg = p.getByRole('dialog');
-const tab = name => p.getByRole('button', { name: new RegExp(`^${name}`) }).first().click();
+const tab = name => goTab(p, name);
 
 // ---- Sintoma: detalhes, cuidado, editar, excluir (Cuidados → Sintomas) ----
 await openCare(p, 'Sintomas');
@@ -47,7 +47,7 @@ check(true, 'peso editado');
 await p.keyboard.press('Escape');
 
 // ---- Momento: editar (Diário) ----
-await tab('Diário');
+await tab('Livro');
 await p.getByRole('button', { name: /^Momento de .*: ver detalhes/ }).first().click();
 await dlg.getByRole('button', { name: 'Editar' }).click();
 await dlg.getByLabel('O que aconteceu?').fill('Sentimos o bebê mexer pela primeira vez!');

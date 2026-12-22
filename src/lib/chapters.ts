@@ -215,7 +215,7 @@ export function buildBook(input: BookInput): Chapter[] {
       return top ? [{ role, mood: top }] : [];
     });
     let moodNote: string;
-    if (!mood) moodNote = open ? 'Como vocês estão nesta semana? Um toque no humor, no Início, já entra nesta página.' : 'Ninguém contou como estava nesta semana. Um toque no humor, no Início, deixa as próximas páginas mais vivas.';
+    if (!mood) moodNote = open ? 'Como vocês estão nesta semana? Um toque no humor, no Hoje, já entra nesta página.' : 'Ninguém contou como estava nesta semana. Um toque no humor, no Hoje, deixa as próximas páginas mais vivas.';
     else if (LIGHT.includes(mood) && prevMood && !LIGHT.includes(prevMood)) moodNote = 'O coração ficou mais leve do que na semana passada.';
     else if (!LIGHT.includes(mood) && prevMood && LIGHT.includes(prevMood)) moodNote = 'Uma semana mais pesada que a anterior. Cuidem um do outro: vai passar.';
     else moodNote = MOOD_NOTE[mood];

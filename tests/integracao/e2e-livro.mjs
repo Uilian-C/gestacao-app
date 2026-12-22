@@ -32,7 +32,7 @@ await mae.locator('section[aria-labelledby="hoje-titulo"]').waitFor({ timeout: 1
 check((await mae.locator('section[aria-labelledby="hoje-titulo"]').getByRole('button', { name: /Qual vai ser o nome\?/ }).count()) === 0, 'o "Qual vai ser o nome?" não entra no "Para hoje"');
 await mae.screenshot({ path: `${OUT}nomes-inicio.png` });
 
-await mae.getByRole('button', { name: /^Diário/ }).first().click();
+await mae.getByRole('button', { name: /^Livro/ }).first().click();
 const tabs = mae.getByRole('navigation', { name: 'Pastas do diário' });
 check((await tabs.getByRole('button').count()) === 2, 'o Diário tem dois lugares: Livro (com as pastas) e Mural');
 await tabs.getByRole('button', { name: 'Mural' }).click();
@@ -178,7 +178,7 @@ check((await escolha.getByRole('button', { name: /Semana 21/ }).getAttribute('ar
 await escolha.getByRole('button', { name: 'Fechar' }).click();
 
 // ---- No Início: o nome do bebê e o livro no coração ----
-await mae.getByRole('button', { name: /^Início/ }).first().click();
+await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 const topo = mae.getByRole('region', { name: 'Semana da gestação' });
 check(await topo.getByText('Helena', { exact: true }).isVisible(), 'o nome do bebê aparece no Início');
 const chamada = mae.locator('section[aria-labelledby="voces-titulo"]').getByRole('button', { name: 'O livro de Helena: abrir' });

@@ -433,6 +433,20 @@
   .tt-onda, .tt-onda-2 { animation: none; opacity: 0; }
 }
 
+/* ---- Guardou: o coração bate duas vezes (tum-tum) e para ---- */
+.tt-bate-duas {
+  display: inline-flex;
+  animation: tt-bate-duas 900ms ease-in-out 250ms 1;
+}
+@keyframes tt-bate-duas {
+  0%, 40%, 100% { transform: scale(1); }
+  18% { transform: scale(1.3); }
+  62% { transform: scale(1.22); }
+  82% { transform: scale(1); }
+}
+.tt-acesa, .tt-apagada { transition: opacity 500ms ease, filter 500ms ease; }
+.tt-apagada { filter: grayscale(1); opacity: 0.35; }
+
 /* ---- Botão "+ Registrar": o rosa da mãe e o azul do pai se misturando ---- */
 .tt-registrar {
   background: linear-gradient(110deg, #d6336a 0%, #a8459e 48%, #2f78c4 100%);

@@ -723,7 +723,7 @@ function partnerMessage(o: Op, createdId?: string): Omit<PushPayload, 'title'> &
     case 'createSymptom':
       return { action: 'registrou um sintoma', body: 'Toque para ver e deixar um carinho.', url: '/?aba=saude', tag: 'parceiro-diario' };
     case 'createMetric':
-      return { action: 'registrou uma medição', body: 'Peso ou pressão: veja em Cuidados, na parte de saúde.', url: '/?aba=saude', tag: 'parceiro-medicao' };
+      return { action: 'registrou uma medição', body: 'Peso ou pressão: veja em Cuidar, na parte de saúde.', url: '/?aba=saude', tag: 'parceiro-medicao' };
     case 'createConsultation':
       return { action: APPOINTMENT_TEXT[o.kind ?? 'consulta'], body: 'Toque para ver data, hora e endereço.', url: '/?aba=proximos', tag: 'parceiro-consulta' };
     case 'createQuestion':
@@ -765,7 +765,7 @@ function partnerMessage(o: Op, createdId?: string): Omit<PushPayload, 'title'> &
     case 'hug':
       return { action: 'mandou um abraço', body: 'Toque para ver como vocês estão hoje.', url: '/', tag: 'abraco' };
     case 'checkin':
-      return o.mood ? { action: 'contou como está hoje', body: 'Toque para ver no Início.', url: '/', tag: 'checkin' } : null;
+      return o.mood ? { action: 'contou como está hoje', body: 'Toque para ver no Hoje.', url: '/', tag: 'checkin' } : null;
     case 'closeDay': {
       const quote = o.body.length > 60 ? `${o.body.slice(0, 59).trimEnd()}…` : o.body;
       return { action: quote ? `fechou o dia: "${quote}"` : 'fechou o dia', body: 'E o seu? Um minuto para fechar o Tumtum de hoje.', url: '/?ritual=1', tag: 'ritual' };

@@ -1,13 +1,13 @@
 // Agendamentos no celular: ultrassom marcado vai para a Agenda; depois da data,
 // "Guardar resultado" abre o formulário preenchido; resultados avulsos também
 // entram no calendário.
-import { check, finish, launch, OUT, phone, quickAccount, openRecord } from './lib.mjs';
+import { check, finish, launch, OUT, phone, quickAccount, openRecord, goTab } from './lib.mjs';
 
 const b = await launch();
 const p = await phone(b);
 await quickAccount(p); // DUM 15/05/2026
 const dlg = p.getByRole('dialog');
-const tab = name => p.getByRole('button', { name: new RegExp(`^${name}(\\s|$)`) }).first().click();
+const tab = name => goTab(p, name);
 const iso = n => p.evaluate(n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); }, n);
 const yesterday = await iso(-1);
 const api = path => p.evaluate(async path => (await fetch(path)).json(), path);
@@ -36,7 +36,7 @@ check(await missing.getByRole('button', { name: 'Guardar resultado' }).isVisible
 await p.screenshot({ path: `${OUT}agendados.png`, fullPage: true });
 
 // ---- Início pede o resultado ----
-await tab('Início');
+await tab('Hoje');
 const falta = p.locator('section[aria-labelledby="hoje-titulo"]').getByRole('button', { name: /Falta guardar 1 resultado/ });
 check(await falta.getByText('Ultrassom morfológico').isVisible(), 'Início lembra de guardar o resultado, no "Para hoje"');
 
@@ -82,7 +82,7 @@ check(await p.getByText(/resultado guardado/).first().isVisible(), 'em "Já acon
 await p.getByRole('button', { name: /Ultrassom morfológico do 2º trimestre/ }).first().click();
 check(await dlg.getByRole('button', { name: 'Ver resultado' }).isVisible(), 'detalhe do agendamento oferece "Ver resultado"');
 await p.keyboard.press('Escape');
-await tab('Início');
+await tab('Hoje');
 check((await p.getByText(/Falta guardar/).count()) === 0, 'Início para de pedir o resultado');
 await b.close();
 finish();

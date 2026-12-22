@@ -46,7 +46,7 @@ const RANGES: Array<{ from: number; body: WeekCard; partner: WeekCard }> = [
   },
   {
     from: 37,
-    body: { title: 'Contrações de treino', text: 'Ficam mais frequentes. A aba Parto ajuda a diferenciar das de verdade.' },
+    body: { title: 'Contrações de treino', text: 'Ficam mais frequentes. Em Cuidar, a página Parto ajuda a diferenciar das de verdade.' },
     partner: { title: 'Por perto', text: 'Telefone ligado e combinado de quando ir para a maternidade.' },
   },
 ];

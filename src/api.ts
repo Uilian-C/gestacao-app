@@ -1,3 +1,4 @@
+import { saved } from './lib/feel';
 import type { Author } from './types';
 
 // Todo acesso a dados passa pelo servidor (/api), que confere o login e o
@@ -71,12 +72,21 @@ export const api = {
   config: () => request<{ google: boolean; passwordReset: boolean }>('/api/config'),
   data: <T>() => request<T>('/api/data'),
   /** Gravações: { op: 'createTask', ... }. Ver api/data.ts para a lista. */
-  mutate: (op: string, payload: Record<string, unknown> = {}) => request<{ ok: true; data?: unknown }>('/api/data', { op, ...payload }),
+  mutate: (op: string, payload: Record<string, unknown> = {}) =>
+    request<{ ok: true; data?: unknown }>('/api/data', { op, ...payload }).then(res => {
+      // O que a pessoa guardou (não edições nem reações) faz o coração do menu bater.
+      if (op.startsWith('create') || op === 'closeDay' || (op === 'checkin' && payload.mood)) saved();
+      return res;
+    }),
   me: () => request<Me>('/api/family'),
   account: (op: 'deleteAccount' | 'deleteSpace', confirm: string) => request<{ ok: true }>('/api/account', { op, confirm }),
   family: <T = { ok: true; family: FamilyState | null }>(op: string, payload: Record<string, unknown> = {}) => request<T>('/api/family', { op, ...payload }),
   /** Exames: create, addFile, deleteFile, delete. Ver api/exames.ts. */
-  exams: <T = { ok: true; id?: string; data?: unknown }>(op: string, payload: Record<string, unknown> = {}) => request<T>('/api/exames', { op, ...payload }),
+  exams: <T = { ok: true; id?: string; data?: unknown }>(op: string, payload: Record<string, unknown> = {}) =>
+    request<T>('/api/exames', { op, ...payload }).then(res => {
+      if (op === 'create') saved();
+      return res;
+    }),
   /** Fotos do diário: add, delete. Ver api/fotos.ts. */
   photos: (op: 'add' | 'delete', payload: Record<string, unknown>) => request<{ ok: true; data?: unknown }>('/api/fotos', { op, ...payload }),
   /** Vídeos do diário e dos exames, em pedaços: part, finish, discard. Ver api/videos.ts e lib/videos.ts. */

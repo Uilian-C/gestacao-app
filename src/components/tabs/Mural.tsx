@@ -69,7 +69,7 @@ export default function Mural(props: Props) {
             <>
               <p className="font-display text-[1.25rem] text-ink">O mural de vocês começa aqui</p>
               <p className="text-sm text-ink-soft">Uma foto da barriga, uma notícia, uma carta para o bebê: tudo aparece aqui, com abraço e conversa.</p>
-              <p className="text-sm text-ink-soft">Toquem em <strong>Registrar</strong>, no meio do menu, para guardar o primeiro.</p>
+              <p className="text-sm text-ink-soft">Toquem no <strong>coração</strong>, ao lado do menu, para guardar o primeiro.</p>
             </>
           ) : (
             <>

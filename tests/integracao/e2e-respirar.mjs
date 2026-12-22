@@ -36,6 +36,17 @@ await pai.getByRole('region', { name: 'Semana da gestação' }).waitFor();
 await pai.waitForTimeout(500);
 await pai.screenshot({ path: `${OUT}respirar-inicio-dark.png`, fullPage: true });
 
+// ---- O casal no coração: cada um acende a sua metade ----
+const cartao = mae.locator('section[aria-labelledby="checkin-titulo"]');
+const batidas = () => mae.locator('[data-batidas]').getAttribute('data-batidas');
+check(await cartao.getByRole('img', { name: 'Falta você para completar o coração' }).isVisible(), 'só o Caio contou: falta a metade da Ana');
+const antes = Number(await batidas());
+await cartao.getByRole('group', { name: 'Como você está hoje' }).getByRole('button', { name: 'Bem' }).click();
+await cartao.getByRole('img', { name: 'Os dois contaram hoje' }).waitFor({ timeout: 4000 });
+check(true, 'os dois contaram: o coração acende inteiro');
+await mae.waitForFunction(n => Number(document.querySelector('[data-batidas]')?.getAttribute('data-batidas')) > n, antes, { timeout: 4000 });
+check(true, 'guardar faz o coração do menu bater');
+
 // ---- O tum-tum que se vê ----
 const abraco = mae.getByRole('button', { name: /Mandar um abraço/ }).first();
 await abraco.scrollIntoViewIfNeeded();
@@ -48,7 +59,7 @@ await mae.locator('[data-tumtum]').first().waitFor({ state: 'detached', timeout:
 check(true, 'e ele some sozinho em menos de um segundo e meio');
 
 // ---- Diário: Livro (com as pastas) e Mural ----
-await mae.getByRole('navigation', { name: 'Seções' }).last().getByRole('button', { name: /^Diário/ }).click();
+await mae.getByRole('navigation', { name: 'Seções' }).last().getByRole('button', { name: /^Livro/ }).click();
 const partes = mae.getByRole('group', { name: 'Parte do diário' });
 await partes.waitFor();
 check((await partes.getByRole('button').count()) === 2 && (await partes.getByRole('button', { name: 'Fichário' }).count()) === 0, 'o Diário tem duas partes: Livro e Mural');

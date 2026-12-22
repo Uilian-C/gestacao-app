@@ -78,7 +78,7 @@ for (let i = 0; i < 20 && (await events('cartao_semana')) === before.semana; i++
 check((await events('cartao_semana')) === before.semana + 1, 'o servidor conta o cartão compartilhado');
 
 // ---- O livro impresso: abrir "Montar o livro" conta o interesse (a pré-venda tem o próprio teste) ----
-await mae.getByRole('button', { name: /^Diário/ }).first().click();
+await mae.getByRole('button', { name: /^Livro/ }).first().click();
 await mae.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: 'Livro' }).click();
 const montar = mae.getByRole('button', { name: 'Montar o livro' });
 await montar.waitFor();

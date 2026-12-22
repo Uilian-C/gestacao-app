@@ -8,6 +8,7 @@ import { BIRTH_TYPE, PLAN_SECTIONS, planProgress, planToText, toPlan, type Birth
 import { formatBR, parseTimestamp, toISODate } from '../../lib/dates';
 import { formatDuration, laborStatus, summarizeKicks, timeContractions, type LaborStatus } from '../../lib/labor';
 import type { Author, BirthPlanRecord, Contraction, KickSession } from '../../types';
+import BackToCare from '../care/BackToCare';
 import AlertSigns from '../AlertSigns';
 import AuthorBadge from '../AuthorBadge';
 import Sheet from '../Sheet';
@@ -18,6 +19,7 @@ type Tool = 'movimentos' | 'contracoes' | 'plano' | 'mala';
 type BagGroupId = 'mae' | 'bebe' | 'acompanhante';
 
 interface Props {
+  onBack: () => void;
   author: Author;
   currentWeek: number;
   motherName: string | null;
@@ -172,6 +174,7 @@ function LaborHome(props: Props & { onOpen: (t: Tool) => void }) {
 
   return (
     <div className="space-y-5">
+      <BackToCare onBack={props.onBack} />
       {/* A fase de agora, com o caminho até o colo. */}
       <section aria-label="A fase de vocês" className="rounded-[28px] bg-gradient-to-br from-rosa-soft via-lilas-soft/70 to-azul-soft/50 p-5 space-y-4">
         <div>

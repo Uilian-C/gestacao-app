@@ -57,7 +57,7 @@ await mae.screenshot({ path: `${OUT}presente-aberto.png` });
 await desde.getByRole('button', { name: /^Desde a última vez/ }).click();
 await mae.getByText('Cantei para você hoje').first().waitFor();
 check(true, '"Desde a última vez" leva ao Mural');
-await mae.getByRole('button', { name: /^Início/ }).first().click();
+await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 check((await mae.getByText('Desde a última vez').count()) === 0, 'depois de vista, a linha some');
 await mae.reload();
 check((await mae.getByRole('button', { name: /abrir o presente/ }).count()) === 0 && (await mae.getByText('Desde a última vez').count()) === 0, 'o presente abre uma vez só por semana');

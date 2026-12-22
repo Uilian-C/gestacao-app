@@ -1,5 +1,5 @@
 // O calendário fluido: o Mês rolando, o Ano com a gestação, a folha do dia, os filtros e o atalho do Início.
-import { check, finish, launch, OUT, phone, quickAccount } from './lib.mjs';
+import { check, finish, launch, OUT, phone, quickAccount, openAgenda } from './lib.mjs';
 
 const b = await launch();
 const p = await phone(b);
@@ -19,15 +19,15 @@ await p.reload();
 // ---- O calendário mora na Agenda (o Início não repete a semana em bolinhas) ----
 check((await p.getByRole('region', { name: 'Esta semana no calendário' }).count()) === 0, 'o Início não tem mais a faixa da semana');
 const label2 = await p.evaluate(n => { const d = new Date(Date.now() + n * 86_400_000); return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); }, 2);
-await p.getByRole('button', { name: /^Agenda/ }).first().click();
+await openAgenda(p);
 await p.getByRole('button', { name: /^Calendário/ }).first().click();
 await p.getByRole('group', { name: 'Filtrar o calendário' }).waitFor();
 check((await p.getByRole('dialog').count()) === 0, 'Agenda → Calendário abre o calendário, sem abrir um dia');
 await p.screenshot({ path: `${OUT}calendario-inicio.png` });
 check(await p.getByRole('button', { name: /^Próximos/ }).isVisible() && (await p.getByRole('button', { name: /^Tarefas/ }).first().isVisible()), 'as abas da Agenda continuam à vista');
 // O menu Agenda volta para "Próximos".
-await p.getByRole('button', { name: /^Início/ }).first().click();
-await p.getByRole('button', { name: /^Agenda/ }).first().click();
+await p.getByRole('button', { name: /^Hoje/ }).first().click();
+await openAgenda(p);
 check((await p.getByRole('button', { name: /^Próximos/ }).getAttribute('aria-pressed')) === 'true' || (await p.getByRole('button', { name: /^Próximos/ }).getAttribute('aria-selected')) === 'true' || (await p.getByRole('group', { name: 'Filtrar o calendário' }).count()) === 0, 'o menu Agenda abre em Próximos');
 // Tocar num dia do calendário abre a folha daquele dia.
 await p.getByRole('button', { name: /^Calendário/ }).first().click();
@@ -64,7 +64,7 @@ check((await p.evaluate(() => window.scrollY)) < 5, 'e a página não se move');
 await p.screenshot({ path: `${OUT}calendario-mes-rolando.png` });
 
 // ---- Filtros: um de cada vez ----
-await p.getByRole('button', { name: 'Hoje', exact: true }).click();
+await p.getByRole('main').getByRole('button', { name: 'Hoje', exact: true }).click();
 await p.waitForTimeout(500);
 await p.getByRole('group', { name: 'Filtrar o calendário' }).getByRole('button', { name: 'Consultas e exames' }).click();
 check(!/eventos?/.test((await hoje.getAttribute('aria-label')) ?? '') && !/humor/.test((await hoje.getAttribute('aria-label')) ?? ''), 'no filtro de consultas, o momento e o humor de hoje saem de cena');
@@ -104,7 +104,7 @@ check(true, 'a visão por semana da gestação continua lá');
 const escuro = await phone(b, { colorScheme: 'dark' });
 await escuro.context().addCookies(await p.context().cookies());
 await escuro.goto(p.url());
-await escuro.getByRole('button', { name: /^Agenda/ }).first().click();
+await openAgenda(escuro);
 await escuro.getByRole('button', { name: 'Calendário', exact: true }).click();
 await escuro.getByRole('button', { name: 'Mês', exact: true }).click();
 await escuro.getByRole('gridcell', { name: new RegExp(`^${hojeLabel}, hoje`) }).waitFor();

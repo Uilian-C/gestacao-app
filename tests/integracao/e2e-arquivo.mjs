@@ -35,7 +35,7 @@ await p.context().close();
 
 // ---- Arquivo de resultados ----
 p = await phone(b);
-await quickAccount(p); // DUM 15/05/2026
+await quickAccount(p, { dum: '2026-05-15' }); // fixa: os exames abaixo têm datas fixas
 const create = body => p.evaluate(body => fetch('/api/exames', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'create', visibility: 'shared', ...body }) }), body);
 await create({ kind: 'exame', title: 'Hemograma', date: '2026-06-25', notes: 'Ferro um pouco baixo' });
 await create({ kind: 'exame', title: 'hemograma', date: '2026-10-10' });

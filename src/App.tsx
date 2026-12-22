@@ -51,6 +51,7 @@ import HomeTab, { type HomeTarget } from './components/tabs/HomeTab';
 
 import type { NewSymptom } from './components/forms/RecordForms';
 
+import BackToCare from './components/care/BackToCare';
 import CareHome from './components/care/CareHome';
 import CarePage from './components/care/CarePage';
 
@@ -101,7 +102,7 @@ import { PLAN_ITEMS } from './content/prenatalPlan';
 
 const UNDO_WINDOW_MS = 5000;
 
-const TITLE: Record<Tab, string> = { inicio: 'Tumtum', diario: 'Diário', agenda: 'Agenda', cuidados: 'Cuidados', parto: 'Parto' };
+const TITLE: Record<Tab, string> = { inicio: 'Tumtum', diario: 'Livro', agenda: 'Agenda', cuidados: 'Cuidar', parto: 'Parto' };
 
 /**
  * O que o botão "+" oferece em cada aba (o primeiro abre selecionado). No
@@ -182,7 +183,6 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
   const [pickedWeek, setPickedWeek] = useState<number | null>(null);
   const [report, setReport] = useState<ReportRequest | null>(null);
   const [diaryView, setDiaryView] = useState<DiaryView>(() => (takeViewFromUrl() === 'mural' ? 'mural' : 'livro'));
-  const [laborReset, setLaborReset] = useState(0);
   // O dia que o atalho do Início pediu para abrir no calendário.
   const [calendarFocus, setCalendarFocus] = useState<string | null>(null);
   const [agendaView, setAgendaView] = useState<AgendaView>(() => {
@@ -1036,7 +1036,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
   // Onde a aba não tem tipos próprios (Parto, a jornada, as celebrações), o Registrar oferece todos, como no Início.
   const tabModes = report || (activeTab === 'diario' && diaryView === 'celebracoes') ? [] : activeTab === 'cuidados' ? CARE_MODES[careView] : RECORD_MODES[activeTab];
   const recordModes = tabModes.length ? tabModes : RECORD_MODES.inicio;
-  /** O Registrar, no centro do menu: a pergunta do que guardar, com os tipos desta aba. */
+  /** O Registrar, ao lado do menu: a pergunta do que guardar, com os tipos desta aba. */
   const startRecord = () => {
     if (activeTab === 'diario' && tabModes.length) return writeEntry(diaryView === 'tudo' || diaryView === 'mural' || diaryView === 'livro' || diaryView === 'celebracoes' || diaryView === 'humor' ? undefined : diaryView);
     setEntryStart({});
@@ -1075,7 +1075,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           comments={comments}
           reactions={socialAvailable ? reactions : []}
           onOpen={setDetail}
-          empty={view === 'sintomas' ? 'Nenhum sintoma neste período.' : 'Nenhuma medição ainda. Toque em Registrar.'}
+          empty={view === 'sintomas' ? 'Nenhum sintoma neste período.' : 'Nenhuma medição ainda. Toquem no coração para anotar.'}
         />
       )}
     />
@@ -1097,17 +1097,15 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
         onRecord={startRecord}
         active={activeTab}
         onChange={tab => {
-          // O menu Agenda sempre começa em "Próximos"; o calendário se abre pelo atalho do Início ou pela aba dele.
-          if (tab === 'agenda' && activeTab !== 'agenda') setAgendaView('proximos');
-          // Cuidados sempre começa na página única (de onde se abre o resto).
+          // Cuidar sempre começa na página única (de onde se abre o resto).
           if (tab === 'cuidados') {
             setCareView('inicio');
             setReport(null);
           }
-          // O Parto também volta para a página das fases.
-          if (tab === 'parto') setLaborReset(n => n + 1);
           // O Diário abre no Mural quando há algo novo para ver ali (do outro, ou o post que a pessoa
           // acabou de guardar, em destaque); no resto do tempo, no Livro.
+          // Tocar de novo na aba Livro volta do Mural para o Livro.
+          if (tab === 'diario' && activeTab === 'diario') setDiaryView('livro');
           if (tab === 'diario' && activeTab !== 'diario') {
             const justPosted = journal.some(e => e.mine && e.created_at && Date.now() - parseTimestamp(e.created_at).getTime() < 30 * 60_000);
             setDiaryView(diaryNews || justPosted || freshEntry ? 'mural' : 'livro');
@@ -1115,9 +1113,9 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
           navigate(tab);
         }}
         pulse={{ diario: diaryNews }}
-        hidden={care ? ['parto'] : []}
-        // Selo só para o que pede ação: tarefas atrasadas. (As dúvidas ficam no cartão da consulta, em Cuidados.)
-        badges={{ agenda: overdueTasks }}
+        quiet={!!care}
+        // Selo só para o que pede ação: tarefas atrasadas. (As dúvidas ficam no cartão da consulta, em Cuidar.)
+        badges={{ cuidados: overdueTasks }}
       />
 
       <main className="max-w-5xl mx-auto px-4 md:px-6 pt-4 md:pt-6">
@@ -1234,6 +1232,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
 
         {activeTab === 'agenda' && (
           <>
+            <BackToCare onBack={() => openCare('inicio')} />
             <SubTabs
               label="Parte da agenda"
               value={agendaView}
@@ -1333,6 +1332,13 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
         )}
         {activeTab === 'cuidados' && !report && careView === 'inicio' && (
           <CareHome
+            onAgenda={() => {
+              setAgendaView('proximos');
+              navigate('agenda');
+            }}
+            onLabor={care ? undefined : () => navigate('parto')}
+            onNewSymptom={() => setRecording(['sintoma'])}
+            overdueTasks={overdueTasks}
             profile={profile}
             consultations={consultations}
             questions={questions}
@@ -1422,7 +1428,7 @@ export default function App({ me, family, onFamilyChange, onAccessLost, onSignOu
 
         {activeTab === 'parto' && !care && (
           <LaborTab
-            key={laborReset}
+            onBack={() => openCare('inicio')}
             author={author}
             currentWeek={currentWeek}
             motherName={data.profile.motherName}

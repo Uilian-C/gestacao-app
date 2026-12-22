@@ -3,7 +3,7 @@
 // preparar, planejado editável com o combinado da equipe, realizado com
 // agendar e "já fizemos"), encaixe automático, links com a Agenda e "revisar
 // com a equipe".
-import { check, finish, launch, OUT, phone, quickAccount, openCare, openRecord } from './lib.mjs';
+import { check, finish, launch, OUT, phone, quickAccount, openCare, openRecord, goTab } from './lib.mjs';
 
 const b = await launch();
 const p = await phone(b);
@@ -11,7 +11,7 @@ const p = await phone(b);
 const dum = new Date();
 dum.setDate(dum.getDate() - 22 * 7 - 2);
 await quickAccount(p, { dum: dum.toLocaleDateString('en-CA') });
-const tab = name => p.getByRole('button', { name: new RegExp(`^${name}(\\s|$)`) }).first().click();
+const tab = name => goTab(p, name);
 const iso = n => p.evaluate(n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); }, n);
 const api = path => p.evaluate(async path => (await fetch(path)).json(), path);
 const post = body => p.evaluate(async body => (await fetch('/api/data', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).status, body);
@@ -142,7 +142,7 @@ await p.screenshot({ path: `${OUT}jornada-equipe.png`, fullPage: false });
 await dlg.getByRole('button', { name: 'Fechar' }).click();
 
 // ---- A jornada mora em Cuidados, não no "Para hoje" ----
-await tab('Início');
+await tab('Hoje');
 check((await p.getByRole('button', { name: /itens? da jornada para conferir/ }).count()) === 0, 'a jornada não pesa no "Para hoje" do Início: ela mora em Cuidados');
 
 await b.close();

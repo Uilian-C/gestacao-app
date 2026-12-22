@@ -35,7 +35,7 @@ await mae.getByRole('button', { name: /^Ler a página nova|^Continuar|^Abrir o l
 check(true, '"Ver no livro" leva ao Livro');
 
 // ---- O humor ganha a resposta do bebê ----
-await mae.getByRole('button', { name: /^Início/ }).first().click();
+await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 const card = mae.locator('section[aria-labelledby="checkin-titulo"]');
 await card.getByRole('button', { name: 'Cansada' }).click();
 const resposta = card.getByRole('status');
@@ -48,7 +48,7 @@ await mae.screenshot({ path: `${OUT}carinho-humor.png` });
 const iso = n => mae.evaluate(n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); }, n);
 await post(mae, '/api/data', { op: 'createSymptom', week: 22, date: await iso(-2), name: 'Azia', intensity: 2, category: 'Digestivo', notes: '', timeOfDay: 'noite' });
 await mae.reload();
-await mae.getByRole('button', { name: /^Cuidados/ }).first().click();
+await mae.getByRole('button', { name: /^Cuidar/ }).first().click();
 await mae.getByRole('button', { name: 'Registrar', exact: true }).click();
 await dlg.getByRole('button', { name: /^Sintoma:/ }).click();
 await dlg.getByPlaceholder(/sentindo/).fill('Azia');
@@ -62,14 +62,14 @@ await mae.screenshot({ path: `${OUT}carinho-sintoma.png` });
 
 // ---- O pai posta: o menu Diário da mãe bate ----
 await post(pai, '/api/data', { op: 'createEntry', date: await iso(0), body: 'Senti você mexer!', visibility: 'shared', remindOn: null, folder: 'momento' });
-await mae.getByRole('button', { name: /^Início/ }).first().click();
+await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 await mae.reload();
 const menu = mae.locator('nav[aria-label="Seções"]').last();
 await menu.locator('.tt-menu-batida').waitFor({ timeout: 10000 });
 check((await menu.locator('.tt-menu-batida').count()) === 1 && (await menu.getByLabel('novidades').count()) === 1, 'o pai postou: o coração do menu Diário bate, com um pontinho');
 await menu.screenshot({ path: `${OUT}carinho-menu.png` });
-await menu.getByRole('button', { name: /^Diário/ }).click();
-await mae.getByRole('button', { name: /^Início/ }).first().click();
+await menu.getByRole('button', { name: /^Livro/ }).click();
+await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 check((await menu.locator('.tt-menu-batida').count()) === 0, 'depois de ver o Diário, o menu sossega');
 
 await b.close();

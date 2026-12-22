@@ -1,7 +1,7 @@
 // Início em 4 áreas: como está o bebê (o coração continua batendo), "Para hoje"
 // (no máximo 3 linhas, na ordem do que importa), "Vocês dois" (check-in com
 // confirmação e abraço, sem os posts do Mural) e o carrossel "Nesta semana".
-import { BASE, check, finish, launch, OUT, phone, quickAccount } from './lib.mjs';
+import { BASE, check, finish, launch, OUT, phone, quickAccount, openAgenda } from './lib.mjs';
 
 const b = await launch();
 const mae = await phone(b);
@@ -99,9 +99,9 @@ await card.getByRole('button', { name: 'Cansada' }).click();
 await mae.screenshot({ path: `${OUT}inicio-mae.png`, fullPage: true });
 
 await pai.reload();
-await pai.getByRole('button', { name: /^Diário/ }).first().click();
+await pai.getByRole('button', { name: /^Livro/ }).first().click();
 check(await pai.getByRole('article', { name: /^Dia a dia de Ana/ }).getByText('Hoje estou cansada. Dormi pouco essa noite.').isVisible(), 'o humor chega no Mural do pai, como dia a dia');
-await pai.getByRole('button', { name: /^Início/ }).first().click();
+await pai.getByRole('button', { name: /^Hoje/ }).first().click();
 const cardPai = pai.locator('section[aria-labelledby="checkin-titulo"]');
 await cardPai.getByText('Cansada', { exact: true }).waitFor({ timeout: 10000 });
 check(await cardPai.getByText(/Assuma uma tarefa da casa/).isVisible(), 'pai vê que a Ana está cansada e uma ideia de cuidado');
@@ -136,7 +136,7 @@ check((await mae.getByRole('grid').count()) === 0, 'o Diário não tem calendár
 await mae.screenshot({ path: `${OUT}humor.png`, fullPage: true });
 
 // ---- Agenda → Calendário: o humor aparece no dia, discreto ----
-await mae.getByRole('button', { name: /^Agenda(\s|$)/ }).first().click();
+await openAgenda(mae);
 await mae.getByRole('button', { name: 'Calendário' }).click();
 const hojeCal = await mae.evaluate(() => new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }));
 const celula = mae.getByRole('gridcell', { name: new RegExp(`^${hojeCal}.*humor: Ana cansada, Caio ótimo`) });
@@ -148,7 +148,7 @@ await mae.screenshot({ path: `${OUT}agenda-humor.png`, fullPage: true });
 await mae.keyboard.press('Escape');
 
 // Os posts não voltam para o Início: ficam no Mural.
-await mae.getByRole('button', { name: /^Início/ }).first().click();
+await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 check((await juntos.getByRole('button', { name: /^Dia a dia de Ana: abrir/ }).count()) === 0, 'o post do humor fica no Mural, não no Início');
 await b.close();
 finish();
