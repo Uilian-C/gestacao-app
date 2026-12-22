@@ -8,7 +8,7 @@ import { buildFicha, fichaToText, type FichaItem } from '../../lib/ficha';
 import { laborReportLines } from '../../lib/labor';
 import { planProgress, toPlan } from '../../lib/birthPlan';
 import { FichaGrid } from '../FichaBar';
-import { BMI_LABEL, GAIN_STATUS_LABEL } from '../../lib/weightGain';
+import { BMI_LABEL } from '../../lib/weightGain';
 import { PLAN_ITEMS } from '../../content/prenatalPlan';
 import { APPOINTMENT_KINDS, isConsultation, kindOf } from '../../lib/appointments';
 import type { AppointmentKind, Assignee, BirthPlanRecord, Contraction, KickSession, Consultation, HealthMetric, PartnerComment, PregnancyProfile, QuestionItem, SymptomItem } from '../../types';
@@ -725,7 +725,7 @@ function ReportDocument({ report: r, ficha, labor, parts }: { report: Consultati
               <li>
                 Ganho desde antes da gravidez: <strong>{signed(r.weight.totalGain)}</strong>
                 {r.weight.bmiClass && r.weight.expected && r.weight.status && (
-                  <> · {GAIN_STATUS_LABEL[r.weight.status]} esperada para {BMI_LABEL[r.weight.bmiClass].toLowerCase()} ({r.weight.expected[0].toLocaleString('pt-BR', { maximumFractionDigits: 1 })} a {r.weight.expected[1].toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg)</>
+                  <> · faixa esperada para {BMI_LABEL[r.weight.bmiClass].toLowerCase()}: {r.weight.expected[0].toLocaleString('pt-BR', { maximumFractionDigits: 1 })} a {r.weight.expected[1].toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg</>
                 )}
               </li>
             )}

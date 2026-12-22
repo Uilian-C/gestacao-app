@@ -1,16 +1,13 @@
 import { useState } from 'react';
-import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Grid3x3, HeartHandshake, HeartPulse, Lightbulb, Scale, Sparkles, X } from 'lucide-react';
-import { SYMPTOM_CATEGORIES } from '../../content/symptomCatalog';
+import { HeartPulse, Scale } from 'lucide-react';
 import { daysBetween, formatBR, parseLocalDate, toISODate, type GestationalAge } from '../../lib/dates';
 import { isHighBloodPressure } from '../../lib/health';
-import { careNotesFor, computeSymptomStats, findPatterns, inPeriod, timeOfDayLabel, toEntries, type Period, type SymptomStats, type Trend } from '../../lib/symptoms';
-import { BMI_LABEL, GAIN_STATUS_LABEL, bmi, bmiClass, expectedGain, gainStatus } from '../../lib/weightGain';
-import type { DashboardView, HealthMetric, PartnerComment, PregnancyProfile, SymptomItem } from '../../types';
-import AuthorBadge from '../AuthorBadge';
-import { BloodPressureChart, CategoryHeatmap, Sparkline, SymptomTrendChart, TimeOfDayBars, WeightChart, type WeightPoint } from '../charts/charts';
-import { InsightList } from '../InsightList';
+import { inPeriod, toEntries, type Period } from '../../lib/symptoms';
+import { BMI_LABEL, bmi, bmiClass, expectedGain } from '../../lib/weightGain';
+import type { DashboardView, HealthMetric, PregnancyProfile, SymptomItem } from '../../types';
+import { BloodPressureChart, WeightChart, type WeightPoint } from '../charts/charts';
 import { inputClass } from '../styles';
-import { Button, Card, EmptyState, Field, Fold, Pill, Segmented, SectionTitle } from '../ui';
+import { Button, EmptyState, Field, Fold, Segmented } from '../ui';
 
 type PeriodId = '4sem' | 'trimestre' | 'tudo';
 
@@ -18,7 +15,6 @@ interface Props {
   age: GestationalAge;
   profile: PregnancyProfile & { dumDate: string };
   symptoms: SymptomItem[];
-  comments: PartnerComment[];
   metrics: HealthMetric[];
   migrationPending: boolean;
   busy: boolean;
@@ -32,17 +28,9 @@ interface Props {
 const fmt = (n: number, d = 1) => n.toLocaleString('pt-BR', { maximumFractionDigits: d });
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
-const TREND: Record<Trend, { label: string; tone: 'alert' | 'ok' | 'neutral' | 'brand'; icon: React.ReactNode }> = {
-  subindo: { label: 'piorando', tone: 'alert', icon: <ArrowUpRight className="w-3.5 h-3.5" /> },
-  descendo: { label: 'melhorando', tone: 'ok', icon: <ArrowDownRight className="w-3.5 h-3.5" /> },
-  estavel: { label: 'estável', tone: 'neutral', icon: <ArrowRight className="w-3.5 h-3.5" /> },
-  novo: { label: 'novo', tone: 'brand', icon: <Sparkles className="w-3.5 h-3.5" /> },
-};
-
 export default function DashboardTab(props: Props) {
-  const { age, profile, symptoms, comments, metrics, migrationPending, busy, onSaveProfile, view } = props;
+  const { age, profile, symptoms, metrics, migrationPending, busy, onSaveProfile, view } = props;
   const [periodId, setPeriodId] = useState<PeriodId>('4sem');
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
   const today = parseLocalDate(toISODate(new Date()));
   const dum = parseLocalDate(profile.dumDate);
@@ -52,49 +40,23 @@ export default function DashboardTab(props: Props) {
   const period: Period =
     periodId === '4sem' ? { from: addDays(today, -27), to: today } : periodId === 'trimestre' ? { from: addDays(dum, startWeek * 7), to: today } : { from: dum, to: today };
 
-  const periodDays = daysBetween(period.from, period.to) + 1;
-  const previous: Period = { from: addDays(period.from, -periodDays), to: addDays(period.from, -1) };
-
-  const entries = toEntries(symptoms);
-  const stats = computeSymptomStats(entries, period);
-  const insights = findPatterns(entries, period);
-  const inPeriodEntries = entries.filter(e => inPeriod(e.date, period));
-  const prevEntries = entries.filter(e => inPeriod(e.date, previous));
-  const avg = (list: typeof entries) => (list.length ? list.reduce((a, e) => a + e.intensity, 0) / list.length : null);
-  const avgNow = avg(inPeriodEntries);
-  const avgPrev = avg(prevEntries);
-  const daysWithRecord = new Set(inPeriodEntries.map(e => e.date.toDateString())).size;
+  const inPeriodCount = toEntries(symptoms).filter(e => inPeriod(e.date, period)).length;
 
   const weekFrom = weekOf(period.from);
   const weekTo = weekOf(period.to);
-  const selected = stats.find(s => s.key === selectedKey) ?? null;
-
-  const heatAcc = new Map<string, { sum: number; count: number }>();
-  for (const e of inPeriodEntries) {
-    const key = `${e.category}|${e.week}`;
-    const cur = heatAcc.get(key) ?? { sum: 0, count: 0 };
-    heatAcc.set(key, { sum: cur.sum + e.intensity, count: cur.count + 1 });
-  }
-  const heatCells = new Map([...heatAcc.entries()].map(([k, v]) => [k, { avg: v.sum / v.count, count: v.count }]));
-
-
-
   return (
     <div className="space-y-5">
       {view === 'sintomas' && (
         <>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <p className="text-xs text-ink-mute">
-              Semanas {weekFrom} a {weekTo} · {formatBR(toISODate(period.from))} a {formatBR(toISODate(period.to))}
+              Semanas {weekFrom} a {weekTo} · {inPeriodCount} {inPeriodCount === 1 ? 'registro' : 'registros'}
             </p>
             <Segmented
               label="Período"
               size="sm"
               value={periodId}
-              onChange={p => {
-                setPeriodId(p);
-                setSelectedKey(null);
-              }}
+              onChange={setPeriodId}
               options={[
                 { value: '4sem', label: '4 semanas' },
                 { value: 'trimestre', label: 'Trimestre' },
@@ -102,38 +64,6 @@ export default function DashboardTab(props: Props) {
               ]}
             />
           </div>
-
-          {inPeriodEntries.length > 0 && (
-            <p className="px-1 text-[14px] text-ink-soft">
-              <strong className="text-ink">{inPeriodEntries.length}</strong> {inPeriodEntries.length === 1 ? 'registro' : 'registros'} em {daysWithRecord} {daysWithRecord === 1 ? 'dia' : 'dias'} · intensidade média <strong className="text-ink">{fmt(avgNow!)}/5</strong>
-              {avgPrev !== null && Math.abs(avgNow! - avgPrev) >= 0.1 && <span className={avgNow! < avgPrev ? 'text-ok' : 'text-alert'}> ({avgNow! < avgPrev ? 'melhor' : 'pior'} que antes)</span>}
-            </p>
-          )}
-
-          {/* Primeiro o que responde "está melhorando?": cada sintoma, quantas vezes e a tendência. */}
-          {stats.length > 0 && (
-            <Fold icon={<Activity />} title="Frequência e tendência" summary={`${stats.length} ${stats.length === 1 ? 'sintoma' : 'sintomas'} · toque num para ver a evolução`} defaultOpen>
-              <SymptomTable stats={stats} selectedKey={selectedKey} onSelect={setSelectedKey} />
-              {selected && (
-                <div className="mt-4">
-                  <SymptomDetail stats={selected} comments={comments} weekFrom={weekFrom} weekTo={weekTo} onClose={() => setSelectedKey(null)} />
-                </div>
-              )}
-            </Fold>
-          )}
-
-          {insights.length > 0 && (
-            <Fold icon={<Lightbulb />} title="O que os registros mostram" summary={insights.length === 1 ? insights[0].title : `${insights[0].title} e mais ${insights.length - 1}`} defaultOpen>
-              <InsightList insights={insights} onSelect={i => setSelectedKey(i.symptomKey ?? null)} />
-            </Fold>
-          )}
-
-          {/* O mapa da gestação inteira fica recolhido: abre para quem quer o panorama. */}
-          {inPeriodEntries.length > 0 && (
-            <Fold icon={<Grid3x3 />} title="Mapa da gestação" summary="Intensidade por tipo de sintoma, semana a semana">
-              <CategoryHeatmap cells={heatCells} categories={SYMPTOM_CATEGORIES} weekFrom={weekFrom} weekTo={weekTo} />
-            </Fold>
-          )}
 
           <section aria-label="Registros de sintomas" className="space-y-3">
             <h2 className="px-1 text-[1.1rem] text-ink">Registros</h2>
@@ -144,8 +74,8 @@ export default function DashboardTab(props: Props) {
 
       {view === 'corpo' && (
         <>
-          <WeightSection profile={profile} metrics={metrics} migrationPending={migrationPending} busy={busy} onSaveProfile={onSaveProfile} />
           <PressureSection metrics={metrics} />
+          <WeightSection profile={profile} metrics={metrics} migrationPending={migrationPending} busy={busy} onSaveProfile={onSaveProfile} />
           <section aria-label="Registros de peso e pressão" className="space-y-3">
             <h2 className="px-1 text-[1.1rem] text-ink">Registros</h2>
             {props.records({ from: dum, to: today })}
@@ -153,100 +83,6 @@ export default function DashboardTab(props: Props) {
         </>
       )}
     </div>
-  );
-}
-
-function SymptomTable({ stats, selectedKey, onSelect }: { stats: SymptomStats[]; selectedKey: string | null; onSelect: (k: string | null) => void }) {
-  return (
-    <ul className="divide-y divide-line">
-      {stats.map(s => (
-        <li key={s.key}>
-          <button
-            type="button"
-            onClick={() => onSelect(s.key === selectedKey ? null : s.key)}
-            aria-expanded={s.key === selectedKey}
-            className={`w-full flex items-center gap-3 py-2.5 px-2 -mx-2 rounded-xl text-left transition ${s.key === selectedKey ? 'bg-brand-soft' : 'hover:bg-surface-2'}`}
-          >
-            <span className="flex-1 min-w-0">
-              <span className="font-semibold text-ink block truncate">{s.name}</span>
-              <span className="text-xs text-ink-mute">
-                {s.count}× · média {fmt(s.avgIntensity)} · {s.category}
-                {s.isAlert ? ' · alerta' : ''}
-              </span>
-            </span>
-            <Sparkline values={s.byWeek.map(w => w.avg)} />
-            {s.trend && <Pill tone={TREND[s.trend].tone}>{TREND[s.trend].icon}{TREND[s.trend].label}</Pill>}
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function SymptomDetail({ stats: s, comments, weekFrom, weekTo, onClose }: { stats: SymptomStats; comments: PartnerComment[]; weekFrom: number; weekTo: number; onClose: () => void }) {
-  const care = careNotesFor(s, comments);
-  const byAuthor = { mae: s.entries.filter(e => e.author === 'mae').length, pai: s.entries.filter(e => e.author === 'pai').length };
-  const notes = s.entries.filter(e => e.notes).slice(-4).reverse();
-  return (
-    <Card className="border-brand/40">
-      <SectionTitle
-        title={s.name}
-        subtitle={`${s.count} ${s.count === 1 ? 'registro' : 'registros'} · média ${fmt(s.avgIntensity)}/5 · máximo ${s.maxIntensity} · de ${formatBR(toISODate(s.firstDate))} a ${formatBR(toISODate(s.lastDate))}`}
-        action={
-          <button onClick={onClose} aria-label="Fechar detalhe" className="p-2 rounded-full hover:bg-surface-2 text-ink-mute">
-            <X className="w-4 h-4" />
-          </button>
-        }
-      />
-      <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 min-w-0">
-          <h3 className="text-sm font-semibold text-ink-soft mb-2">Intensidade ao longo das semanas</h3>
-          <SymptomTrendChart byWeek={s.byWeek} entries={s.entries.map(e => ({ week: e.week, intensity: e.intensity }))} weekFrom={weekFrom} weekTo={weekTo} />
-        </div>
-        <div className="space-y-5">
-          <div>
-            <h3 className="text-sm font-semibold text-ink-soft mb-2">Período do dia</h3>
-            {s.timeOfDay.known > 0 ? (
-              <>
-                <TimeOfDayBars counts={s.timeOfDay.counts} />
-                {s.timeOfDay.dominant && s.timeOfDay.share >= 0.5 && (
-                  <p className="text-xs text-ink-mute mt-2">Mais comum de {timeOfDayLabel(s.timeOfDay.dominant).toLowerCase()}.</p>
-                )}
-              </>
-            ) : (
-              <p className="text-sm text-ink-mute">Os registros novos guardam o período do dia.</p>
-            )}
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-ink-soft mb-2">Quem registrou</h3>
-            <div className="flex gap-2">
-              {byAuthor.mae > 0 && <span className="flex items-center gap-1.5 text-sm text-ink"><AuthorBadge role="mae" /> {byAuthor.mae}</span>}
-              {byAuthor.pai > 0 && <span className="flex items-center gap-1.5 text-sm text-ink"><AuthorBadge role="pai" /> {byAuthor.pai}</span>}
-            </div>
-          </div>
-        </div>
-      </div>
-      {(care.length > 0 || notes.length > 0) && (
-        <div className="grid md:grid-cols-2 gap-6 mt-6 pt-5 border-t border-line">
-          {care.length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-ink-soft mb-2 flex items-center gap-1.5"><HeartHandshake className="w-4 h-4 text-brand" /> O que tem ajudado</h3>
-              <ul className="space-y-1.5 text-sm">
-                {care.slice(-5).reverse().map(c => <li key={c.id} className="text-ink">{c.comment_text} <AuthorBadge role={c.author_role} /></li>)}
-              </ul>
-            </div>
-          )}
-          {notes.length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-ink-soft mb-2">Observações</h3>
-              <ul className="space-y-1.5 text-sm">
-                {notes.map(e => <li key={e.id} className="text-ink"><span className="text-ink-mute">{formatBR(toISODate(e.date))}:</span> {e.notes}</li>)}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
-    </Card>
   );
 }
 
@@ -270,10 +106,9 @@ function WeightSection({ profile, metrics, migrationPending, busy, onSaveProfile
         return { week, min, max };
       })
     : null;
-  const status = cls && last ? gainStatus(last.value, last.week, cls) : null;
 
   return (
-    <Fold icon={<Scale />} title="Ganho de peso" summary={last ? `${fmt(last.kg)} kg na semana ${last.week}${status ? ` · ${GAIN_STATUS_LABEL[status].toLowerCase()}` : ''}` : 'Nenhum peso registrado ainda'} defaultOpen>
+    <Fold icon={<Scale />} title="Ganho de peso" summary={last ? `${fmt(last.kg)} kg na semana ${last.week}` : 'Nenhum peso registrado ainda'} defaultOpen>
       <p className="text-[13px] text-ink-soft mb-3">
         {hasProfile ? `IMC antes da gravidez: ${fmt(bmi(profile.preWeightKg!, profile.heightCm!))} (${BMI_LABEL[cls!].toLowerCase()}).` : 'Informe o peso de antes da gravidez e a altura para ver a faixa recomendada.'}
         {!migrationPending && hasProfile && (
@@ -291,9 +126,9 @@ function WeightSection({ profile, metrics, migrationPending, busy, onSaveProfile
         </EmptyState>
       ) : (
         <div className="space-y-3 mt-2">
-          {status && last && (
+          {cls && last && (
             <p className="text-ink">
-              <strong className="tabular">{last.value >= 0 ? '+' : ''}{fmt(last.value)} kg</strong> desde antes da gravidez, <Pill tone={status === 'dentro' ? 'ok' : 'warn'}>{GAIN_STATUS_LABEL[status]}</Pill>
+              <strong className="tabular">{last.value >= 0 ? '+' : ''}{fmt(last.value)} kg</strong> desde antes da gravidez
             </p>
           )}
           <WeightChart points={points} band={band} mode={hasProfile ? 'ganho' : 'peso'} />

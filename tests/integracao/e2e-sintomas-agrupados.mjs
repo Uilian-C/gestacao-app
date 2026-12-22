@@ -32,18 +32,12 @@ const data = await p.evaluate(async () => (await fetch('/api/data')).json());
 const saved = data.symptoms.find(s => (s.notes ?? '').includes('enjoada'));
 check(saved?.symptom_name === 'Enjoo' && saved.notes === '"estou muito enjoada nesta manhã"', 'salva como Enjoo, com a frase na observação');
 
-// Em Sintomas, um gráfico só para o enjoo (os 3 registros), e a azia à parte.
+// Em Sintomas, fica a lista: o enjoo com um nome só, a azia à parte.
 await openCare(p, 'Sintomas');
-const fold = p.getByRole('button', { name: /^Frequência e tendência/ });
-check((await fold.textContent()).includes('2 sintomas') && (await fold.getAttribute('aria-expanded')) === 'true', 'a tendência vem aberta e conta 2 sintomas (enjoo e azia), não 3');
-const rows = p.getByRole('button', { expanded: false }).filter({ hasText: /× · média/ });
-await rows.first().waitFor();
-const texts = await rows.allTextContents();
-const enjoo = texts.filter(t => /enjo/i.test(t));
-check(enjoo.length === 1 && enjoo[0].startsWith('Enjoo') && enjoo[0].includes('3×'), `um sintoma só: ${enjoo.join(' | ')}`);
-check(texts.some(t => t.startsWith('Azia') && t.includes('1×')), 'a azia continua separada');
+await p.getByRole('button', { name: 'Enjoo, moderado: ver detalhes' }).first().waitFor();
+check((await p.getByRole('button', { name: /^Frequência e tendência/ }).count()) === 0, 'sem mapa nem tendência');
+check((await p.getByRole('button', { name: /^Azia, .*: ver detalhes/ }).count()) === 1, 'a azia continua separada');
 check((await p.getByRole('button', { name: 'Enjoo, moderado: ver detalhes' }).count()) === 2 && (await p.getByText('"hoje senti enjoo"').isVisible()), 'na lista, o registro antigo aparece como Enjoo, com a frase embaixo');
-await p.getByText('Enjoo3×').waitFor().catch(() => undefined);
 await p.screenshot({ path: `${OUT}sintoma-agrupado.png`, fullPage: true });
 await p.emulateMedia({ colorScheme: 'dark' });
 await p.screenshot({ path: `${OUT}sintoma-agrupado-escuro.png`, fullPage: true });

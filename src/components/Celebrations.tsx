@@ -186,6 +186,9 @@ export function CelebrationSpace({ celebration: c, actions, onClose }: { celebra
   const [tab, setTab] = useState<Tab>('tarefa');
   const [editing, setEditing] = useState(!c.event_at);
   const [removing, setRemoving] = useState(false);
+  // Fornecedores e orçamento só aparecem para quem usa (ou pede).
+  const [wantsMoney, setWantsMoney] = useState(false);
+  const money = wantsMoney || usesMoney(c);
   const tabsRef = useRef<HTMLDivElement>(null);
   const k = kindOfCelebration(c.kind);
   useEffect(() => {
@@ -245,12 +248,18 @@ export function CelebrationSpace({ celebration: c, actions, onClose }: { celebra
         </section>
 
         <div ref={tabsRef} role="tablist" aria-label="Fichas da celebração" className="scroll-mt-16 flex gap-1 rounded-full bg-surface shadow-soft p-1">
-          {TABS.map(t => (
+          {TABS.filter(t => t.id !== 'fornecedor' || money).map(t => (
             <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`flex-1 rounded-full py-2 text-[12.5px] font-bold transition ${tab === t.id ? 'bg-ink text-surface' : 'text-ink-soft'}`}>
               {t.label}
             </button>
           ))}
         </div>
+
+        {!money && (
+          <button type="button" onClick={() => { setWantsMoney(true); setTab('fornecedor'); }} className="w-full text-center text-[13px] font-semibold text-ink-mute underline underline-offset-2">
+            Organizar fornecedores e orçamento
+          </button>
+        )}
 
         {tab === 'tarefa' && <TaskList celebration={c} actions={actions} />}
         {tab === 'fornecedor' && <SupplierList celebration={c} actions={actions} />}
@@ -287,6 +296,8 @@ export function CelebrationSpace({ celebration: c, actions, onClose }: { celebra
   );
 }
 
+const usesMoney = (c: Celebration) => c.budget != null || c.items.some(i => i.kind === 'fornecedor');
+
 /** O painel: a contagem, o andamento de cada ficha e a régua do orçamento. */
 function Dashboard({ celebration: c, onTab, onEditBudget }: { celebration: Celebration; onTab: (t: Tab) => void; onEditBudget: () => void }) {
   const days = daysTo(c.event_at);
@@ -307,9 +318,9 @@ function Dashboard({ celebration: c, onTab, onEditBudget }: { celebration: Celeb
       <div className="rounded-2xl bg-surface divide-y divide-line overflow-hidden">
         <Stat label="Tarefas" value={`${done} de ${tasks.length}`} ratio={tasks.length ? done / tasks.length : 0} hint={late ? `${late} para já` : tasks.length && done === tasks.length ? 'tudo feito' : 'em dia'} hintTone={late ? 'text-rosa-strong' : undefined} onClick={() => onTab('tarefa')} />
         <Stat label="Convidados" value={people ? `${g.going} de ${people}` : '—'} ratio={people ? g.going / people : 0} hint={people ? `confirmados${guestHint ? ` · ${guestHint}` : ''}` : 'ninguém na lista ainda'} onClick={() => onTab('convidado')} />
-        <Stat label="Fornecedores" value={suppliers.length ? `${closed} de ${suppliers.length}` : '—'} ratio={suppliers.length ? closed / suppliers.length : 0} hint={suppliers.length ? `fechados${suppliers.length - closed ? ` · ${suppliers.length - closed} em orçamento` : ''}` : 'nenhum ainda'} onClick={() => onTab('fornecedor')} />
+        {usesMoney(c) && <Stat label="Fornecedores" value={suppliers.length ? `${closed} de ${suppliers.length}` : '—'} ratio={suppliers.length ? closed / suppliers.length : 0} hint={suppliers.length ? `fechados${suppliers.length - closed ? ` · ${suppliers.length - closed} em orçamento` : ''}` : 'nenhum ainda'} onClick={() => onTab('fornecedor')} />}
       </div>
-      <BudgetCard celebration={c} onEdit={onEditBudget} />
+      {usesMoney(c) && <BudgetCard celebration={c} onEdit={onEditBudget} />}
     </div>
   );
 }

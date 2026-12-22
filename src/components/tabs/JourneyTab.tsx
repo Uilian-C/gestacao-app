@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, CalendarCheck2, CalendarClock, CalendarPlus, Check, ChevronDown, ChevronRight, ClipboardCopy, EyeOff, FileImage, HelpCircle, ListChecks, NotebookPen, Pencil, Share2, Stethoscope, Undo2, UsersRound } from 'lucide-react';
+import { AlertCircle, CalendarCheck2, CalendarClock, CalendarPlus, Check, ChevronDown, ChevronRight, ClipboardCopy, EyeOff, FileImage, ListChecks, NotebookPen, Pencil, Share2, Stethoscope, Undo2, UsersRound } from 'lucide-react';
 import { KIND_LABEL, KIND_WHERE, PHASES, PLAN_SOURCE } from '../../content/prenatalPlan';
 import { dateOfWeek, phaseOf, plannedVisitWeeks, visitsOf } from '../../lib/journey';
 import { appointmentKindFor, journeySummary, phaseCount, planToText, statusText, todoNow, visitSlots, weeksText, windowDates, windowDatesText, type JourneyRow, type JourneyStatus, type VisitStatus } from '../../lib/journeyPlan';
@@ -10,7 +10,7 @@ import type { Consultation } from '../../types';
 import { AddItem, HiddenItems, RowMenu } from '../EditableList';
 import { KIND_ICON } from '../journey/kindIcon';
 import { PhaseGuide } from '../journey/Journey';
-import { GestationStrip, PlanVsDoneChart } from '../charts/JourneyProgress';
+import { GestationStrip } from '../charts/JourneyProgress';
 import Sheet from '../Sheet';
 import { inputClass } from '../styles';
 import { Button, Fold } from '../ui';
@@ -71,11 +71,10 @@ export default function JourneyTab(props: Props) {
   const phase = phaseOf(currentWeek);
   const [openPhases, setOpenPhases] = useState<Set<string>>(() => new Set([phase.id]));
   const [open, setOpen] = useState<Open>(() => (props.focus && rows.some(r => r.item.id === props.focus) ? { kind: 'item', id: props.focus } : null));
-  const [how, setHow] = useState(false);
   const now = new Date();
   const summary = journeySummary(rows, currentWeek);
   const consultas = props.consultations.filter(c => (c.kind ?? 'consulta') === 'consulta');
-  const { visits, slots } = visitPlan(consultas, dumDate, now, currentWeek);
+  const { visits } = visitPlan(consultas, dumDate, now, currentWeek);
   const nextVisit = visits.find(v => v.future);
   const todo = todoNow(rows);
   const timed = rows.filter(r => !r.item.anytime);
@@ -83,6 +82,9 @@ export default function JourneyTab(props: Props) {
     ...PHASES.map(p => ({ id: p.id, title: `${p.label} · ${p.title}`, phase: p, rows: timed.filter(r => phaseOf(r.item.from).id === p.id) })),
     { id: 'qualquer', title: 'Em qualquer fase', phase: null, rows: rows.filter(r => r.item.anytime) },
   ].filter(g => g.rows.length > 0);
+  const [past, setPast] = useState(() => !!props.focus);
+  const isPast = (g: { phase: { to: number } | null }) => !!g.phase && g.phase.to < currentWeek;
+  const hasPast = groups.some(isPast);
   const toggle = (id: string) =>
     setOpenPhases(prev => {
       const next = new Set(prev);
@@ -99,57 +101,20 @@ export default function JourneyTab(props: Props) {
       <section aria-label="Resumo da jornada" className="rounded-[26px] bg-surface/80 p-4 space-y-3.5">
         <GestationStrip week={currentWeek} />
 
-        <div className="rounded-2xl bg-surface-2/70 p-3.5 space-y-2">
-          <p className="flex items-baseline gap-2">
-            <span className="font-display text-[1.9rem] leading-none text-ink tabular">
-              {summary.done}
-              <span className="text-ink-mute text-[1.2rem]">/{summary.dueByNow}</span>
-            </span>
-            <span className="text-[13px] text-ink-soft leading-snug">{summary.dueByNow ? 'do que já era para ter começado está feito' : 'nada previsto até esta semana'}</span>
-          </p>
-          <p className="flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] font-semibold">
-            <span className="text-ok">✓ {summary.doneTotal} {summary.doneTotal === 1 ? 'feito' : 'feitos'}</span>
-            <span className="text-brand-strong">{summary.scheduled} {summary.scheduled === 1 ? 'agendado' : 'agendados'}</span>
-            {summary.late > 0 && <span className="text-lilas-strong">{summary.late} para conversar na consulta</span>}
-            <span className="text-ink-mute">de {summary.total} na gestação</span>
-          </p>
-          <details className="pt-1 group">
-            <summary className="cursor-pointer list-none text-[12.5px] font-bold text-ink-soft">
-              <span className="group-open:hidden">Ver o planejado × feito ›</span>
-              <span className="hidden group-open:inline">Esconder o gráfico</span>
-            </summary>
-            <div className="pt-2">
-              <PlanVsDoneChart rows={rows} dumDate={dumDate} week={currentWeek} />
-            </div>
-          </details>
-        </div>
-
         <button type="button" onClick={() => setOpen({ kind: 'consultas' })} className="w-full flex items-center gap-3 rounded-2xl bg-surface-2/70 px-3.5 py-3 text-left">
           <Stethoscope className="w-5 h-5 text-brand shrink-0" />
           <span className="flex-1 min-w-0">
             <span className="block text-sm font-bold text-ink">Consultas de pré-natal</span>
             <span className="block text-xs text-ink-soft">
-              {slots.filter(sl => sl.status === 'feita').length} de {slots.filter(sl => sl.week <= currentWeek).length} previstas até agora · {nextVisit ? `próxima ${ddmm(nextVisit.date)}` : 'nenhuma marcada'}
+              {nextVisit ? `Próxima ${ddmm(nextVisit.date)}` : 'Nenhuma marcada'}
             </span>
           </span>
           <ChevronRight className="w-4 h-4 text-ink-mute shrink-0" />
         </button>
 
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => setHow(!how)} aria-expanded={how} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-2 px-3 py-2 text-[13px] font-bold text-ink-soft hover:text-ink">
-            <HelpCircle className="w-4 h-4" /> Como funciona
-          </button>
-          <button type="button" onClick={() => setOpen({ kind: 'equipe' })} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-2 px-3 py-2 text-[13px] font-bold text-ink-soft hover:text-ink">
-            <UsersRound className="w-4 h-4" /> Revisar com a equipe
-          </button>
-        </div>
-        {how && (
-          <ol className="space-y-2.5 text-sm text-ink-soft" aria-label="Como funciona a jornada">
-            <Step n={1} title="Planejado">Quando cada exame, vacina e consulta costuma acontecer, pela Caderneta da Gestante e pela FEBRASGO. Vocês podem mudar as semanas e anotar o que a equipe combinou.</Step>
-            <Step n={2} title="Realizado">O que vocês já agendaram ou fizeram. Ao agendar, o app liga ao item sozinho; quando a data passa, ele fica como feito.</Step>
-            <Step n={3} title="No dia a dia">Comecem por "Para fazer agora". Tocar num item mostra por que fazer, como se preparar e o botão para agendar.</Step>
-          </ol>
-        )}
+        <button type="button" onClick={() => setOpen({ kind: 'equipe' })} className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-2 px-3 py-2 text-[13px] font-bold text-ink-soft hover:text-ink">
+          <UsersRound className="w-4 h-4" /> Revisar com a equipe
+        </button>
       </section>
 
       {!props.checksAvailable && <p className="text-xs text-warn bg-warn-soft rounded-2xl px-3 py-2">Para marcar itens como feitos, rode a migração 007 no Neon.</p>}
@@ -180,8 +145,15 @@ export default function JourneyTab(props: Props) {
 
       {/* Os trimestres, recolhíveis */}
       <section aria-label="Toda a jornada" className="space-y-2.5">
-        <h3 className="px-1 text-[1.1rem] text-ink">Toda a jornada</h3>
-        {groups.map(g => {
+        <div className="flex items-baseline justify-between gap-2 px-1">
+          <h3 className="text-[1.1rem] text-ink">O que vem depois</h3>
+          {hasPast && (
+            <button type="button" onClick={() => setPast(!past)} aria-expanded={past} className="text-[12.5px] font-bold text-ink-mute">
+              {past ? 'Esconder o que passou' : 'Ver o que já passou'}
+            </button>
+          )}
+        </div>
+        {groups.filter(g => past || !isPast(g)).map(g => {
           const isOpen = openPhases.has(g.id);
           const count = phaseCount(g.rows);
           const isNow = g.phase?.id === phase.id;

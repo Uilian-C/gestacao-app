@@ -263,15 +263,6 @@ export function BookView({ book, tone, parents, fresh: freshPage, onOpenEntry, o
         </button>
       )}
 
-      {folders && (
-        <section aria-labelledby="pastas-titulo" className="space-y-2">
-          <h3 id="pastas-titulo" className="px-1 text-[12px] font-extrabold uppercase tracking-wide text-ink-mute">
-            As pastas
-          </h3>
-          {folders}
-        </section>
-      )}
-
       {/* O sumário: um capítulo por mês, na ordem do livro; tocar abre o livro ali. */}
       <section aria-labelledby="sumario-titulo" className="space-y-2">
         <h3 id="sumario-titulo" className="px-1 text-[12px] font-extrabold uppercase tracking-wide text-ink-mute">
@@ -285,6 +276,15 @@ export function BookView({ book, tone, parents, fresh: freshPage, onOpenEntry, o
           ))}
         </ol>
       </section>
+
+      {folders && (
+        <section aria-labelledby="pastas-titulo" className="space-y-2">
+          <h3 id="pastas-titulo" className="px-1 text-[12px] font-extrabold uppercase tracking-wide text-ink-mute">
+            Guardados por tipo
+          </h3>
+          {folders}
+        </section>
+      )}
 
       <div className="flex flex-col items-start gap-2 px-1">
         {written.length > 0 && (

@@ -33,17 +33,17 @@ check((await p.getByRole('group', { name: 'Parte da agenda' }).getByRole('button
 await openCare(p, 'Jornada');
 const summary = p.getByRole('region', { name: 'Resumo da jornada' });
 await summary.waitFor();
-check(await summary.getByText(/do que já era para ter começado está feito/).isVisible(), 'resumo com um número simples: feito do previsto');
+check((await summary.getByText(/do que já era|Como funciona/).count()) === 0, 'sem placar nem guia no topo');
 const now = p.getByRole('region', { name: 'Para fazer agora' });
 check(await now.getByRole('button', { name: 'Ultrassom morfológico do 1º trimestre: para a consulta' }).isVisible(), '"Para fazer agora" traz o que passou da janela, como assunto para a consulta');
 check(await now.getByRole('button', { name: 'Ultrassom morfológico do 2º trimestre: fazer agora' }).isVisible(), 'e o que tem a janela aberta');
 check(await now.getByRole('button', { name: 'Agendar Ultrassom morfológico do 2º trimestre' }).isVisible(), 'com o botão de agendar ao lado');
 check((await row('Vacina dTpa', 'feito').textContent()).includes('Feito em'), 'agendamento que passou deixa o item como feito, com a data');
 check(await summary.getByRole('img', { name: /^Semana 22 de 40/ }).isVisible(), 'a gestação nas quatro fases, com a semana de hoje');
-await summary.getByText('Ver o planejado × feito ›').click();
-check(await summary.getByRole('img', { name: /^Planejado e realizado por semana/ }).isVisible(), 'gráfico do planejado × realizado semana a semana, a um toque');
 
 // ---- Trimestres recolhíveis ----
+check((await p.getByRole('button', { name: /^1º trimestre · Formação/ }).count()) === 0, 'o que já passou fica guardado');
+await p.getByRole('button', { name: 'Ver o que já passou' }).click();
 const tri1 = p.getByRole('button', { name: /^1º trimestre · Formação/ });
 check((await tri1.getAttribute('aria-expanded')) === 'false', 'trimestres que não são o atual começam recolhidos');
 check((await p.getByRole('button', { name: /^2º trimestre · Crescimento/ }).getAttribute('aria-expanded')) === 'true', 'o trimestre atual começa aberto');

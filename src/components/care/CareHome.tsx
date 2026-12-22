@@ -79,9 +79,10 @@ export default function CareHome(props: Props) {
       <NextVisit next={next} today={today} questions={props.questions} onPrepare={props.onPrepare} onSchedule={props.onSchedule} onOpen={props.onOpenConsultation} />
 
       {/* 2. À mão em um toque: na consulta, quando perguntarem algo, os dados estão aqui. */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className={`grid gap-3 ${next ? 'grid-cols-1' : 'grid-cols-2'}`}>
         <Shortcut icon={<ClipboardList />} title="Dados da gestação" hint={missing.length ? 'Para completar' : 'Tipo sanguíneo, DPP…'} warn={missing.length > 0} onClick={() => setSheet('dados')} />
-        <Shortcut icon={<FileText />} title="Relatório" hint="O que levar" onClick={() => props.onReport('obstetra')} />
+        {/* Com consulta marcada, o relatório sai de "Preparar a consulta". */}
+        {!next && <Shortcut icon={<FileText />} title="Relatório" hint="O que levar" onClick={() => props.onReport('obstetra')} />}
       </div>
 
       {/* 3. Os registros de saúde. */}

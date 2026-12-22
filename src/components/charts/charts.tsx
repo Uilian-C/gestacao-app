@@ -1,7 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { useElementWidth } from '../../hooks/useElementWidth';
-import type { TimeOfDay } from '../../types';
-import { TIME_OF_DAY } from '../../lib/symptoms';
 
 // Regras de desenho (iguais em todos os gráficos): linhas de 2px, marcadores
 // de raio 4 com anel da cor da superfície, grade fina e discreta, texto nas
@@ -52,145 +50,7 @@ function LegendItem({ swatch, label }: { swatch: ReactNode; label: string }) {
     </span>
   );
 }
-
-const Dot = ({ color }: { color: string }) => <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: color }} />;
 const Line = ({ color }: { color: string }) => <span className="inline-block w-4 h-0.5 rounded" style={{ background: color }} />;
-
-/* ---------- Intensidade de um sintoma ao longo das semanas ---------- */
-
-export function SymptomTrendChart({ byWeek, entries, weekFrom, weekTo }: { byWeek: Array<{ week: number; avg: number; max: number; count: number }>; entries: Array<{ week: number; intensity: number }>; weekFrom: number; weekTo: number }) {
-  const [ref, width] = useElementWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<number | null>(null);
-  const H = 190, padL = 30, padR = 26, padT = 14, padB = 30;
-  const x = scale(weekFrom, Math.max(weekTo, weekFrom + 1), padL, width - padR);
-  const y = scale(1, 5, H - padB, padT);
-  const path = byWeek.map((w, i) => `${i ? 'L' : 'M'}${x(w.week)},${y(w.avg)}`).join(' ');
-  const xTicks = niceTicks(weekFrom, Math.max(weekTo, weekFrom + 1), Math.max(2, Math.floor(width / 70))).filter(t => Number.isInteger(t));
-  const active = hover !== null ? byWeek[hover] : null;
-
-  const onMove = (clientX: number, rect: DOMRect) => {
-    const px = clientX - rect.left;
-    let best = 0;
-    byWeek.forEach((w, i) => {
-      if (Math.abs(x(w.week) - px) < Math.abs(x(byWeek[best].week) - px)) best = i;
-    });
-    setHover(best);
-  };
-
-  return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-4">
-        <LegendItem swatch={<Dot color={C.int(2)} />} label="cada registro" />
-        <LegendItem swatch={<Line color={C.int(4)} />} label="média da semana" />
-      </div>
-      <div ref={ref} className="relative">
-        <svg width={width} height={H} role="img" aria-label="Intensidade do sintoma por semana" onPointerMove={e => onMove(e.clientX, e.currentTarget.getBoundingClientRect())} onPointerLeave={() => setHover(null)}>
-          {[1, 2, 3, 4, 5].map(t => (
-            <g key={t}>
-              <line x1={padL} x2={width - padR} y1={y(t)} y2={y(t)} style={{ stroke: C.grid }} strokeWidth={1} />
-              <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize={11} style={{ fill: C.inkMute }}>{t}</text>
-            </g>
-          ))}
-          {xTicks.map(t => (
-            <text key={t} x={x(t)} y={H - 10} textAnchor="middle" fontSize={11} style={{ fill: C.inkMute }}>sem {t}</text>
-          ))}
-          {active && <line x1={x(active.week)} x2={x(active.week)} y1={padT} y2={H - padB} style={{ stroke: C.inkMute }} strokeWidth={1} />}
-          {entries.map((e, i) => (
-            <circle key={i} cx={x(e.week)} cy={y(e.intensity)} r={4} style={{ fill: C.int(2), stroke: C.surface }} strokeWidth={2} />
-          ))}
-          <path d={path} fill="none" style={{ stroke: C.int(4) }} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-          {byWeek.map((w, i) => (
-            <circle key={w.week} cx={x(w.week)} cy={y(w.avg)} r={hover === i ? 6 : 4} style={{ fill: C.int(4), stroke: C.surface }} strokeWidth={2} />
-          ))}
-        </svg>
-        {active && (
-          <Tooltip x={x(active.week)} y={y(active.avg)} width={width}>
-            <p className="font-semibold">Semana {active.week}</p>
-            <p className="text-ink-soft tabular">{active.count} {active.count === 1 ? 'registro' : 'registros'} · média {fmt(active.avg)} · máx. {active.max}</p>
-          </Tooltip>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ---------- Linha pequena para listas ---------- */
-
-export function Sparkline({ values }: { values: number[] }) {
-  const W = 88, H = 28, pad = 4;
-  if (values.length === 0) return null;
-  const x = scale(0, Math.max(1, values.length - 1), pad, W - pad);
-  const y = scale(1, 5, H - pad, pad);
-  const last = values[values.length - 1];
-  return (
-    <svg width={W} height={H} aria-hidden className="shrink-0">
-      {values.length > 1 && <path d={values.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ')} fill="none" style={{ stroke: C.inkMute }} strokeWidth={1.5} strokeLinejoin="round" />}
-      <circle cx={x(values.length - 1)} cy={y(last)} r={3.5} style={{ fill: C.int(last), stroke: C.surface }} strokeWidth={1.5} />
-    </svg>
-  );
-}
-
-/* ---------- Mapa de calor: categoria × semana ---------- */
-
-export function CategoryHeatmap({ cells, categories, weekFrom, weekTo }: { cells: Map<string, { avg: number; count: number }>; categories: readonly string[]; weekFrom: number; weekTo: number }) {
-  const [ref, width] = useElementWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<{ cat: string; week: number } | null>(null);
-  const labelW = 84, gap = 2, rowH = 26, top = 4, bottom = 22;
-  const weeks = Array.from({ length: weekTo - weekFrom + 1 }, (_, i) => weekFrom + i);
-  const cellW = Math.max(4, (width - labelW - gap * weeks.length) / weeks.length);
-  const H = top + categories.length * (rowH + gap) + bottom;
-  const labelEvery = Math.ceil(28 / (cellW + gap));
-  const active = hover ? cells.get(`${hover.cat}|${hover.week}`) : undefined;
-
-  return (
-    <div className="space-y-2">
-      <div ref={ref} className="relative">
-        <svg width={width} height={H} role="img" aria-label="Intensidade média por categoria e semana" onPointerLeave={() => setHover(null)}>
-          {categories.map((cat, r) => (
-            <g key={cat}>
-              <text x={0} y={top + r * (rowH + gap) + rowH / 2 + 4} fontSize={12} style={{ fill: C.inkSoft }}>{cat}</text>
-              {weeks.map((week, c) => {
-                const cell = cells.get(`${cat}|${week}`);
-                const isHover = hover?.cat === cat && hover.week === week;
-                return (
-                  <rect
-                    key={week}
-                    x={labelW + c * (cellW + gap)}
-                    y={top + r * (rowH + gap)}
-                    width={cellW}
-                    height={rowH}
-                    rx={Math.min(4, cellW / 3)}
-                    style={{ fill: cell ? C.int(cell.avg) : 'var(--c-surface-2)', stroke: isHover ? C.ink : 'none' }}
-                    strokeWidth={1.5}
-                    onPointerEnter={() => setHover({ cat, week })}
-                  />
-                );
-              })}
-            </g>
-          ))}
-          {weeks.map((week, c) =>
-            c % labelEvery === 0 ? (
-              <text key={week} x={labelW + c * (cellW + gap) + cellW / 2} y={H - 6} textAnchor="middle" fontSize={11} style={{ fill: C.inkMute }}>{week}</text>
-            ) : null,
-          )}
-        </svg>
-        {hover && (
-          <Tooltip x={labelW + weeks.indexOf(hover.week) * (cellW + gap) + cellW / 2} y={top + categories.indexOf(hover.cat) * (rowH + gap)} width={width}>
-            <p className="font-semibold">{hover.cat} · semana {hover.week}</p>
-            <p className="text-ink-soft tabular">{active ? `${active.count} ${active.count === 1 ? 'registro' : 'registros'} · média ${fmt(active.avg)}` : 'Sem registros'}</p>
-          </Tooltip>
-        )}
-      </div>
-      <div className="flex items-center gap-2 text-xs text-ink-mute">
-        <span>Intensidade:</span>
-        <span>leve</span>
-        {[1, 2, 3, 4, 5].map(n => <span key={n} className="w-5 h-3 rounded-sm" style={{ background: C.int(n) }} />)}
-        <span>forte</span>
-        <span className="ml-2 inline-flex items-center gap-1"><span className="w-5 h-3 rounded-sm bg-surface-2 border border-line" /> sem registro</span>
-      </div>
-    </div>
-  );
-}
 
 /* ---------- Peso: ganho acumulado e faixa recomendada ---------- */
 
@@ -343,25 +203,6 @@ export function BloodPressureChart({ points }: { points: PressurePoint[] }) {
           </Tooltip>
         )}
       </div>
-    </div>
-  );
-}
-
-/* ---------- Em que período do dia ---------- */
-
-export function TimeOfDayBars({ counts }: { counts: Record<TimeOfDay, number> }) {
-  const max = Math.max(1, ...Object.values(counts));
-  return (
-    <div className="space-y-1.5">
-      {TIME_OF_DAY.map(t => (
-        <div key={t.id} className="flex items-center gap-3 text-sm">
-          <span className="w-20 text-ink-soft">{t.label}</span>
-          <div className="flex-1 h-3">
-            {counts[t.id] > 0 && <div className="h-3 rounded-r" style={{ width: `${(counts[t.id] / max) * 100}%`, background: C.int(3) }} />}
-          </div>
-          <span className="w-6 text-right tabular text-ink-soft">{counts[t.id]}</span>
-        </div>
-      ))}
     </div>
   );
 }
