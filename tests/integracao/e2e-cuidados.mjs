@@ -60,9 +60,7 @@ check(await p.getByRole('region', { name: 'Registros de peso e pressão' }).getB
 await p.getByRole('button', { name: /^Cuidar/ }).first().click();
 check(await hero.isVisible(), 'o menu Cuidados sempre volta para a página única');
 const folds = p.getByRole('list', { name: 'Mais de Cuidar' });
-check((await folds.getByRole('button', { name: /^Pré-natal \d+ de \d+ feitos/ }).getAttribute('aria-expanded')) === 'false' && (await folds.getByRole('button', { name: /^Resultados/ }).isVisible()), 'pré-natal, resultados e o que ter à mão numa lista curta');
-await folds.getByRole('button', { name: /^Pré-natal/ }).click();
-check(await p.getByRole('button', { name: 'Ver a jornada completa ›' }).isVisible(), 'o pré-natal abre no lugar, com o que fazer agora');
+check(await folds.getByRole('button', { name: /^Pré-natal e exames .*\d+ de \d+ feitos/ }).isVisible(), 'o pré-natal e os exames viram um caminho só, para a Agenda');
 await p.screenshot({ path: `${OUT}cuidados-lista.png` });
 
 // ---- À mão em um toque: dados da gestação e relatório ----

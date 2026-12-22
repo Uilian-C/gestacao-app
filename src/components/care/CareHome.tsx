@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Activity, CalendarPlus, ChevronDown, ChevronRight, ClipboardList, FileText, FlaskConical, HeartPulse, Plus, Route, Siren } from 'lucide-react';
+import { Activity, CalendarPlus, ChevronRight, ClipboardList, FileText, FlaskConical, HeartPulse, Plus, Route, Siren } from 'lucide-react';
 import type { ExamItem } from '../../hooks/useGestationData';
 import { appointmentTitle, isConsultation } from '../../lib/appointments';
 import { daysBetween, formatBR, localDay, parseLocalDate, parseTimestamp, toISODate } from '../../lib/dates';
 import { buildFicha, missingFicha } from '../../lib/ficha';
 import { isHighBloodPressure } from '../../lib/health';
-import { journeySummary, statusText, todoNow, type JourneyRow } from '../../lib/journeyPlan';
+import { journeySummary, type JourneyRow } from '../../lib/journeyPlan';
 import { questionSpecialty, type SpecialtyId } from '../../data/specialties';
 import type { CareView, Consultation, HealthMetric, PregnancyProfile, QuestionItem, SymptomItem } from '../../types';
 import FeelingSheet from '../FeelingSheet';
@@ -16,8 +16,8 @@ import { canonSymptom } from '../../lib/symptomCanon';
 
 // Cuidados numa página só e curta: a próxima consulta (e o que levar), dois
 // atalhos de um toque (os dados da gestação, para responder na hora durante a
-// consulta, e o relatório dos registros), os registros de saúde e uma lista com
-// o pré-natal, os resultados e os sinais de alerta.
+// consulta, e o relatório dos registros), os registros de saúde e o caminho
+// para o pré-natal (que mora na Agenda) e para o parto.
 
 const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const inDays = (n: number) => (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`);
@@ -42,17 +42,15 @@ interface Props {
   onSchedule: () => void;
   onOpenConsultation: (c: Consultation) => void;
   onOpen: (view: Exclude<CareView, 'inicio'>) => void;
-  onOpenJourney: (itemId: string) => void;
-  onOpenExam: (id: string) => void;
-  onNewExam: () => void;
+  /** O pré-natal e os resultados moram na Agenda; aqui fica o caminho. */
+  onPrenatal: () => void;
+  /** No modo cuidado, o caminho leva só aos resultados. */
+  care: boolean;
   onSaveFicha: (input: FichaInput) => Promise<boolean>;
 }
 
 export default function CareHome(props: Props) {
   const [sheet, setSheet] = useState<'dados' | 'alerta' | null>(null);
-  // Uma linha aberta por vez: o resto fica recolhido.
-  const [open, setOpen] = useState<'prenatal' | null>(null);
-  const toggle = (id: 'prenatal') => setOpen(o => (o === id ? null : id));
   const today = parseLocalDate(toISODate(new Date()));
   const next = props.consultations.filter(isConsultation).find(c => daysBetween(today, localDay(c.scheduled_at)) >= 0) ?? null;
 
@@ -65,8 +63,6 @@ export default function CareHome(props: Props) {
   const highBp = bp ? isHighBloodPressure(bp.systolic_bp, bp.diastolic_bp) : false;
 
   const plan = journeySummary(props.journey, props.currentWeek);
-  const todo = todoNow(props.journey).slice(0, 2);
-  const last = [...props.exams].sort((a, b) => b.exam_date.localeCompare(a.exam_date))[0];
   const missing = missingFicha(buildFicha(props.profile, props.metrics));
 
   return (
@@ -112,51 +108,13 @@ export default function CareHome(props: Props) {
 
       {/* 4. O resto numa lista só: cada linha abre no lugar (ou leva à página dela). */}
       <ul aria-label="Mais de Cuidar" className="rounded-[24px] bg-surface/80 divide-y divide-line/60">
-        {props.onLabor && <Link icon={<NavIcon tab="parto" on={false} />} title="Parto" hint="Plano, mala, chutes e contrações" onClick={props.onLabor} />}
-        <Fold
-          id="prenatal"
-          open={open === 'prenatal'}
-          onToggle={() => toggle('prenatal')}
-          icon={<Route />}
-          title="Pré-natal"
-          hint={
-            <>
-              {plan.done} de {plan.dueByNow} feitos
-              {plan.late > 0 && <span className="text-lilas-strong font-semibold"> · {plan.late} para conversar na consulta</span>}
-            </>
-          }
-          extra={
-            <span className="block mt-1.5 h-1 w-24 rounded-full bg-surface-2 overflow-hidden" role="progressbar" aria-label="O pré-natal até agora" aria-valuenow={plan.done} aria-valuemin={0} aria-valuemax={plan.dueByNow}>
-              <span className="block h-full rounded-full bg-verde" style={{ width: `${plan.dueByNow ? (plan.done / plan.dueByNow) * 100 : 0}%` }} />
-            </span>
-          }
-        >
-          {todo.length > 0 && (
-            <ul className="space-y-1">
-              {todo.map(r => (
-                <li key={r.item.id}>
-                  <button type="button" onClick={() => props.onOpenJourney(r.item.id)} className="w-full flex items-center gap-2 rounded-xl px-2 py-2 text-left hover:bg-surface-2/60">
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-[14px] font-semibold text-ink leading-snug">{r.item.title}</span>
-                      <span className={`block text-[12.5px] ${r.status === 'atrasado' ? 'text-lilas-strong' : 'text-ink-soft'}`}>{statusText(r, props.profile.dumDate)}</span>
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-ink-mute shrink-0" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <button type="button" onClick={() => props.onOpen('jornada')} className="mt-1 px-2 text-[13px] font-bold text-verde-strong">
-            Ver a jornada completa ›
-          </button>
-        </Fold>
-
         <Link
-          icon={<FlaskConical />}
-          title="Resultados"
-          hint={last ? `${props.exams.length} ${props.exams.length === 1 ? 'guardado' : 'guardados'} · ${last.title}, ${formatBR(last.exam_date)}` : 'Fotos e PDFs dos exames, num lugar só'}
-          onClick={() => props.onOpen('exames')}
+          icon={props.care ? <FlaskConical /> : <Route />}
+          title={props.care ? 'Resultados' : 'Pré-natal e exames'}
+          hint={props.care ? `${props.exams.length} ${props.exams.length === 1 ? 'guardado' : 'guardados'}` : `Na Agenda · ${plan.done} de ${plan.dueByNow} feitos${plan.late > 0 ? ` · ${plan.late} para conversar` : ''}`}
+          onClick={props.onPrenatal}
         />
+        {props.onLabor && <Link icon={<NavIcon tab="parto" on={false} />} title="Parto" hint="Plano, mala, chutes e contrações" onClick={props.onLabor} />}
       </ul>
 
       {sheet === 'dados' && (
@@ -227,28 +185,6 @@ function Tile({ icon, label, value, hint, tone, onClick }: { icon: React.ReactNo
       <span className="block font-display text-[1.35rem] leading-tight text-ink tabular mt-1.5 truncate">{value}</span>
       <span className={`block text-[12.5px] truncate ${tone === 'alert' ? 'text-alert font-semibold' : 'text-ink-soft'}`}>{hint}</span>
     </button>
-  );
-}
-
-/** Uma linha da lista que abre no lugar (com o resumo dela quando fechada). */
-function Fold({ id, open, onToggle, icon, title, hint, extra, children }: { id: string; open: boolean; onToggle: () => void; icon: React.ReactNode; title: string; hint: React.ReactNode; extra?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <li>
-      <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`dobra-${id}`} className="w-full flex items-center gap-3 px-4 py-3.5 text-left">
-        <RowIcon>{icon}</RowIcon>
-        <span className="flex-1 min-w-0">
-          <span className="block font-semibold text-ink">{title}</span>
-          <span className="block text-[12.5px] text-ink-soft truncate">{hint}</span>
-          {extra}
-        </span>
-        <ChevronDown className={`w-4 h-4 text-ink-mute shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <div id={`dobra-${id}`} className="px-3 pb-3 -mt-1">
-          {children}
-        </div>
-      )}
-    </li>
   );
 }
 

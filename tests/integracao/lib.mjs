@@ -134,15 +134,21 @@ export async function goTab(page, name) {
 
 /** Cuidados: a página única, ou uma das partes que abrem dela ("Sintomas", "Peso e pressão", "Jornada", "Resultados"). */
 export async function openCare(page, part) {
+  // O pré-natal (a jornada) e os resultados moram na Agenda.
+  if (part === 'Jornada' || part === 'Resultados') {
+    await page.getByRole('navigation', { name: 'Seções' }).filter({ visible: true }).getByRole('button', { name: /^Agenda/ }).click();
+    await page.getByRole('group', { name: 'Parte da agenda' }).getByRole('button', { name: 'Pré-natal' }).click();
+    if (part === 'Resultados') {
+      await page.getByRole('button', { name: /^Resultados/ }).click();
+      await page.getByRole('heading', { level: 1, name: 'Resultados' }).waitFor();
+    }
+    return;
+  }
   await page.getByRole('button', { name: /^Cuidar/ }).first().click();
   await page.locator('section[aria-labelledby="registros-titulo"]').waitFor();
   if (!part) return;
-  if (part === 'Jornada') {
-    const fold = page.getByRole('button', { name: /^Pré-natal/ });
-    if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
-    await page.getByRole('button', { name: 'Ver a jornada completa ›' }).click();
-  } else await page.getByRole('button', { name: { Sintomas: /^Sintomas/, 'Peso e pressão': /^Peso e pressão/, Resultados: /^Resultados/ }[part] }).first().click();
-  await page.getByRole('heading', { level: 1, name: part === 'Jornada' ? 'Jornada do pré-natal' : part }).waitFor();
+  await page.getByRole('button', { name: { Sintomas: /^Sintomas/, 'Peso e pressão': /^Peso e pressão/ }[part] }).first().click();
+  await page.getByRole('heading', { level: 1, name: part }).waitFor();
 }
 
 /** Cuidados → atalhos de um toque logo abaixo da consulta (Dados da gestação, Relatório). */

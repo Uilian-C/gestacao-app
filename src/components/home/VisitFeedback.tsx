@@ -9,7 +9,7 @@ import { formatBR, localDay, toISODate } from '../../lib/dates';
 
 export type VisitStatus = 'bem' | 'duvida' | 'novidade';
 
-export default function VisitFeedback({ visit, questions, onAnswer }: { visit: Consultation; questions: number; onAnswer: (status: VisitStatus) => void }) {
+export default function VisitFeedback({ visit, questions, onAnswer, bare = false }: { visit: Consultation; questions: number; onAnswer: (status: VisitStatus) => void; /** Dentro dos detalhes, o nome e a data já estão no título. */ bare?: boolean }) {
   const ultra = visit.kind === 'ultrassom';
   const [busy, setBusy] = useState(false);
   const pick = (s: VisitStatus) => {
@@ -19,12 +19,14 @@ export default function VisitFeedback({ visit, questions, onAnswer }: { visit: C
   };
   return (
     <div className="space-y-3">
-      <p className="text-[14px] text-ink-soft">
-        {appointmentTitle(visit)} · {formatBR(toISODate(localDay(visit.scheduled_at)))}
-      </p>
+      {!bare && (
+        <p className="text-[14px] text-ink-soft">
+          {appointmentTitle(visit)} · {formatBR(toISODate(localDay(visit.scheduled_at)))}
+        </p>
+      )}
       <Option disabled={busy} onPick={() => pick('bem')} icon={<Smile />} title="Tudo bem" text="Que bom. Fica guardado na jornada de vocês." />
       <Option disabled={busy} onPick={() => pick('duvida')} icon={<HelpCircle />} title="Ficou uma dúvida" text={questions ? `Anotem para a próxima, e as respostas das ${questions} que vocês levaram.` : 'Anotem para levar na próxima consulta.'} />
-      <Option disabled={busy} onPick={() => pick('novidade')} icon={<Sparkles />} title="Teve novidade" text={ultra ? 'Guardem como foi ver o bebê, com a foto do ultrassom.' : 'Guardem no diário, para o livro de vocês.'} />
+      <Option disabled={busy} onPick={() => pick('novidade')} icon={<Sparkles />} title="Teve novidade" text={ultra ? 'Guardem como foi ver o bebê, com a foto do ultrassom.' : 'Guardem na história, para o livro de vocês.'} />
     </div>
   );
 }

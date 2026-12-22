@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { appointmentTitle, hasResult, kindInfo, kindOf, resultOf } from '../lib/appointments';
-import { AlertTriangle, Bell, CalendarHeart, Check, CheckCircle2, ChevronRight, Clock, ExternalLink, FileText, HeartHandshake, Lock, NotebookPen, Pencil, RotateCcw, Route, Scale, Share2, Trash2, Users } from 'lucide-react';
+import { AlertTriangle, Bell, CalendarHeart, Check, CheckCircle2, ChevronRight, Clock, ExternalLink, FileText, Heart, HeartHandshake, Lock, NotebookPen, Pencil, RotateCcw, Route, Scale, Share2, Trash2, Users } from 'lucide-react';
 import { isAlertSymptom } from '../content/symptomCatalog';
 import { googleCalendarUrl } from '../lib/calendar';
 import { formatBR, isOverdue, localDay, parseLocalDate, parseTimestamp, stampText, toISODate } from '../lib/dates';
@@ -11,7 +11,8 @@ import { symptomShown } from '../lib/symptomCanon';
 import { canShareEntry } from '../lib/shareEntry';
 import type { Detail } from '../lib/details';
 import type { Author, Consultation, PartnerComment, PartnerTask, SymptomItem } from '../types';
-import { photoUrl, type FamilyMember } from '../api';
+import { examFileUrl, photoUrl, type FamilyMember } from '../api';
+import VisitFeedback, { type VisitStatus } from './home/VisitFeedback';
 import { FOLDER, TONE, weekOn } from '../lib/folders';
 import AuthorBadge from './AuthorBadge';
 import { MentionText } from './Mentions';
@@ -60,6 +61,10 @@ export interface DetailHandlers {
   onPrepare: (c: Consultation) => void;
   /** Exame ou ultrassom agendado: guarda o resultado, ou abre o que já foi guardado. */
   onResult: (c: Consultation) => void;
+  /** "Como foi?", respondido dentro da própria consulta. */
+  onVisitFeedback: (c: Consultation, status: VisitStatus) => void;
+  /** Uma consulta que aconteceu vira um momento da história. */
+  onTellStory: (c: Consultation) => void;
   exams: ExamItem[];
   /** Reações e conversa (migração 011). */
   socialAvailable: boolean;
@@ -362,6 +367,34 @@ export default function DetailSheet({ detail, onClose, ...h }: DetailHandlers & 
               <LocationLinks address={c.location} />
             </div>
           )}
+          {result && <ResultInside exam={result} />}
+          {happened && parseTimestamp(c.scheduled_at) <= new Date() && (
+            c.after_status ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  h.onTellStory(c);
+                }}
+                className="mt-4 w-full flex items-center gap-3 rounded-2xl bg-rosa-soft px-3.5 py-2.5 text-left text-sm font-bold text-rosa-strong"
+              >
+                <Heart className="w-4 h-4 shrink-0" /> Guardar na nossa história
+              </button>
+            ) : (
+              <section aria-label="Como foi?" className="mt-4 space-y-2">
+                <h3 className="text-sm font-extrabold text-ink-soft font-sans">Como foi?</h3>
+                <VisitFeedback
+                  visit={c}
+                  bare
+                  questions={consulta ? detail.pendingQuestions : 0}
+                  onAnswer={s => {
+                    onClose();
+                    h.onVisitFeedback(c, s);
+                  }}
+                />
+              </section>
+            )
+          )}
           <a href={googleCalendarUrl(c)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-strong mt-4">
             <ExternalLink className="w-4 h-4" /> Adicionar ao Google Agenda
           </a>
@@ -394,6 +427,29 @@ export default function DetailSheet({ detail, onClose, ...h }: DetailHandlers & 
         </>
       )}
     </Sheet>
+  );
+}
+
+/** O laudo dentro da própria consulta: as anotações e as fotos (ou o PDF), sem procurar em outro lugar. */
+function ResultInside({ exam }: { exam: ExamItem }) {
+  return (
+    <section aria-label="Laudo" className="mt-4 rounded-2xl bg-verde-soft px-3.5 py-3 space-y-2">
+      <h3 className="text-xs font-extrabold uppercase tracking-wide text-verde-strong font-sans">Laudo guardado</h3>
+      {exam.notes && <p className="text-sm text-ink line-clamp-4 whitespace-pre-line">{exam.notes}</p>}
+      {exam.files.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {exam.files.map((f, i) => {
+            const image = f.content_type.startsWith('image/');
+            const video = f.content_type.startsWith('video/');
+            return (
+              <a key={f.id} href={examFileUrl(f.id)} target="_blank" rel="noopener" aria-label={`Abrir arquivo ${i + 1} de ${exam.title}`} className="w-16 h-16 overflow-hidden rounded-xl bg-surface flex items-center justify-center text-ink-soft">
+                {image || video ? <img src={examFileUrl(f.id, video)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <FileText className="w-6 h-6" />}
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
 
