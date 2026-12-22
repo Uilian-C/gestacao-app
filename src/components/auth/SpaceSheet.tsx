@@ -1,3 +1,4 @@
+import DownloadAll from './DownloadAll';
 import { useEffect, useRef, useState } from 'react';
 import { useScrollLock } from '../../hooks/useScrollLock';
 import { useSheetDrag } from '../../hooks/useSheetDrag';
@@ -350,12 +351,13 @@ export default function SpaceSheet({ me, family, onClose, onFamilyChange, onSign
             <h3 className="text-base">Seus dados</h3>
             <p className="text-sm text-ink-mute">Pela LGPD, você pode baixar ou apagar tudo a qualquer momento.</p>
           </div>
+          <DownloadAll />
           <a
             href="/api/account"
             download
             className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold bg-brand-soft text-brand-strong hover:brightness-[0.97] [&_svg]:w-4 [&_svg]:h-4"
           >
-            <Download /> Baixar meus dados
+            <Download /> Baixar meus dados (só texto)
           </a>
           <div className="flex flex-wrap gap-2">
             <Button tone="ghost" onClick={() => openDanger('account')}>
