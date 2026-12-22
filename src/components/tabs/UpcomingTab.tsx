@@ -63,7 +63,7 @@ export default function UpcomingTab(props: Props) {
         </Group>
       )}
 
-      {empty && <p className="px-1 text-[14px] text-ink-soft">Nada marcado por enquanto. Toquem no <strong>coração</strong>, ao lado do menu, e em "Marcar consulta ou exame": consultas, exames, ultrassons e vacinas aparecem aqui, com lembrete na véspera.</p>}
+      {empty && <p className="px-1 text-[14px] text-ink-soft">Nada marcado por enquanto. Toquem em <strong>Registrar</strong>, no meio do menu, e em "Marcar consulta ou exame": consultas, exames, ultrassons e vacinas aparecem aqui, com lembrete na véspera.</p>}
 
       {up.today.length > 0 && <Group title="Hoje"><Rows items={up.today} today onOpen={open} /></Group>}
       {up.thisWeek.length > 0 && <Group title="Esta semana"><Rows items={up.thisWeek} onOpen={open} /></Group>}

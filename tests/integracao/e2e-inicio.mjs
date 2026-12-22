@@ -30,9 +30,12 @@ await mae.keyboard.press('Escape');
 check((await mae.getByText('Quando procurar a maternidade').count()) === 0, 'sem alerta, os sinais de alerta não ocupam o Início');
 check((await mae.getByText('Saúde rápida').count()) === 0, 'a saúde rápida saiu do Início (o botão Registrar cobre)');
 check(await mae.getByRole('heading', { name: 'Como você está hoje?' }).isVisible(), 'sem parceiro, o check-in pergunta só por ela');
-const ordem = await mae.evaluate(() => ['[aria-label="Semana da gestação"]', '[aria-labelledby="checkin-titulo"]', '[aria-labelledby="hoje-titulo"]', '#nesta-semana', '#voces-titulo'].map(s => document.querySelector(s).getBoundingClientRect().top));
-check(ordem.every((y, i) => i === 0 || y > ordem[i - 1]), 'quatro tempos: o bebê, o agora (como você está e para hoje), o que vem aí e vocês');
-check((await mae.getByRole('region', { name: 'Esta semana no calendário' }).count()) === 0 && (await mae.getByRole('button', { name: 'Próxima semana' }).count()) === 0, 'sem a faixa de 7 dias nem as setas: o calendário mora na Agenda, as semanas na jornada do bebê');
+const ordem = await mae.evaluate(() => ['[aria-label="Semana da gestação"]', '[aria-labelledby="semana-titulo"]', '[aria-labelledby="hoje-titulo"]', '[aria-labelledby="checkin-titulo"]', '[aria-label="Atalhos"]', '#nesta-semana', '#voces-titulo'].map(s => document.querySelector(s).getBoundingClientRect().top));
+check(ordem.every((y, i) => i === 0 || y > ordem[i - 1]), 'o bebê, a agenda (a semana e para hoje), como você está, os atalhos, o que vem aí e vocês');
+const proximos = mae.getByRole('region', { name: 'Próximos dias' });
+check((await proximos.getByRole('button', { name: /feira|sábado|domingo/ }).count()) >= 7, 'a primeira tela mostra os próximos sete dias');
+const barra = mae.getByRole('navigation', { name: 'Seções' }).filter({ visible: true });
+check((await barra.getByRole('button').allTextContents()).join(' ').includes('Registrar') && (await barra.boundingBox()).height <= 76, 'uma barra só, baixa, com o Registrar nomeado no meio');
 await mae.screenshot({ path: `${OUT}inicio-novo.png`, fullPage: true });
 
 // ---- Parceiro, agenda, tarefas e diário ----

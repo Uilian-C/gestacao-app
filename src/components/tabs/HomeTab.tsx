@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react';
-import { Baby, BellRing, BookOpen, Camera, ChevronRight, ClipboardCheck, Flag, Footprints, HandHeart, Heart, Hourglass, ListChecks, Moon, NotebookPen, PartyPopper, Pencil, Share2, Siren, Sparkles, Stethoscope, X } from 'lucide-react';
+import { Baby, BellRing, BookOpen, Camera, ChevronRight, ClipboardCheck, Flag, Footprints, HandHeart, Heart, Hourglass, ListChecks, Luggage, Moon, NotebookPen, PartyPopper, Pencil, Route, Share2, Siren, Sparkles, Stethoscope, X } from 'lucide-react';
 import { weekInfo } from '../../content/weeks';
 import { WEEK_CARDS_SOURCE, weekCards } from '../../content/weekCards';
 import { daysBetween, parseLocalDate, parseTimestamp, toISODate, type GestationalAge } from '../../lib/dates';
@@ -18,6 +18,10 @@ import { bellyShots, bellyWeeks, shortDate } from '../../lib/folders';
 import { coupleNames } from '../../lib/relatives';
 import Sheet from '../Sheet';
 import CheckIn from '../CheckIn';
+import FeelingSheet from '../FeelingSheet';
+import WeekStrip from '../home/WeekStrip';
+import Shortcuts, { type ShortcutItem } from '../home/Shortcuts';
+import { buildCalendar, type CalendarEvent } from '../../lib/calendar';
 import { DumForm } from '../DumForm';
 import { PushSteps } from '../PushPrompt';
 import { dismissPush, offersPush, pushDismissed } from '../../lib/pushInvite';
@@ -49,7 +53,7 @@ import { EsperaCard } from '../espera/Espera';
 import { countdownCard, weekCard, type CardContent, type ShareKind } from '../../lib/shareCard';
 
 /** Para onde o Início leva (abas e partes delas). */
-export type HomeTarget = 'diario' | 'mural' | 'livro' | 'humor' | 'barriga' | 'medidas' | 'saude' | 'graficos' | 'jornada' | 'tarefas' | 'exames' | 'agenda';
+export type HomeTarget = 'diario' | 'mural' | 'livro' | 'humor' | 'barriga' | 'medidas' | 'saude' | 'graficos' | 'jornada' | 'tarefas' | 'exames' | 'agenda' | 'celebracoes' | 'parto';
 
 interface Props {
   age: GestationalAge;
@@ -77,6 +81,9 @@ interface Props {
   /** Contar o humor no Mural (registro do dia a dia). */
   onShareMood?: (text: string) => Promise<boolean>;
   onOpen: (target: HomeTarget, planItem?: string) => void;
+  /** Abre o calendário num dia. */
+  onDay: (iso: string) => void;
+  onNewSymptom: () => void;
   /** O livro de vocês (o capítulo sendo escrito aparece no coração do Início). */
   book?: Chapter[];
   /** As ideias de nome (migração 026); null antes da migração. */
@@ -214,6 +221,7 @@ export default function HomeTab(props: Props) {
   };
   const summaryRoles = (['mae', 'pai'] as const).filter(r => members.some(m => m.role === r) || props.checkins.some(c => c.author_role === r));
   const push = usePush();
+  const [feeling, setFeeling] = useState(false);
   const [pushHidden, setPushHidden] = useState(pushDismissed);
 
   // "Para hoje": só o que é de hoje (ou pede atenção agora), na ordem do que mais importa. O cartão mostra até três.
@@ -245,6 +253,25 @@ export default function HomeTab(props: Props) {
   const askedVisit = visitId ? props.consultations.find(c => c.id === visitId && !c.after_status) : undefined;
   const countdown = nextCountdown({ consultations: props.consultations, celebrations: props.celebrations, dpp: age.daysToDpp >= 0 ? age.dpp : null, babyName });
   const summary = showsWeekSummary(now) ? weekSummary({ today: now, roles: summaryRoles, checkins: props.checkins, journal: props.journal, consultations: props.consultations, tasks: props.tasks, symptoms: props.symptoms }) : null;
+  // A semana e o próximo compromisso, do mesmo calendário da Agenda.
+  const calendar = buildCalendar({ dumDate: props.dumDate, consultations: props.consultations, results: props.exams, tasks: props.tasks, symptoms: [], metrics: [], journal: [], celebrations: props.celebrations, today: parseLocalDate(todayIso) });
+  const nextEvent =
+    [...calendar.events.keys()]
+      .filter(d => d > todayIso)
+      .sort()
+      .flatMap(d => calendar.events.get(d)!)
+      .find(e => e.kind === 'consulta' || (e.kind === 'celebracao' && e.major)) ?? null;
+  const openNext = (e: CalendarEvent) => (e.kind === 'celebracao' ? props.onOpenCelebration?.(e.sourceId!) : props.onOpenDetail({ kind: 'consultation', id: e.sourceId! }));
+  const shortcuts: ShortcutItem[] = [
+    { label: 'Exames', icon: <ClipboardCheck />, tone: 'bg-verde-soft text-verde-strong', onClick: () => onOpen('exames') },
+    { label: 'Pré-natal', icon: <Route />, tone: 'bg-azul-soft text-azul-strong', onClick: () => onOpen('jornada') },
+    { label: 'Celebrar', icon: <PartyPopper />, tone: 'bg-rosa-soft text-rosa-strong', onClick: () => onOpen('celebracoes') },
+    { label: 'Barriga', icon: <Camera />, tone: 'bg-lilas-soft text-lilas-strong', onClick: () => onOpen('barriga') },
+    ...(props.onOpenEspera ? [{ label: 'Menino ou menina', icon: <Baby />, tone: 'bg-lilas-soft text-lilas-strong', onClick: props.onOpenEspera }] : []),
+    ...(props.onOpenNames ? [{ label: 'Nomes', icon: <NotebookPen />, tone: 'bg-warm-soft text-warm', onClick: props.onOpenNames }] : []),
+    { label: 'Parto e mala', icon: <Luggage />, tone: 'bg-warm-soft text-warm', onClick: () => onOpen('parto') },
+    { label: 'Senti algo', icon: <Siren />, tone: 'bg-alert-soft text-alert', onClick: () => setFeeling(true) },
+  ];
   const rows: TodayRow[] = [
     ...visits.slice(0, 1).map(c => ({ id: `comofoi-${c.id}`, tone: 'verde' as const, icon: <Stethoscope />, kicker: 'Depois da consulta', title: c.kind === 'ultrassom' ? 'Como foi o ultrassom?' : 'Como foi a consulta?', sub: `${appointmentTitle(c)} · um toque para contar`, onClick: () => setVisitId(c.id) })),
     ...(alerts.length ? [{ id: 'alerta', tone: 'alert' as const, icon: <Siren />, kicker: 'Atenção à saúde', title: alerts[0].title, sub: alerts.length > 1 ? `e mais ${alerts.length - 1} ${alerts.length === 2 ? 'ponto' : 'pontos'} para conversar com a equipe` : alerts[0].detail, onClick: () => setSheet('alerta') }] : []),
@@ -284,7 +311,7 @@ export default function HomeTab(props: Props) {
   return (
     <div className="space-y-8">
       {/* 1. O bebê: a semana, o tamanho e a descoberta do dia, sem caixa, sobre um halo suave.
-          (O calendário mora na Agenda; as outras semanas, na jornada do bebê, um toque no bebê.) */}
+          (As outras semanas ficam na jornada do bebê, um toque no bebê.) */}
       <div className="space-y-4">
         {since.length > 0 && (
           <div role="status" className="tt-carimbo flex items-start gap-2 rounded-2xl bg-surface/70 pl-3.5 pr-1 py-1.5 shadow-[0_1px_0_var(--color-line)]">
@@ -406,13 +433,19 @@ export default function HomeTab(props: Props) {
         )}
       </div>
 
-      {/* 2. Como você está: logo depois de ver o bebê, um toque para contar (e o abraço). */}
+      {/* 2. A agenda em destaque: a semana e o que é de hoje. */}
+      <div className="space-y-2.5">
+        <WeekStrip events={calendar.events} next={countdown?.targetId && countdown.targetId === nextEvent?.sourceId ? undefined : nextEvent} summary={`Semana ${currentWeek} · parto ${age.dpp.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`} onDay={props.onDay} onAgenda={() => onOpen('agenda')} onOpenNext={openNext} />
+        <TodayCard rows={rows} onAgenda={() => onOpen('agenda')} />
+      </div>
+
+      {/* 3. Como você está: um toque para contar (e o abraço). */}
       {props.checkinAvailable && <CheckIn role={props.role} checkins={props.checkins} hugs={props.hugs} onCheckin={props.onCheckin} onHug={props.onHug} onShare={props.onShareMood} onMonth={() => onOpen('humor')} />}
 
-      {/* 3. Para hoje: no máximo três linhas, o resto na Agenda. */}
-      <TodayCard rows={rows} onAgenda={() => onOpen('agenda')} />
+      {/* 4. Tudo o que dá para fazer, a um toque. */}
+      <Shortcuts items={shortcuts} />
 
-      {/* 3. O que vem aí: um cartão só, o próximo marco (a contagem, ou o marco do bebê). */}
+      {/* 5. O que vem aí: um cartão só, o próximo marco (a contagem, ou o marco do bebê). */}
       <section aria-labelledby="nesta-semana" className="space-y-2.5">
         <h2 id="nesta-semana" className="px-1 text-[1.3rem] text-ink">
           O que vem aí
@@ -442,7 +475,7 @@ export default function HomeTab(props: Props) {
         </button>
       </section>
 
-      {/* 4. Vocês: a última lembrança do Mural, a barriguinha da semana e o livro. */}
+      {/* 6. Vocês: a última lembrança do Mural, a barriguinha da semana e o livro. */}
       <section aria-labelledby="voces-titulo" className="space-y-2.5">
         <h2 id="voces-titulo" className="px-1 text-[1.3rem] text-ink">
           Vocês
@@ -505,6 +538,8 @@ export default function HomeTab(props: Props) {
           </div>
         </div>
       </section>
+
+      {feeling && <FeelingSheet onClose={() => setFeeling(false)} onNewSymptom={props.onNewSymptom} />}
 
       {growth && (
         <Sheet title="Jornada do bebê" subtitle={`Da 4ª à 40ª semana · vocês estão na ${currentWeek}ª`} onClose={() => setGrowth(false)}>

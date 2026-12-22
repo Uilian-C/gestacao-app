@@ -47,7 +47,7 @@ check(await p.getByRole('button', { name: 'Ativar neste aparelho' }).isVisible()
 await p.goto(`${BASE}/?aba=consultas`);
 await p.waitForTimeout(1200);
 check(await p.evaluate(() => location.search === ''), 'link da notificação some da barra de endereço');
-check(await p.getByRole('button', { name: /^Cuidar/ }).first().evaluate(el => el.getAttribute('aria-current') === 'page'), 'link antigo ?aba=consultas abre a Agenda');
+check(await p.getByRole('navigation', { name: 'Seções' }).filter({ visible: true }).getByRole('button', { name: /^Agenda/ }).evaluate(el => el.getAttribute('aria-current') === 'page'), 'link antigo ?aba=consultas abre a Agenda');
 check((await p.getByRole('button', { name: /^Próximos/ }).getAttribute('aria-pressed')) === 'true', 'na parte Próximos');
 await p.screenshot({ path: `${OUT}push-link.png` });
 await b.close();

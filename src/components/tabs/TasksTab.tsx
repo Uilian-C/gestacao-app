@@ -115,7 +115,7 @@ export default function TasksTab({ tasks, currentWeek, onCreate, onToggle, onOpe
         <div className="flex flex-col items-center text-center px-6 py-4">
           <RestDoodle />
           <p className="mt-2 font-display text-[1.15rem] text-ink">{total ? 'Tudo em dia' : 'Nenhuma tarefa ainda'}</p>
-          <p className="text-[13.5px] text-ink-soft">{total ? 'Hora de descansar juntos. 💛' : 'Comecem pelas ideias para esta fase, logo abaixo, ou pelo coração ao lado do menu.'}</p>
+          <p className="text-[13.5px] text-ink-soft">{total ? 'Hora de descansar juntos. 💛' : 'Comecem pelas ideias para esta fase, logo abaixo, ou pelo botão Registrar, no meio do menu.'}</p>
         </div>
       ) : (
         groups.map(g => (
