@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useScrollLock } from '../../hooks/useScrollLock';
 import { useSheetDrag } from '../../hooks/useSheetDrag';
-import { Camera, Check, CircleHelp, Copy, Download, HeartHandshake, ImagePlus, Link2, Loader2, LogOut, MessageCircle, Pencil, Trash2, UserMinus, X } from 'lucide-react';
+import { Baby, Camera, Check, CircleHelp, Copy, Download, HeartHandshake, ImagePlus, Link2, Loader2, LogOut, MessageCircle, Pencil, Trash2, UserMinus, X } from 'lucide-react';
 import { api, ApiError, type CoupleFamilyState, type FamilyState, type Me } from '../../api';
 import { FileProblem, prepareAvatar } from '../../lib/examFiles';
 import { formatInviteCode, inviteLink } from '../../lib/invite';
-import { formatBR } from '../../lib/dates';
+import { formatBR, toISODate } from '../../lib/dates';
 import { MAX_RELATION, RELATIONS, slotsText } from '../../lib/relatives';
 import type { Author } from '../../types';
 import { inputClass } from '../styles';
@@ -26,6 +26,8 @@ interface Props {
   onAccountDeleted: () => void;
   /** Modo cuidado (migração 029): o dia em que foi ligado (null desligado) e como ligar ou desligar. */
   careSince?: string | null;
+  bornOn?: string | null;
+  onBorn?: (on: string | null) => Promise<boolean>;
   onCareMode?: (on: boolean) => Promise<boolean>;
   /** Abre a Central de Ajuda (depois das primeiras semanas, ela mora aqui). */
   onHelp?: () => void;
@@ -34,7 +36,7 @@ interface Props {
 const ROLE_LABEL: Record<Author, string> = { mae: 'Mãe', pai: 'Pai' };
 
 /** "Nosso espaço": quem participa, convite para o(a) parceiro(a), a família e a conta. */
-export default function SpaceSheet({ me, family, onClose, onFamilyChange, onSignOut, onAccountDeleted, careSince, onCareMode, onHelp }: Props) {
+export default function SpaceSheet({ me, family, onClose, onFamilyChange, onSignOut, onAccountDeleted, careSince, onCareMode, bornOn, onBorn, onHelp }: Props) {
   const [invite, setInvite] = useState<{ code: string; expiresAt: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -339,6 +341,8 @@ export default function SpaceSheet({ me, family, onClose, onFamilyChange, onSign
           )}
         </section>
 
+        {onBorn && !careSince && <BornSection bornOn={bornOn ?? null} onChange={onBorn} />}
+
         {onCareMode && <CareModeSection since={careSince ?? null} onChange={onCareMode} />}
 
         <section className="bg-surface shadow-soft rounded-[24px] p-5 space-y-4">
@@ -545,6 +549,40 @@ function FamilySection({ family, onFamilyChange }: { family: CoupleFamilyState; 
         </Button>
       )}
       {error && <p role="alert" className="text-sm text-alert bg-alert-soft rounded-2xl px-4 py-2.5">{error}</p>}
+    </section>
+  );
+}
+
+/** "O bebê nasceu" (migração 040): encerra as contagens e os avisos da gestação. Dá para desfazer. */
+function BornSection({ bornOn, onChange }: { bornOn: string | null; onChange: (on: string | null) => Promise<boolean> }) {
+  const today = toISODate(new Date());
+  const [date, setDate] = useState(bornOn ?? today);
+  const [saving, setSaving] = useState(false);
+  const save = async (on: string | null) => {
+    setSaving(true);
+    await onChange(on);
+    setSaving(false);
+  };
+  return (
+    <section className="bg-surface shadow-soft rounded-[24px] p-5 space-y-3" aria-labelledby="nasceu-ajuste">
+      <h3 id="nasceu-ajuste" className="text-base flex items-center gap-2">
+        <Baby className="w-4 h-4 text-rosa-strong" /> O bebê nasceu
+      </h3>
+      <p className="text-sm text-ink-soft">As contagens e os avisos da gestação terminam, e o Hoje passa a mostrar a chegada. Nada é apagado.</p>
+      <label className="block text-sm font-semibold text-ink-soft space-y-1.5">
+        Dia do nascimento
+        <input type="date" max={today} value={date} onChange={e => setDate(e.target.value)} className={inputClass} />
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={saving || !date} onClick={() => save(date)}>
+          {bornOn ? 'Salvar o dia' : 'O bebê nasceu'}
+        </Button>
+        {bornOn && (
+          <Button tone="ghost" disabled={saving} onClick={() => save(null)}>
+            Ainda não nasceu
+          </Button>
+        )}
+      </div>
     </section>
   );
 }

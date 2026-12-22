@@ -93,6 +93,8 @@ interface Props {
   /** "Primeiros 7 dias": o dia em que começou (ou nulo, se o casal escondeu). */
   firstDays?: string | null;
   onHideFirstDays?: () => void;
+  /** A partir da semana 36, o atalho para contar que o bebê chegou. */
+  onBorn: () => void;
   onInvite?: () => void;
   onWriteLetter?: () => void;
   /** Celebrações (migração 028): a próxima aparece no Início a partir de 60 dias antes. */
@@ -437,6 +439,11 @@ export default function HomeTab(props: Props) {
       <button type="button" onClick={() => setFeeling(true)} className="w-full flex items-center justify-center gap-2 rounded-full bg-alert-soft text-alert px-4 py-3 text-[15px] font-extrabold transition active:scale-[0.99]">
         <Siren className="w-5 h-5" aria-hidden /> Senti algo
       </button>
+      {currentWeek >= 36 && (
+        <button type="button" onClick={props.onBorn} className="w-full rounded-full bg-rosa-soft text-rosa-strong px-4 py-3 text-[15px] font-extrabold transition active:scale-[0.99]">
+          O bebê nasceu?
+        </button>
+      )}
 
       {/* 5. O que vem aí: um cartão só, o próximo marco (a contagem, ou o marco do bebê). */}
       <section aria-labelledby="nesta-semana" className="space-y-2.5">

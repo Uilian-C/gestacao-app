@@ -9,7 +9,7 @@ import NameSpace, { NameReveal, NameTeaser } from '../BabyNames';
 import { FamilyBolao } from '../espera/Espera';
 import type { Espera } from '../../lib/espera';
 import { weekInfo } from '../../content/weeks';
-import { clampWeek, gestationalAge, parseLocalDate } from '../../lib/dates';
+import { clampWeek, formatBR, gestationalAge, parseLocalDate } from '../../lib/dates';
 import { FOLDER, bellyShots, weekOn } from '../../lib/folders';
 import { PeopleContext, RelativesContext } from '../../lib/people';
 import { coupleNames } from '../../lib/relatives';
@@ -46,6 +46,7 @@ export interface FamilyView {
   nameIdeas?: NameIdea[] | null;
   /** Modo cuidado (migração 029): o casal passou por uma perda. */
   careSince?: string | null;
+  bornOn?: string | null;
   /** A espera: o bolão de menino ou menina (migração 035). */
   espera?: Espera | null;
   /** O livro impresso em pré-venda (migração 038): se o casal reservou e quem quer presentear. */
@@ -171,11 +172,16 @@ export default function FamilyApp({ me, family, onFamilyChange, onAccessLost, on
                 <p className="font-display text-[1.25rem] text-ink">Um momento delicado</p>
                 <p className="text-[14px] leading-relaxed text-ink-soft">{couple ? `${couple} ${couple.includes(' e ') ? 'estão' : 'está'}` : 'O casal está'} passando por um momento difícil. O que quiserem dividir continua aqui. Um abraço e uma mensagem carinhosa fazem diferença.</p>
               </section>
+            ) : view.bornOn ? (
+              <section className="rounded-[24px] bg-rosa-soft p-5 text-center space-y-1">
+                <p className="font-display text-[1.4rem] text-ink">{view.babyName ? `${view.babyName} chegou` : 'O bebê chegou'}</p>
+                <p className="text-[14px] text-ink-soft">{formatBR(view.bornOn)}</p>
+              </section>
             ) : dumDate ? <BabyWeek dumDate={dumDate} tone={view.babyTone ?? 'tumtum'} parents={couple} belly={bellyShots(view.journal, dumDate)} onOpenEntry={setOpen} /> : <p className="rounded-[24px] bg-surface shadow-soft p-5 text-sm text-ink-soft">O casal ainda não informou a data da gestação. Logo a semana do bebê aparece aqui.</p>}
             {/* O bolão: a família também dá palpite em menino ou menina. */}
-            {!view.careSince && view.espera && <FamilyBolao espera={view.espera} busy={busy} onGuess={guess => mutate('guessSex', { guess })} />}
+            {!view.careSince && !view.bornOn && view.espera && <FamilyBolao espera={view.espera} busy={busy} onGuess={guess => mutate('guessSex', { guess })} />}
             {/* A família também dá palpite no nome (quem escolhe é o casal); depois, vê a história dele. */}
-            {!view.careSince && view.nameIdeas && !view.babyName && <NameTeaser ideas={view.nameIdeas} onOpen={() => setNames(true)} />}
+            {!view.careSince && !view.bornOn && view.nameIdeas && !view.babyName && <NameTeaser ideas={view.nameIdeas} onOpen={() => setNames(true)} />}
             {!view.careSince && view.nameIdeas && view.babyName && (
               <button type="button" onClick={() => setNames(true)} className="w-full rounded-[22px] bg-surface shadow-soft px-5 py-3 text-left text-[14px] font-bold text-rosa-strong">
                 A história do nome de {view.babyName} ›

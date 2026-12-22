@@ -198,6 +198,7 @@ const ops = z.discriminatedUnion('op', [
   z.object({ op: z.literal('guessSex'), guess: z.enum(['menina', 'menino', 'meninas', 'meninos', 'casal']).nullable() }),
   z.object({ op: z.literal('tagNameIdea'), id: uuid, forSex: z.enum(['menina', 'menino', 'ambos']).optional(), finalist: z.boolean().optional() }),
   z.object({ op: z.literal('setCareMode'), on: z.boolean() }),
+  z.object({ op: z.literal('setBorn'), on: isoDate.nullable() }),
   z.object({ op: z.literal('visitFeedback'), id, status: z.enum(['bem', 'duvida', 'novidade']) }),
   z.object({ op: z.literal('setVoice'), id, body: z.string().trim().max(2000) }),
   z.object({ op: z.literal('setBabyTone'), tone: z.enum(['tumtum', 'tom1', 'tom2', 'tom3', 'tom4', 'tom5']).nullable() }),
@@ -670,6 +671,12 @@ async function apply(m: Member, o: Op) {
     case 'setCareMode':
       return query('UPDATE families SET care_since = CASE WHEN $2 THEN COALESCE(care_since, CURRENT_DATE) ELSE NULL END WHERE id = $1', [fid, o.on]).catch(err => {
         if ((err as { code?: string }).code === '42703') throw new HttpError(503, 'O modo cuidado ainda não está ligado no servidor. Rode a migração db/migrations/029_modo_cuidado.sql no Neon.');
+        throw err;
+      });
+    case 'setBorn':
+      if (o.on) notInFuture(o.on);
+      return query('UPDATE families SET born_on = $2 WHERE id = $1', [fid, o.on]).catch(err => {
+        if ((err as { code?: string }).code === '42703') throw new HttpError(503, '"O bebê nasceu" ainda não está ligado no servidor. Rode a migração db/migrations/040_nasceu.sql no Neon.');
         throw err;
       });
     case 'setBabyTone':
