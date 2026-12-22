@@ -48,7 +48,7 @@ await mae.locator('[data-tumtum]').first().waitFor({ state: 'detached', timeout:
 check(true, 'e ele some sozinho em menos de um segundo e meio');
 
 // ---- Diário: Livro (com as pastas) e Mural ----
-await mae.getByRole('navigation', { name: 'Seções' }).last().getByRole('button', { name: /^Diário/ }).click();
+await mae.getByRole('navigation', { name: 'Seções' }).last().getByRole('button', { name: /^Livro/ }).click();
 const partes = mae.getByRole('group', { name: 'Parte do diário' });
 await partes.waitFor();
 check((await partes.getByRole('button').count()) === 2 && (await partes.getByRole('button', { name: 'Fichário' }).count()) === 0, 'o Diário tem duas partes: Livro e Mural');

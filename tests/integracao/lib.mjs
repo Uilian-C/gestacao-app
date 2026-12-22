@@ -115,9 +115,26 @@ export async function openRecord(page, type) {
   if (type && (await option.count())) await option.click();
 }
 
+/** A Agenda e o Parto abrem de Cuidar. */
+export async function openAgenda(page) {
+  await page.getByRole('button', { name: /^Cuidar/ }).first().click();
+  await page.getByRole('button', { name: /^Agenda e tarefas/ }).click();
+}
+export async function openParto(page) {
+  await page.getByRole('button', { name: /^Cuidar/ }).first().click();
+  await page.getByRole('button', { name: /^Parto Plano de parto/ }).click();
+}
+
+/** Troca de lugar pelo menu (Hoje, Livro, Cuidar) ou abre, a partir de Cuidar, a Agenda e o Parto. */
+export async function goTab(page, name) {
+  if (name === 'Agenda') return openAgenda(page);
+  if (name === 'Parto') return openParto(page);
+  await page.getByRole('button', { name: new RegExp(`^${name}(\\s|$)`) }).first().click();
+}
+
 /** Cuidados: a página única, ou uma das partes que abrem dela ("Sintomas", "Peso e pressão", "Jornada", "Resultados"). */
 export async function openCare(page, part) {
-  await page.getByRole('button', { name: /^Cuidados/ }).first().click();
+  await page.getByRole('button', { name: /^Cuidar/ }).first().click();
   await page.locator('section[aria-labelledby="registros-titulo"]').waitFor();
   if (!part) return;
   if (part === 'Jornada') {

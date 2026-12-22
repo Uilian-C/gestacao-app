@@ -2,9 +2,10 @@ import { Plus } from 'lucide-react';
 import NavIcon from './NavIcons';
 import type { Tab } from '../types';
 
-const TAB_LABEL: Record<Tab, string> = { inicio: 'Início', diario: 'Diário', agenda: 'Agenda', cuidados: 'Cuidados', parto: 'Parto' };
+const TAB_LABEL: Record<Tab, string> = { inicio: 'Hoje', diario: 'Livro', agenda: 'Agenda', cuidados: 'Cuidar', parto: 'Parto' };
 
-const TABS: Array<{ id: Tab }> = [{ id: 'inicio' }, { id: 'diario' }, { id: 'agenda' }, { id: 'cuidados' }, { id: 'parto' }];
+// Três lugares. A Agenda e o Parto são páginas que abrem de Cuidar.
+const TABS: Array<{ id: Tab }> = [{ id: 'inicio' }, { id: 'diario' }, { id: 'cuidados' }];
 
 /**
  * Abas em pílula no computador; no celular, uma barra flutuante ao alcance do polegar.
@@ -14,17 +15,18 @@ const TABS: Array<{ id: Tab }> = [{ id: 'inicio' }, { id: 'diario' }, { id: 'age
  * O "Registrar" mora no centro do menu (no computador, no fim da fileira): nada
  * flutua por cima do conteúdo.
  */
-export default function Nav({ active, onChange, onRecord, badges, pulse = {}, hidden = [] }: { active: Tab; onChange: (tab: Tab) => void; onRecord?: () => void; badges: Partial<Record<Tab, number>>; pulse?: Partial<Record<Tab, boolean>>; hidden?: Tab[] }) {
-  // No modo cuidado o Parto sai do menu.
-  const tabs = TABS.filter(t => !hidden.includes(t.id));
-  // No celular, o Registrar fica no meio, depois de Início e Diário.
+export default function Nav({ active, onChange, onRecord, badges, pulse = {} }: { active: Tab; onChange: (tab: Tab) => void; onRecord?: () => void; badges: Partial<Record<Tab, number>>; pulse?: Partial<Record<Tab, boolean>> }) {
+  const tabs = TABS;
+  // A Agenda e o Parto moram em Cuidar: a aba dele continua acesa nelas.
+  const here: Tab = active === 'agenda' || active === 'parto' ? 'cuidados' : active;
+  // No celular, o Registrar fica depois de Hoje e Livro.
   const mobile: Array<{ id: Tab } | null> = onRecord ? [...tabs.slice(0, 2), null, ...tabs.slice(2)] : tabs;
   return (
     <>
       <nav className="no-print hidden md:block sticky top-0 z-30 bg-canvas/85 backdrop-blur-md" aria-label="Seções">
         <div className="max-w-5xl mx-auto px-6 py-3 flex gap-1.5">
           {tabs.map(t => {
-            const on = active === t.id;
+            const on = here === t.id;
             return (
               <button
                 key={t.id}
@@ -54,7 +56,7 @@ export default function Nav({ active, onChange, onRecord, badges, pulse = {}, hi
         style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)' }}
         aria-label="Seções"
       >
-        <div className={`grid px-1 py-1.5 ${['grid-cols-4', 'grid-cols-5', 'grid-cols-6'][mobile.length - 4]}`}>
+        <div className={`grid px-1 py-1.5 ${onRecord ? 'grid-cols-4' : 'grid-cols-3'}`}>
           {mobile.map(t => {
             if (!t)
               return (
@@ -66,7 +68,7 @@ export default function Nav({ active, onChange, onRecord, badges, pulse = {}, hi
                   Registrar
                 </button>
               );
-            const on = active === t.id;
+            const on = here === t.id;
             return (
               <button
                 key={t.id}

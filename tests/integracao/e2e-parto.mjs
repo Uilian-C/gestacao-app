@@ -1,7 +1,7 @@
 // Parto por fases: a fase de vocês em destaque (Preparar, Reta final, Chegou a
 // hora), as ferramentas de cada uma abrindo como página com "voltar", e o menu
 // Parto sempre de volta às fases.
-import { check, finish, launch, OUT, phone, quickAccount } from './lib.mjs';
+import { check, finish, launch, OUT, phone, quickAccount, openParto } from './lib.mjs';
 
 const b = await launch();
 const dum = weeks => {
@@ -13,7 +13,7 @@ const dum = weeks => {
 // ---- Semana 22: Preparar ----
 const p = await phone(b);
 await quickAccount(p, { name: 'Ana', dum: dum(22) });
-await p.getByRole('button', { name: /^Parto/ }).first().click();
+await openParto(p);
 const fase = p.getByRole('region', { name: 'A fase de vocês' });
 await fase.waitFor();
 check(await fase.getByRole('heading', { name: 'Preparar' }).isVisible() && (await fase.getByText(/faltam 18 semanas/).isVisible()), 'na semana 22, a fase é Preparar, com quanto falta');
@@ -24,9 +24,9 @@ await p.screenshot({ path: `${OUT}parto-fases.png`, fullPage: true });
 await p.getByRole('button', { name: /^Mala da maternidade/ }).click();
 await p.getByRole('heading', { level: 1, name: 'Mala da maternidade' }).waitFor();
 check(await p.getByRole('button', { name: /^Parto$/ }).first().isVisible(), 'a ferramenta abre como página, com "voltar"');
-await p.getByRole('button', { name: /^Parto/ }).last().click();
+await openParto(p);
 await fase.waitFor();
-check(true, 'o menu Parto volta para as fases');
+check(true, 'por Cuidar, o Parto volta para as fases');
 await p.getByRole('button', { name: /^Quando procurar a maternidade/ }).click();
 check(await p.getByRole('dialog').getByText('Sangramento vaginal').isVisible(), 'os sinais de quando ir, a um toque');
 await p.keyboard.press('Escape');
@@ -34,7 +34,7 @@ await p.keyboard.press('Escape');
 // ---- Semana 38: Chegou a hora ----
 const q = await phone(b, { colorScheme: 'dark' });
 await quickAccount(q, { name: 'Bia', dum: dum(38) });
-await q.getByRole('button', { name: /^Parto/ }).first().click();
+await openParto(q);
 const fase2 = q.getByRole('region', { name: 'A fase de vocês' });
 await fase2.waitFor();
 check(await fase2.getByRole('heading', { name: 'Chegou a hora' }).isVisible(), 'na semana 38, a fase é Chegou a hora');

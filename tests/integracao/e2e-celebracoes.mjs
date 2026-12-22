@@ -1,5 +1,5 @@
 // Celebrações: o casal planeja o chá de bebê no Diário, e ele aparece no Início (a partir de 60 dias) e na Agenda.
-import { check, finish, launch, OUT, phone, quickAccount } from './lib.mjs';
+import { check, finish, launch, OUT, phone, quickAccount, openAgenda, openParto } from './lib.mjs';
 
 const b = await launch();
 const mae = await phone(b);
@@ -9,7 +9,7 @@ const day = n => {
 };
 await quickAccount(mae, { name: 'Ana', dum: day(-24 * 7) });
 
-await mae.getByRole('button', { name: /^Diário/ }).first().click();
+await mae.getByRole('button', { name: /^Livro/ }).first().click();
 const pastas = mae.getByRole('navigation', { name: 'Pastas do diário' });
 check((await pastas.getByRole('button', { name: 'Livro', exact: true }).count()) === 1, 'a aba Livro não mostra contagem');
 await pastas.getByRole('button', { name: 'Livro', exact: true }).click();
@@ -133,7 +133,7 @@ await mae.evaluate(() => {
   localStorage.setItem('tumtum-primeiros-dias', JSON.stringify({ start: new Date().toLocaleDateString('en-CA'), hidden: true }));
 });
 await mae.reload();
-await mae.getByRole('button', { name: /^Início/ }).first().click();
+await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 const hoje = mae.locator('section[aria-labelledby="hoje-titulo"]');
 const teaser = mae.locator('section[aria-labelledby="nesta-semana"]').getByRole('button', { name: /^Faltam \d+ dias para o chá da Helena/ });
 await teaser.waitFor({ timeout: 10000 });
@@ -142,22 +142,22 @@ check((await hoje.getByText(/atrasada/i).count()) === 0, 'nenhum passo do chá a
 await mae.screenshot({ path: `${OUT}celebracao-inicio.png` });
 
 // Na Agenda, o dia da festa.
-await mae.getByRole('button', { name: /^Agenda/ }).first().click();
+await openAgenda(mae);
 await mae.getByText('Chá da Helena').first().waitFor({ timeout: 10000 });
 check(true, 'a Agenda mostra o chá');
 
 // O ícone do Parto, apagado e aceso, nos dois temas.
-await mae.getByRole('button', { name: /^Parto/ }).first().click();
+await openParto(mae);
 await mae.waitForTimeout(400);
 await mae.locator('nav[aria-label="Seções"]').last().screenshot({ path: `${OUT}menu-parto.png` });
 const escuro = await phone(b, { colorScheme: 'dark' });
 await escuro.goto(mae.url());
 await escuro.context().addCookies(await mae.context().cookies());
 await escuro.reload();
-await escuro.getByRole('button', { name: /^Parto/ }).first().click();
+await openParto(escuro);
 await escuro.waitForTimeout(400);
 await escuro.locator('nav[aria-label="Seções"]').last().screenshot({ path: `${OUT}menu-parto-escuro.png` });
-await escuro.getByRole('button', { name: /^Diário/ }).first().click();
+await escuro.getByRole('button', { name: /^Livro/ }).first().click();
 await escuro.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: 'Livro', exact: true }).click();
 await escuro.getByRole('button', { name: 'Abrir a pasta Celebrações' }).click();
 await escuro.getByRole('button', { name: 'Chá da Helena: abrir' }).click();

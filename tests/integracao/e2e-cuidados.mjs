@@ -48,7 +48,7 @@ await duvidas.getByRole('button', { name: 'Salvar' }).click();
 await duvidas.getByText('Respondidas (1)').waitFor();
 check(true, 'depois da consulta, a resposta fica guardada');
 await p.screenshot({ path: `${OUT}cuidados-preparar.png`, fullPage: true });
-await p.getByRole('button', { name: 'Cuidados', exact: true }).first().click();
+await p.getByRole('button', { name: 'Cuidar', exact: true }).first().click();
 await hero.waitFor();
 check(await hero.getByText('Nenhuma dúvida ainda').isVisible(), 'voltar leva a Cuidados (sem dúvidas pendentes)');
 
@@ -57,21 +57,22 @@ await openCare(p, 'Sintomas');
 check(await p.getByRole('region', { name: 'Registros de sintomas' }).getByRole('button', { name: /^Azia/ }).isVisible(), 'Sintomas: os gráficos e os registros do período juntos');
 await openCare(p, 'Peso e pressão');
 check(await p.getByRole('region', { name: 'Registros de peso e pressão' }).getByText(/66,2 kg/).isVisible(), 'Peso e pressão: os gráficos e as medições juntos');
-await p.getByRole('button', { name: /^Cuidados/ }).first().click();
+await p.getByRole('button', { name: /^Cuidar/ }).first().click();
 check(await hero.isVisible(), 'o menu Cuidados sempre volta para a página única');
-const folds = p.getByRole('list', { name: 'Mais de Cuidados' });
+const folds = p.getByRole('list', { name: 'Mais de Cuidar' });
 check((await folds.getByRole('button', { name: /^Pré-natal \d+ de \d+ feitos/ }).getAttribute('aria-expanded')) === 'false' && (await folds.getByRole('button', { name: /^Resultados/ }).isVisible()), 'pré-natal, resultados e o que ter à mão numa lista curta');
 await folds.getByRole('button', { name: /^Pré-natal/ }).click();
 check(await p.getByRole('button', { name: 'Ver a jornada completa ›' }).isVisible(), 'o pré-natal abre no lugar, com o que fazer agora');
 await p.screenshot({ path: `${OUT}cuidados-lista.png` });
 
 // ---- À mão em um toque: dados da gestação e relatório ----
-await p.getByRole('button', { name: /^Cuidados/ }).first().click();
+await p.getByRole('button', { name: /^Cuidar/ }).first().click();
 check(await p.getByRole('button', { name: /^Dados da gestação/ }).isVisible() && (await p.getByRole('button', { name: /^Relatório/ }).isVisible()), 'dados da gestação e relatório a um toque, logo abaixo da consulta');
 await openHandy(p, 'Dados da gestação');
 check(await dlg.getByRole('button', { name: /Editar dados/ }).isVisible(), 'os dados da gestação abrem numa folha, com editar');
 await p.keyboard.press('Escape');
-await p.getByRole('button', { name: /^Quando procurar a maternidade/ }).click();
+await p.getByRole('button', { name: 'Estou sentindo algo' }).click();
+check(await dlg.getByRole('link', { name: /Ligar 192/ }).isVisible(), 'com o caminho direto para o SAMU');
 check(await dlg.getByText('Sangramento vaginal').isVisible(), 'os sinais de alerta a um toque');
 await p.keyboard.press('Escape');
 await openHandy(p, 'Relatório');

@@ -146,7 +146,7 @@ export default function JourneyTab(props: Props) {
         {how && (
           <ol className="space-y-2.5 text-sm text-ink-soft" aria-label="Como funciona a jornada">
             <Step n={1} title="Planejado">Quando cada exame, vacina e consulta costuma acontecer, pela Caderneta da Gestante e pela FEBRASGO. Vocês podem mudar as semanas e anotar o que a equipe combinou.</Step>
-            <Step n={2} title="Realizado">O que vocês já agendaram ou fizeram. Ao agendar na Agenda, o app liga ao item sozinho; quando a data passa, ele fica como feito.</Step>
+            <Step n={2} title="Realizado">O que vocês já agendaram ou fizeram. Ao agendar, o app liga ao item sozinho; quando a data passa, ele fica como feito.</Step>
             <Step n={3} title="No dia a dia">Comecem por "Para fazer agora". Tocar num item mostra por que fazer, como se preparar e o botão para agendar.</Step>
           </ol>
         )}

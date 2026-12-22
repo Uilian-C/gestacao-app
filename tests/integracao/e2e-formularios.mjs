@@ -1,6 +1,6 @@
 // Formulários: sintoma, medição, tarefa e diário com o dia escolhido (hoje,
 // ontem ou outro dia); a semana segue o dia. Editar também troca o dia.
-import { check, finish, launch, OUT, phone, quickAccount, DUM_22, openCare } from './lib.mjs';
+import { check, finish, launch, OUT, phone, quickAccount, DUM_22, openCare, openAgenda } from './lib.mjs';
 
 const b = await launch();
 const p = await phone(b);
@@ -60,7 +60,7 @@ check((await api()).metrics.find(m => m.id === metric.id).recorded_at.slice(0, 1
 await p.keyboard.press('Escape');
 
 // ---- Tarefa com prazo ----
-await p.getByRole('button', { name: /^Agenda(\s|$)/ }).first().click();
+await openAgenda(p);
 await plus.click();
 await dlg.getByRole('group', { name: 'Tipo de registro' }).getByRole('button', { name: 'Tarefa' }).click();
 await dlg.getByLabel('Tarefa').fill('Lavar as roupinhas');

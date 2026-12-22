@@ -143,7 +143,7 @@ await shot(outra, '14-termos');
 
 await mae.setViewportSize({ width: 1280, height: 860 });
 await mae.keyboard.press('Escape');
-await mae.getByRole('button', { name: /^Início/ }).first().click();
+await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 await mae.waitForTimeout(500);
 await shot(mae, '11-mae-desktop');
 await b.close();

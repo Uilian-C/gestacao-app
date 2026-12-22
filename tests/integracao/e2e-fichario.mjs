@@ -29,7 +29,7 @@ const photo = Buffer.from(
   'base64',
 );
 
-await p.getByRole('button', { name: /^Diário/ }).first().click();
+await p.getByRole('button', { name: /^Livro/ }).first().click();
 check((await p.getByRole('group', { name: 'Parte do diário' }).getByRole('button', { name: 'Livro' }).getAttribute('aria-pressed')) === 'true', 'sem novidades do outro, o Diário abre no Livro');
 await p.getByRole('group', { name: 'Parte do diário' }).getByRole('button', { name: 'Mural' }).click();
 check(await p.getByText('O mural de vocês começa aqui').isVisible(), 'e o Mural está a um toque');

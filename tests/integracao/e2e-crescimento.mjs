@@ -119,7 +119,7 @@ await arrasta(200);
 check(!(await sheet.isVisible()), 'e puxar para baixo de novo fecha a janela');
 
 // ---- Salvar: o botão mostra que está salvando e um aviso confirma ----
-await mae.getByRole('button', { name: /^Diário/ }).first().click();
+await mae.getByRole('button', { name: /^Livro/ }).first().click();
 await mae.getByRole('button', { name: 'Registrar', exact: true }).click();
 await mae.getByLabel('O que aconteceu?').fill('Escolhemos o nome!');
 await mae.route('**/api/data', async route => {
@@ -136,7 +136,7 @@ await mae.screenshot({ path: `${OUT}salvo.png` });
 // ---- Sem conexão: o aviso fica e oferece tentar de novo ----
 await mae.unroute('**/api/data');
 await mae.route('**/api/data', route => (route.request().method() === 'POST' ? route.abort() : route.continue()));
-await mae.getByRole('button', { name: /^Início/ }).first().click();
+await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 await mae.getByRole('group', { name: 'Como você está hoje' }).getByRole('button').nth(1).click();
 const erro = mae.getByRole('button', { name: 'Tentar de novo' });
 await erro.waitFor();

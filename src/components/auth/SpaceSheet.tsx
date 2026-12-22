@@ -563,7 +563,7 @@ function CareModeSection({ since, onChange }: { since: string | null; onChange: 
         </div>
       ) : (
         <>
-          <p className="text-sm text-ink-soft">Se a gestação foi interrompida, o Tumtum pausa os avisos de semana, as contagens e as celebrações, e o Início vira um lugar de acolhimento. Tudo o que vocês viveram continua guardado.</p>
+          <p className="text-sm text-ink-soft">Se a gestação foi interrompida, o Tumtum pausa os avisos de semana, as contagens e as celebrações, e o Hoje vira um lugar de acolhimento. Tudo o que vocês viveram continua guardado.</p>
           <button type="button" onClick={() => setAsking(true)} className="text-sm font-bold text-lilas-strong hover:underline">
             Passamos por uma perda
           </button>

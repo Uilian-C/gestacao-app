@@ -1,5 +1,5 @@
 // Familiares no celular: o casal convida a avó, posta para a família, e ela acompanha e comenta.
-import { BASE, check, finish, launch, OUT, phone, quickAccount } from './lib.mjs';
+import { BASE, check, finish, launch, OUT, phone, quickAccount, goTab } from './lib.mjs';
 
 const b = await launch();
 const mae = await phone(b);
@@ -10,7 +10,7 @@ await pai.goto(BASE);
 await post(pai, '/api/auth/sign-up/email', { name: 'Caio', email: `caio${Date.now()}@ex.com`, password: 'senha-forte-1' });
 await post(pai, '/api/family', { op: 'consent', version: '2026-10-16' });
 await post(pai, '/api/family', { op: 'join', code: (await post(mae, '/api/family', { op: 'invite' })).code, role: 'pai' });
-const tab = (p, name) => p.getByRole('button', { name: new RegExp(`^${name}`) }).first().click();
+const tab = goTab;
 
 // ---- A mãe convida a avó em "Nosso espaço" ----
 await mae.reload();
@@ -42,11 +42,11 @@ await avo.getByText('A gestação de Ana e Caio').waitFor();
 check(await avo.getByText('Você acompanha como avó').isVisible(), 'a avó entra no Tumtum da família');
 check(await avo.getByRole('region', { name: 'Semana do bebê' }).getByText(/semanas/).first().isVisible(), 'vê a semana do bebê');
 check(await avo.getByText('Ainda não há posts para a família').isVisible(), 'o Mural da família começa vazio');
-check((await avo.getByRole('button', { name: /^(Saúde|Agenda|Diário|Início)/ }).count()) === 0, 'sem as abas do casal (saúde, agenda, diário)');
+check((await avo.getByRole('button', { name: /^(Cuidar|Livro|Hoje)/ }).count()) === 0, 'sem as abas do casal (saúde, agenda, diário)');
 
 // ---- A mãe posta para a família e um momento só do casal ----
 await mae.reload();
-await tab(mae, 'Diário');
+await tab(mae, 'Livro');
 const novo = async (texto, quem) => {
   await mae.getByRole('button', { name: 'Registrar', exact: true }).click();
   await mae.getByLabel('O que aconteceu?').fill(texto);
@@ -78,7 +78,7 @@ await avo.screenshot({ path: `${OUT}familia-mural.png`, fullPage: true });
 
 // ---- O casal vê quem comentou ----
 await pai.reload();
-await tab(pai, 'Diário');
+await tab(pai, 'Livro');
 const visto = pai.getByRole('article', { name: /^Momento de Ana/ }).filter({ hasText: 'Ouvimos o coração' });
 check(await visto.getByText('Rosa', { exact: true }).isVisible(), 'o pai vê o comentário com o nome da avó');
 check(await visto.getByText(/de avó/).isVisible(), 'e o abraço dela');

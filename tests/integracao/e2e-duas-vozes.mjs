@@ -33,7 +33,7 @@ await pai.keyboard.press('Escape');
 
 // ---- A mãe vê as duas vozes no Mural e no livro ----
 await mae.reload();
-await mae.getByRole('button', { name: /^Diário/ }).first().click();
+await mae.getByRole('button', { name: /^Livro/ }).first().click();
 const card = mae.getByRole('article', { name: /Momento de Ana/ });
 await card.getByText('Caio completou').waitFor();
 check(await card.getByText(/Eu chorei/).isVisible(), 'no Mural, o momento mostra a voz do Caio');
@@ -44,7 +44,7 @@ check(r === 404, 'quem escreveu não completa o próprio momento');
 // ---- O pai vê o convite nos momentos novos da mãe ----
 await post(mae, '/api/data', { op: 'createEntry', date: today, body: 'Primeiro enxoval comprado', visibility: 'shared', remindOn: null, folder: 'momento' });
 await pai.reload();
-await pai.getByRole('button', { name: /^Diário/ }).first().click();
+await pai.getByRole('button', { name: /^Livro/ }).first().click();
 const novo = pai.getByRole('article', { name: /Momento de Ana/ }).filter({ hasText: 'Primeiro enxoval' });
 check(await novo.getByRole('button', { name: 'Completar com o que você sentiu' }).isVisible(), 'no Mural, o momento da outra pessoa convida a completar');
 await pai.screenshot({ path: `${OUT}vozes-convite.png` });

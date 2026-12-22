@@ -524,7 +524,7 @@ function ReportScreen(props: Props & { request: ReportRequest; today: Date }) {
     <div className="space-y-5">
       <div className="no-print space-y-3">
         <button type="button" onClick={() => props.onOpenReport(null)} className="inline-flex items-center gap-1 text-sm font-bold text-ink-soft">
-          <ArrowLeft className="w-4 h-4" /> Cuidados
+          <ArrowLeft className="w-4 h-4" /> Cuidar
         </button>
         <div className="px-1">
           <p className="text-[12px] font-extrabold uppercase tracking-wide text-verde-strong">{consultation ? 'Preparar a consulta' : 'Relatório dos registros'}</p>

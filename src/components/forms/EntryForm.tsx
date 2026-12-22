@@ -316,7 +316,7 @@ export function EntryForm({ busy, available, photosAvailable, dumDate, folder: s
           : visibility === 'family'
             ? `Vocês dois e a família (${relatives.length === 1 ? firstName(relatives[0].name) : `${relatives.length} pessoas`}) vão ver, abraçar e comentar.`
             : 'Vocês dois vão ver.'}
-        {remindOn && ' O lembrete aparece no Início e na Agenda.'}
+        {remindOn && ' O lembrete aparece no Hoje e na Agenda.'}
       </p>
 
       {WORK_TERMS.test(body) && (

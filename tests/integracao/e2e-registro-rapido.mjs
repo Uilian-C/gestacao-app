@@ -1,12 +1,12 @@
 // Botão "+" de cada aba: a janela abre com os registros daquela aba, salva, fecha e o dado aparece no lugar certo.
-import { openCare, check, finish, launch, OUT, phone, quickAccount } from './lib.mjs';
+import { openCare, check, finish, launch, OUT, phone, quickAccount, goTab } from './lib.mjs';
 
 const b = await launch();
 const p = await phone(b);
 await quickAccount(p);
 const dlg = p.getByRole('dialog');
 const plus = p.getByRole('button', { name: 'Registrar', exact: true });
-const tab = name => p.getByRole('button', { name: new RegExp(`^${name}`) }).first().click();
+const tab = name => goTab(p, name);
 // Cada opção diz o tipo no começo do nome ("Sintoma: como estou me sentindo").
 const modes = async () => (await dlg.getByRole('group', { name: 'Tipo de registro' }).getByRole('button').evaluateAll(bs => bs.map(b => b.getAttribute('aria-label').split(':')[0]))).join(',');
 
@@ -63,7 +63,7 @@ check((await p.getByText(/64[,.]5/).count()) > 0, 'peso aparece em Peso e press�
 
 // Diário: só o fichário, já na pasta aberta (depois que a devolutiva do sintoma some)
 await p.getByRole('status').filter({ hasText: 'Enjoo · registrado' }).waitFor({ state: 'hidden', timeout: 15000 });
-await tab('Diário');
+await tab('Livro');
 check((await p.getByText('Enjoo').count()) === 0, 'sintoma não aparece no Diário');
 await p.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
 await p.getByRole('button', { name: 'Abrir a pasta Momentos especiais' }).click();

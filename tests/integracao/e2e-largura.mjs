@@ -23,7 +23,7 @@ for (const width of [300, 360, 412]) {
   check(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${width}px: os dados da gestação cabem na tela`);
   await p.keyboard.press('Escape');
 
-  for (const tab of ['Início', 'Diário', 'Agenda', 'Cuidados', 'Parto']) {
+  for (const tab of ['Hoje', 'Livro', 'Agenda', 'Cuidar', 'Parto']) {
     await p.getByRole('button', { name: new RegExp(`^${tab}`) }).first().click();
     await p.waitForTimeout(500);
     const [sw, cw] = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
@@ -37,14 +37,14 @@ for (const width of [300, 360, 412]) {
     [sw, cw] = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     check(sw <= cw, `${width}px, Cuidados → ${part}: nada passa da largura (${sw} ≤ ${cw})`);
   }
-  await p.getByRole('button', { name: /^Diário/ }).first().click();
+  await p.getByRole('button', { name: /^Livro/ }).first().click();
   await p.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
   await p.getByRole('button', { name: /^Abrir a pasta Barriguinha/ }).click();
   await p.waitForTimeout(400);
   [sw, cw] = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   check(sw <= cw, `${width}px, pasta Barriguinha: nada passa da largura (${sw} ≤ ${cw})`);
   if (width === 360) {
-    await p.getByRole('button', { name: /^Início/ }).first().click();
+    await p.getByRole('button', { name: /^Hoje/ }).first().click();
     await p.waitForTimeout(500);
     await p.screenshot({ path: `${OUT}largura-360.png` });
   }

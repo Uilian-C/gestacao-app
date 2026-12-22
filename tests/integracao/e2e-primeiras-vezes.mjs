@@ -18,7 +18,7 @@ const dlg = mae.getByRole('dialog').first();
 
 // ---- O álbum das primeiras vezes ----
 await mae.reload();
-await mae.getByRole('button', { name: /^Diário/ }).first().click();
+await mae.getByRole('button', { name: /^Livro/ }).first().click();
 await mae.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
 const pasta = mae.getByRole('button', { name: 'Abrir o álbum das primeiras vezes' });
 check(await pasta.getByText(/^1 de 12/).isVisible(), 'o álbum começa com a descoberta marcada (1 de 12)');
@@ -58,7 +58,7 @@ check(true, 'quem volta depois de dias é recebido com "Que bom ver você de nov
 
 // ---- Dias seguidos e o coração no livro ----
 for (let n = -3; n <= -1; n++) await post(pai, '/api/data', { op: 'checkin', day: await iso(n), mood: 'bem' });
-await mae.getByRole('button', { name: /^Início/ }).first().click();
+await mae.getByRole('button', { name: /^Hoje/ }).first().click();
 await mae.reload();
 const humor = mae.locator('section[aria-labelledby="checkin-titulo"]');
 await humor.getByText(/11 dias seguidos contando um para o outro/).waitFor();
@@ -66,7 +66,7 @@ check(true, 'o humor mostra os dias seguidos dos dois');
 await humor.evaluate(el => el.scrollIntoView({ block: 'center' }));
 await mae.waitForTimeout(300);
 await mae.screenshot({ path: `${OUT}primeiras-sequencia.png` });
-await mae.getByRole('button', { name: /^Diário/ }).first().click();
+await mae.getByRole('button', { name: /^Livro/ }).first().click();
 await mae.getByRole('navigation', { name: 'Pastas do diário' }).getByRole('button', { name: /^Livro/ }).click();
 await mae.getByRole('button', { name: /^Ler a página nova|^Continuar|^Abrir o livro/ }).first().click();
 const coracao = mae.getByText('Uma semana inteira contando um ao outro como estavam.');

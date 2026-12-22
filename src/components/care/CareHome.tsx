@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Activity, CalendarPlus, ChevronDown, ChevronRight, ClipboardList, FileText, FlaskConical, HeartPulse, Plus, Route, Siren } from 'lucide-react';
+import { Activity, CalendarPlus, ChevronDown, ChevronRight, ClipboardList, FileText, FlaskConical, HeartPulse, Phone, Plus, Route, Siren } from 'lucide-react';
 import type { ExamItem } from '../../hooks/useGestationData';
 import { appointmentTitle, isConsultation } from '../../lib/appointments';
 import { daysBetween, formatBR, localDay, parseLocalDate, parseTimestamp, toISODate } from '../../lib/dates';
@@ -10,6 +10,7 @@ import { questionSpecialty, type SpecialtyId } from '../../data/specialties';
 import type { CareView, Consultation, HealthMetric, PregnancyProfile, QuestionItem, SymptomItem } from '../../types';
 import AlertSigns from '../AlertSigns';
 import FichaPanel, { type FichaInput } from '../FichaBar';
+import NavIcon from '../NavIcons';
 import Sheet from '../Sheet';
 import { canonSymptom } from '../../lib/symptomCanon';
 
@@ -22,6 +23,11 @@ const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 
 const inDays = (n: number) => (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`);
 
 interface Props {
+  onAgenda: () => void;
+  /** Fora no modo cuidado. */
+  onLabor?: () => void;
+  onNewSymptom: () => void;
+  overdueTasks: number;
   profile: PregnancyProfile & { dumDate: string };
   consultations: Consultation[];
   questions: QuestionItem[];
@@ -67,6 +73,11 @@ export default function CareHome(props: Props) {
 
   return (
     <div className="space-y-4">
+      {/* Antes de tudo: o que não espera a consulta. */}
+      <button type="button" onClick={() => setSheet('alerta')} className="w-full flex items-center justify-center gap-2 rounded-full bg-alert-soft text-alert px-4 py-3 text-[15px] font-extrabold transition active:scale-[0.98]">
+        <Siren className="w-5 h-5" /> Estou sentindo algo
+      </button>
+
       {/* 1. A próxima consulta e o que levar. */}
       <NextVisit next={next} today={today} questions={props.questions} onPrepare={props.onPrepare} onSchedule={props.onSchedule} onOpen={props.onOpenConsultation} />
 
@@ -102,7 +113,14 @@ export default function CareHome(props: Props) {
       </section>
 
       {/* 4. O resto numa lista só: cada linha abre no lugar (ou leva à página dela). */}
-      <ul aria-label="Mais de Cuidados" className="rounded-[24px] bg-surface/80 divide-y divide-line/60">
+      <ul aria-label="Mais de Cuidar" className="rounded-[24px] bg-surface/80 divide-y divide-line/60">
+        <Link
+          icon={<NavIcon tab="agenda" on={false} />}
+          title="Agenda e tarefas"
+          hint={props.overdueTasks ? `${props.overdueTasks} ${props.overdueTasks === 1 ? 'tarefa atrasada' : 'tarefas atrasadas'}` : 'Consultas, calendário e quem faz o quê'}
+          onClick={props.onAgenda}
+        />
+        {props.onLabor && <Link icon={<NavIcon tab="parto" on={false} />} title="Parto" hint="Plano de parto, mala, movimentos e contrações" onClick={props.onLabor} />}
         <Fold
           id="prenatal"
           open={open === 'prenatal'}
@@ -147,8 +165,6 @@ export default function CareHome(props: Props) {
           hint={last ? `${props.exams.length} ${props.exams.length === 1 ? 'guardado' : 'guardados'} · ${last.title}, ${formatBR(last.exam_date)}` : 'Fotos e PDFs dos exames, num lugar só'}
           onClick={() => props.onOpen('exames')}
         />
-
-        <Link icon={<Siren />} tone="alert" title="Quando procurar a maternidade" hint="Os sinais que não esperam a consulta" onClick={() => setSheet('alerta')} />
       </ul>
 
       {sheet === 'dados' && (
@@ -159,6 +175,15 @@ export default function CareHome(props: Props) {
       {sheet === 'alerta' && (
         <Sheet title="Quando procurar a maternidade" onClose={() => setSheet(null)}>
           <AlertSigns open />
+          <div className="mt-5 space-y-2">
+            <a href="tel:192" className="w-full flex items-center justify-center gap-2 rounded-full bg-alert text-on-accent px-4 py-3 text-[15px] font-extrabold">
+              <Phone className="w-5 h-5" /> Ligar 192 (SAMU)
+            </a>
+            <button type="button" onClick={() => (setSheet(null), props.onNewSymptom())} className="w-full rounded-full bg-surface-2 text-ink px-4 py-3 text-[14px] font-bold">
+              É outra coisa: anotar um sintoma
+            </button>
+            <p className="text-[12.5px] text-ink-mute">A lista não é completa. Na dúvida, liguem para a equipe de saúde ou vão à maternidade.</p>
+          </div>
         </Sheet>
       )}
     </div>
@@ -249,11 +274,11 @@ function Fold({ id, open, onToggle, icon, title, hint, extra, children }: { id: 
 }
 
 /** Uma linha da lista que leva a outra página. */
-function Link({ icon, title, hint, tone, onClick }: { icon: React.ReactNode; title: string; hint: string; tone?: 'alert'; onClick: () => void }) {
+function Link({ icon, title, hint, onClick }: { icon: React.ReactNode; title: string; hint: string; onClick: () => void }) {
   return (
     <li>
       <button type="button" onClick={onClick} className="w-full flex items-center gap-3 px-4 py-3.5 text-left">
-        <RowIcon tone={tone}>{icon}</RowIcon>
+        <RowIcon>{icon}</RowIcon>
         <span className="flex-1 min-w-0">
           <span className="block font-semibold text-ink">{title}</span>
           <span className="block text-[12.5px] text-ink-soft truncate">{hint}</span>
@@ -264,8 +289,8 @@ function Link({ icon, title, hint, tone, onClick }: { icon: React.ReactNode; tit
   );
 }
 
-function RowIcon({ children, tone }: { children: React.ReactNode; tone?: 'alert' }) {
-  return <span className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 [&_svg]:w-[18px] [&_svg]:h-[18px] ${tone === 'alert' ? 'bg-alert-soft text-alert' : 'bg-verde-soft text-verde-strong'}`}>{children}</span>;
+function RowIcon({ children }: { children: React.ReactNode }) {
+  return <span className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 [&_svg]:w-[18px] [&_svg]:h-[18px] bg-verde-soft text-verde-strong`}>{children}</span>;
 }
 
 /** Atalho de um toque, logo abaixo da consulta. */

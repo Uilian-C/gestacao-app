@@ -1,7 +1,7 @@
 // Agenda → Tarefas: adicionar rápido (nome, quando e quem), a lista separada por
 // quando (atrasadas, hoje, amanhã...), a prioridade na bolinha e o concluir.
 // Várias tarefas no mesmo dia viram uma linha só em Próximos e no Início.
-import { check, finish, launch, OUT, phone, quickAccount, openRecord } from './lib.mjs';
+import { check, finish, launch, OUT, phone, quickAccount, openRecord, openAgenda } from './lib.mjs';
 
 const b = await launch();
 const p = await phone(b);
@@ -22,7 +22,7 @@ await post({ op: 'createTask', week: 22, title: 'Marcar a fisioterapia', assigne
 await post({ op: 'createTask', week: 22, title: 'Montar o berço', assignee: 'casal', priority: 'Média', dueDate: await iso(1), notes: null });
 await post({ op: 'createTask', week: 22, title: 'Trocar o pneu do carro', assignee: 'pai', priority: 'Média', dueDate: await iso(0), notes: null });
 await p.reload();
-await p.getByRole('button', { name: /^Agenda/ }).first().click();
+await openAgenda(p);
 await p.getByRole('button', { name: /^Tarefas/ }).first().click();
 
 const grupo = name => p.getByRole('region', { name });
@@ -69,7 +69,7 @@ check(await p.getByRole('button', { name: /Trocar o pneu do carro: ver detalhes/
 await p.screenshot({ path: `${OUT}proximos-tarefas.png`, fullPage: true });
 
 // Início: "Para hoje" junta as tarefas do dia numa linha
-await p.getByRole('button', { name: /^Início/ }).first().click();
+await p.getByRole('button', { name: /^Hoje/ }).first().click();
 const hoje = p.locator('section[aria-labelledby="hoje-titulo"]');
 await hoje.waitFor();
 check(await hoje.getByRole('button', { name: /2 tarefas para hoje/ }).isVisible(), 'Início: as tarefas de hoje numa linha só');

@@ -20,8 +20,11 @@ await post(avo, '/api/family', { op: 'consent', version: '2026-10-16' });
 await post(avo, '/api/family', { op: 'join', code: (await post(mae, '/api/family', { op: 'invite', kind: 'familia' })).code, relation: 'Avó' });
 await mae.reload();
 const menu = mae.locator('nav[aria-label="Seções"]').last();
-await menu.getByRole('button', { name: /^Início/ }).waitFor();
-check((await menu.getByRole('button', { name: /^Parto/ }).count()) === 1, 'antes, o Parto está no menu');
+await menu.getByRole('button', { name: /^Hoje/ }).waitFor();
+await menu.getByRole('button', { name: /^Cuidar/ }).click();
+const parto = mae.getByRole('button', { name: /^Parto Plano de parto/ });
+check(await parto.isVisible(), 'antes, o Parto está em Cuidar');
+await menu.getByRole('button', { name: /^Hoje/ }).click();
 
 // ---- A Ajuda leva até o modo cuidado ----
 await mae.getByRole('button', { name: 'Ajuda', exact: true }).click();
@@ -44,7 +47,10 @@ await mae.keyboard.press('Escape');
 // ---- O Início vira acolhimento ----
 await mae.getByRole('heading', { name: 'Estamos aqui com vocês' }).waitFor();
 check((await mae.getByRole('region', { name: 'Semana da gestação' }).count()) === 0 && (await mae.getByText('Descoberta de hoje').count()) === 0 && (await mae.getByText(/^Faltam/).count()) === 0, 'sem bebê da semana, descoberta ou contagem');
-check((await menu.getByRole('button', { name: /^Parto/ }).count()) === 0, 'o Parto sai do menu');
+await menu.getByRole('button', { name: /^Cuidar/ }).click();
+await mae.getByRole('list', { name: 'Mais de Cuidar' }).waitFor();
+check((await parto.count()) === 0, 'o Parto sai de Cuidar');
+await menu.getByRole('button', { name: /^Hoje/ }).click();
 check((await mae.getByText(/\d+ semanas/).count()) === 0, 'sem semana no cabeçalho');
 await mae.waitForTimeout(400);
 await mae.screenshot({ path: `${OUT}cuidado-inicio.png`, fullPage: true });
@@ -87,7 +93,8 @@ await secao.getByRole('button', { name: 'Desligar o modo cuidado' }).click();
 await secao.getByRole('button', { name: 'Passamos por uma perda' }).waitFor();
 await mae.keyboard.press('Escape');
 await mae.getByRole('region', { name: 'Semana da gestação' }).waitFor();
-check((await menu.getByRole('button', { name: /^Parto/ }).count()) === 1, 'desligado, o Início e o Parto voltam');
+await menu.getByRole('button', { name: /^Cuidar/ }).click();
+check(await parto.isVisible(), 'desligado, o Hoje e o Parto voltam');
 
 await b.close();
 finish();
